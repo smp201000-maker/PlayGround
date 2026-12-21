@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101525" />
+  <title>NEON LEGENDS — Pixel RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Neon Legends inicio"><span class="brand-mark">✦</span><span>NEON<span class="brand-accent">LEGENDS</span><small>PIXEL RPG · SEASON 01</small></span></a>
+      <div class="top-resources"><div class="resource"><span class="coin-icon">◈</span><b id="gold-count">2,450</b><button class="plus" data-open="shop">+</button></div><div class="resource"><span class="gem-icon">◆</span><b id="gem-count">320</b><button class="plus" data-open="shop">+</button></div><div class="player-chip"><span class="player-avatar">✦</span><span><b>Viajero</b><small>NIV. <strong id="account-level">12</strong></small></span><i class="online-dot"></i></div></div>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">☰</button>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="side-label">MENÚ PRINCIPAL</div>
+        <nav class="main-nav">
+          <button class="nav-item active" data-view="adventure"><span class="nav-icon">▣</span><span>Aventura</span><kbd>01</kbd></button>
+          <button class="nav-item" data-view="summon"><span class="nav-icon">✧</span><span>Invocación</span><span class="nav-badge">UP!</span></button>
+          <button class="nav-item" data-view="collection"><span class="nav-icon">♟</span><span>Colección</span><span class="nav-count" id="owned-count">04</span></button>
+          <button class="nav-item" data-view="missions"><span class="nav-icon">☷</span><span>Misiones</span><span class="unread-dot"></span></button>
+          <button class="nav-item" data-view="inventory"><span class="nav-icon">▧</span><span>Inventario</span></button>
+          <button class="nav-item" data-view="worlds"><span class="nav-icon">◉</span><span>Mundos</span></button>
+        </nav>
+        <div class="side-label side-label-second">SOCIAL</div>
+        <nav class="main-nav"><button class="nav-item" data-view="ranking"><span class="nav-icon">♛</span><span>Clasificación</span></button><button class="nav-item" data-view="shop"><span class="nav-icon">▤</span><span>Tienda</span></button></nav>
+        <div class="sidebar-event"><div class="event-glow">✦</div><small>EVENTO LIMITADO</small><strong>Festival<br>de estrellas</strong><span>Termina en 03d 12h</span><button data-view="summon">VER EVENTO <b>↗</b></button></div>
+        <div class="side-footer"><span class="status-pip"></span> SERVIDOR ONLINE <span>v1.0.4</span></div>
+      </aside>
+      <main class="main-content" id="main-content">
+        <section class="view active" id="view-adventure"></section>
+        <section class="view" id="view-summon"></section>
+        <section class="view" id="view-collection"></section>
+        <section class="view" id="view-missions"></section>
+        <section class="view" id="view-inventory"></section>
+        <section class="view" id="view-worlds"></section>
+        <section class="view" id="view-ranking"></section>
+        <section class="view" id="view-shop"></section>
+      </main>
+    </div>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <div class="modal-backdrop" id="modal-backdrop"><div class="modal" id="modal"></div></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
