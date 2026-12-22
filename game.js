@@ -420,6 +420,45 @@
       awakenedUlt: { name: 'Juicio del Dios Demoníaco', desc: 'Las alas carmesí se despliegan y una tormenta de cuchillas rojas cae sobre el enemigo.' },
       lore: 'El primer ser divino de Neon Legends. Nació como un ángel de alas blancas y halo dorado; al despertar con la Ficha del Dios Samil, sus alas se tiñen de carmesí, brotan cuernos y su lanza se enciende con fuego demoníaco.',
       quote: 'La luz no juzga: solo recuerda a los valientes.'
+    },
+    /* ---------- Evento: Nubes (6 entidades) ---------- */
+    {
+      id: 'nubesita', name: 'Nubesita', title: 'Dama Alada del Cielo', series: 'Nubes', rarity: 'DIVINO', element: 'Viento',
+      stars: 7, base: { hp: 1240, atk: 134, def: 108 }, divine: true,
+      skill: { name: 'Alas de Algodón', desc: 'Desata una ráfaga celeste que eleva a sus aliados.' },
+      ult: { name: 'Aurora en las Alturas', desc: 'Convoca una tormenta blanca que sacude a todos los enemigos.' },
+      lore: 'Una dama alada nacida entre nubes brillantes. Guarda las rutas del cielo y conduce la luz hacia quienes nunca dejan de mirar arriba.',
+      quote: 'Cuando el cielo llora, yo sostengo las estrellas.'
+    },
+    {
+      id: 'aurelin', name: 'Aurelin', title: 'Guardián del Alba', series: 'Nubes', rarity: 'UR', element: 'Luz',
+      stars: 6, base: { hp: 1200, atk: 126, def: 106 },
+      skill: { name: 'Espada del Horizonte', desc: 'Corta la tormenta con una hoja de luz naciente.' }, ult: { name: 'Ocaso Dorado', desc: 'Invoca rayos dorados sobre toda la línea enemiga.' },
+      lore: 'Centinela alado que vigila la frontera donde amanece sobre las nubes.', quote: 'La primera luz siempre encuentra un camino.'
+    },
+    {
+      id: 'serenea', name: 'Serenea', title: 'Voz de la Tempestad', series: 'Nubes', rarity: 'SSR', element: 'Viento',
+      stars: 5, base: { hp: 1040, atk: 116, def: 88 },
+      skill: { name: 'Canto Eólico', desc: 'Una melodía veloz impulsa al equipo y hiere al objetivo.' }, ult: { name: 'Ciclón Sereno', desc: 'Invoca un torbellino que protege y desordena al enemigo.' },
+      lore: 'Cantora de cielos grises que transforma el rugido del viento en esperanza.', quote: 'La tormenta no manda: yo decido hacia dónde sopla.'
+    },
+    {
+      id: 'lumina', name: 'Lumina', title: 'Hija de la Bruma', series: 'Nubes', rarity: 'SSR', element: 'Luz',
+      stars: 5, base: { hp: 1080, atk: 110, def: 92 }, support: true,
+      skill: { name: 'Niebla Benevolente', desc: 'Cura al aliado más herido y deja una bruma protectora.' }, ult: { name: 'Día Después de la Nieve', desc: 'Restaura al equipo bajo una aurora plateada.' },
+      lore: 'Sanadora que apareció cuando la niebla empezó a guardar nombres antiguos.', quote: 'Cada nube conserva una estrella.'
+    },
+    {
+      id: 'cielor', name: 'Cielor', title: 'Caballero de la Altura', series: 'Nubes', rarity: 'SR', element: 'Hielo',
+      stars: 4, base: { hp: 1020, atk: 100, def: 96 },
+      skill: { name: 'Lanza Ventisca', desc: 'Golpea con hielo eterno desde las corrientes altas.' }, ult: { name: 'Fortaleza Celeste', desc: 'Levanta muros de escarcha sobre los aliados.' },
+      lore: 'Caballero solitario que vive por encima de la última escalera del cielo.', quote: 'Ninguna caída alcanza a quien mira hacia arriba.'
+    },
+    {
+      id: 'zephira', name: 'Zephira', title: 'Mensajera del Poniente', series: 'Nubes', rarity: 'SR', element: 'Viento',
+      stars: 4, base: { hp: 960, atk: 104, def: 82 },
+      skill: { name: 'Carta del Viento', desc: 'Envía una ráfaga veloz que golpea al objetivo más cercano.' }, ult: { name: 'Vuelos Cruzados', desc: 'Pasa entre los enemigos dejando estelas de viento.' },
+      lore: 'Mensajera veloz que entrega cartas a pueblos que solo existen una vez al año.', quote: 'Una carta, una promesa, una corriente.'
     }
   ];
 
@@ -438,22 +477,19 @@
   };
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
   const DIVINE_SAMI_RATE = 1;
-  const DIVINE_RATES = { DIVINO: 1, UR: 3, SSR: 15, SR: 35, R: 46 };
-  // Gacha exclusiva Demonios vs Ángeles: Samil 1% y Ter 3% (fuera de los bloques de rareza).
-  const EVENT_SAMI_RATE = 1;
-  const EVENT_TER_RATE = 3;
-  const EVENT_RATES = { UR: 4, SSR: 16, SR: 35, R: 41 };
+  const DIVINE_NUBESITA_RATE = 2;
+  const DIVINE_RATES = { DIVINO: 3, UR: 3, SSR: 15, SR: 35, R: 44 };
   const SAMIL_EVENT = {
-    name: 'Demonios vs Ángeles',
-    subtitle: 'Cielo vs Infierno',
-    theme: 'temple',
-    boss: { type: 'abyss', name: 'Coloso del Abismo', title: 'Guardián de la Guerra Infernal' },
+    name: 'Nubes',
+    subtitle: 'Danza entre cielo y viento',
+    theme: 'sky',
+    boss: { type: 'nubesBoss', name: 'Nube del Juicio', title: 'Titán del Cielo Tormentoso' },
     fichaName: 'Ficha del Dios Samil'
   };
   const EVENT_WORLD = {
-    name: 'Demonios vs Ángeles', region: 'Evento especial', desc: 'La guerra entre el cielo y el abismo estalla en un santuario carmesí.',
-    theme: 'shrine', minions: ['demon', 'gargoyle'], elite: ['gargoyle', 'demon'], scenes: ['shrine', 'abyss'],
-    stageTitles: ['Guerra Celestial'], boss: SAMIL_EVENT.boss, palette: '#ff5a4d'
+    name: 'Nubes', region: 'Evento especial', desc: 'Las alturas despiertan bajo un cielo de tormenta y alas blancas.',
+    theme: 'sky', minions: ['wisp', 'seraph'], elite: ['seraph', 'gargoyle'], scenes: ['sky', 'temple'],
+    stageTitles: ['Cumbre de las Nubes'], boss: SAMIL_EVENT.boss, palette: '#a7d8ff'
   };
   const PRESTIGE_MAX = 10;
   const PRESTIGE_BONUS = 0.03;
@@ -1192,13 +1228,14 @@
   }
 
   function rollDivine() {
-    // Samil tiene una aparición exclusiva del 1% en la gacha divina.
-    if (Math.random() * 100 < DIVINE_SAMI_RATE) return HERO_BY_ID.samil;
     const r = Math.random() * 100;
+    if (r < DIVINE_SAMI_RATE) return HERO_BY_ID.samil;
+    if (r < DIVINE_SAMI_RATE + DIVINE_NUBESITA_RATE) return HERO_BY_ID.nubesita;
+    const rarityRoll = Math.random() * 100;
     let rarity = 'R';
-    if (r < 3) rarity = 'UR';
-    else if (r < 18) rarity = 'SSR';
-    else if (r < 53) rarity = 'SR';
+    if (rarityRoll < 3) rarity = 'UR';
+    else if (rarityRoll < 18) rarity = 'SSR';
+    else if (rarityRoll < 53) rarity = 'SR';
     return HERO_BY_ID[randomFrom(POOLS[rarity])];
   }
 
@@ -1365,31 +1402,17 @@
     finishPulls(results, 'divine');
   }
 
-  /* ---------- gacha exclusiva del evento Demonios vs Ángeles ---------- */
+  /* ---------- gacha exclusiva cerrada (compatibilidad) ---------- */
   function rollEvent() {
-    const roll = Math.random() * 100;
-    if (roll < EVENT_SAMI_RATE) return HERO_BY_ID.samil;
-    if (roll < EVENT_SAMI_RATE + EVENT_TER_RATE) return HERO_BY_ID.ter;
-    const r = Math.random() * 100;
-    let rarity = 'R';
-    if (r < EVENT_RATES.UR) rarity = 'UR';
-    else if (r < EVENT_RATES.UR + EVENT_RATES.SSR) rarity = 'SSR';
-    else if (r < EVENT_RATES.UR + EVENT_RATES.SSR + EVENT_RATES.SR) rarity = 'SR';
-    return HERO_BY_ID[randomFrom(EVENT_POOLS[rarity] || POOLS[rarity])];
+    return rollDivine();
   }
 
   function pullEvent(count) {
-    const cost = count * 250;
-    if (state.gems < cost) { toast('Gemas insuficientes. Necesitas ' + fmt(cost) + ' ◆', 'warn'); AudioEngine.sfx('click'); return; }
-    state.gems -= cost;
-    state.samilEvent = state.samilEvent || { bossDefeated: false, clears: 0, pulls: 0 };
-    const results = [];
-    for (let i = 0; i < count; i++) {
-      const hero = rollEvent();
-      const applied = applyHeroResult(hero);
-      results.push(applied);
-    }
-    finishPulls(results, 'event');
+    closeModal();
+    renderSummon();
+    setTimeout(() => {
+      if (typeof pullDivine === 'function') pullDivine(count);
+    }, 20);
   }
 
   function openSamilEvent() {
@@ -1398,56 +1421,49 @@
     const owned = state.owned.samil;
     const awakened = !!(owned && owned.awakened);
     const fichas = state.inventory.ficha || 0;
-    const cost = 250;
+    const cost = 300;
     const cheap = (c) => state.gems >= c ? '' : ' short';
-    const bossLabel = ev.bossDefeated ? 'VOLVER A DESAFIAR AL JEFE' : 'DESAFIAR AL DIOS DEMONÍACO';
+    const bossLabel = ev.bossDefeated ? 'VOLVER A DESAFIAR A LA NUBE DEL JUICIO' : 'DESAFIAR A LA NUBE DEL JUICIO';
     openModal(`
-      <div class="event-modal ${ev.bossDefeated ? 'boss-down' : ''} ${awakened ? 'samil-demon-ready' : ''}">
+      <div class="event-modal nubes-event ${ev.bossDefeated ? 'boss-down' : ''} ${awakened ? 'samil-awakened-ready' : ''}">
         <button class="modal-close" data-close-modal aria-label="Cerrar">×</button>
         <div class="event-hero">
           <div class="event-banner">
-            <span class="event-ribbon">☠ EVENTO ESPECIAL · JEFE + GACHA EXCLUSIVA</span>
-            <h2>DEMONIOS VS ÁNGELES</h2>
-            <p class="event-sub">Cielo vs Infierno</p>
-            <p class="event-desc">La guerra celestial estalla. Derrota al jefe para obtener la <b>Ficha del Dios Samil ❖</b> e invoca a los campeones de la colección <b>Cielo vs Infierno</b>: Samil al <b>1%</b>, Ter al <b>3%</b> y 10 héroes exclusivos del evento.</p>
+            <span class="event-ribbon">☁ EVENTO ESPECIAL · NUBES</span>
+            <h2>NUBES</h2>
+            <p class="event-sub">Danza entre cielo y viento</p>
+            <p class="event-desc">Las alturas despiertan bajo un cielo de tormenta. Derrota a <b>Nube del Juicio</b> para obtener la <b>Ficha del Dios Samil ❖</b> y usa la <b>Gacha Divina</b> compartida.</p>
             <div class="event-stats">
               <span><small>JEFE</small><b>${ev.bossDefeated ? 'DERROTADO' : 'PENDIENTE'}</b></span>
               <span><small>VICTORIAS</small><b>${fmt(ev.clears || 0)}</b></span>
               <span><small>FICHAS</small><b>❖ ${fmt(fichas)}</b></span>
-              <span><small>TIRADAS EVENTO</small><b>${fmt(ev.pulls || 0)}</b></span>
+              <span><small>INVOCACIONES DIVINAS</small><b>${fmt(state.divinePulls || 0)}</b></span>
             </div>
           </div>
           <div class="event-art">
             <span class="event-art-glow" aria-hidden="true"></span>
-            <canvas class="event-portrait" data-portrait="samil" data-awakened="1" aria-hidden="true"></canvas>
-            <span class="event-form-chip">☠ FORMA DEMONÍACA</span>
+            <canvas class="event-portrait" data-portrait="samil" data-awakened="${awakened ? '1' : '0'}" aria-hidden="true"></canvas>
+            <span class="event-form-chip">${awakened ? '✦ FORMA DESPIERTA DE SAMIL' : 'SAMIL · FORMA CELESTIAL'}</span>
           </div>
         </div>
 
-        <section class="event-roster" aria-label="Héroes exclusivos del evento, decoración">
+        <section class="event-roster" aria-label="Campeones de las Nubes">
           <div class="event-roster-heading">
-            <span class="eyebrow">✦ CAMPEONES DEL CONFLICTO</span>
-            <small>Presentes en el santuario · solo decoración</small>
+            <span class="eyebrow">☁ CAMPEONES DE LAS ALTURAS</span>
+            <small>Samil · Nubesita · Nube del Juicio</small>
           </div>
           <div class="event-roster-list" aria-hidden="true">
-            <div class="event-roster-card angel"><canvas data-portrait="micael"></canvas><span>Micael</span></div>
-            <div class="event-roster-card angel"><canvas data-portrait="uriel"></canvas><span>Uriel</span></div>
-            <div class="event-roster-card angel"><canvas data-portrait="gabriela"></canvas><span>Gabriela</span></div>
-            <div class="event-roster-card angel"><canvas data-portrait="rafaela"></canvas><span>Rafaela</span></div>
-            <div class="event-roster-card angel"><canvas data-portrait="cael"></canvas><span>Cael</span></div>
-            <div class="event-roster-card demon"><canvas data-portrait="belzeth"></canvas><span>Belzeth</span></div>
-            <div class="event-roster-card demon"><canvas data-portrait="lilith"></canvas><span>Lilith</span></div>
-            <div class="event-roster-card demon"><canvas data-portrait="asmodeo"></canvas><span>Asmodeo</span></div>
-            <div class="event-roster-card demon"><canvas data-portrait="mammon"></canvas><span>Mammon</span></div>
-            <div class="event-roster-card demon"><canvas data-portrait="onyx"></canvas><span>Onyx</span></div>
+            <div class="event-roster-card cloud"><canvas data-portrait="samil" data-awakened="${awakened ? '1' : '0'}"></canvas><span>Samil</span></div>
+            <div class="event-roster-card cloud"><canvas data-portrait="nubesita"></canvas><span>Nubesita</span></div>
+            <div class="event-roster-card cloud boss"><canvas data-portrait="nubesBoss"></canvas><span>Nube del Juicio</span></div>
           </div>
         </section>
 
         <div class="event-grid">
           <section class="event-panel event-boss-panel">
-            <span class="eyebrow">♛ JEFE DEL EVENTO</span>
-            <h3>Coloso del Abismo · Guardián Infernal</h3>
-            <p>Combate automático contra el jefe en su santuario. La victoria concede la <b>Ficha del Dios Samil ❖</b>, llave imprescindible para el despertar demoníaco.</p>
+            <span class="eyebrow">♛ JEFE PRINCIPAL</span>
+            <h3>Nube del Juicio · Titán del Cielo Tormentoso</h3>
+            <p>Combate automático en las alturas. La victoria conserva el progreso de Samil y concede la <b>Ficha del Dios Samil ❖</b> para su despertar.</p>
             <div class="event-reward">
               <span class="event-reward-icon">❖</span>
               <div><small>RECOMPENSA GARANTIZADA</small><b>Ficha del Dios Samil ×1</b></div>
@@ -1456,23 +1472,23 @@
           </section>
 
           <section class="event-panel event-gacha-panel">
-            <span class="eyebrow">☠ COLECCIÓN ESPECIAL DEL EVENTO</span>
-            <h3>Cielo vs Infierno</h3>
+            <span class="eyebrow">✦ GACHA DIVINA COMPARTIDA</span>
+            <h3>Invocaciones de las Nubes</h3>
             <div class="event-rate-box">
               <strong>1<em>% Samil</em></strong>
-              <small>TER 3% · GACHA EXCLUSIVA DEL EVENTO</small>
+              <small>NUBESITA 2% · GACHA DIVINA COMPARTIDA</small>
             </div>
-            <div class="event-rate-chips"><span>SAMIL 1%</span><span>TER 3%</span><span>UR 4%</span><span>SSR 16%</span><span>SR 35%</span><span>R 41%</span></div>
+            <div class="event-rate-chips"><span>SAMIL 1%</span><span>NUBESITA 2%</span><span>DIVINO 3%</span><span>UR 3%</span><span>SSR 15%</span><span>SR 35%</span><span>R 44%</span></div>
             <div class="event-pull-row">
               <button class="gold-btn${cheap(cost)}" id="event-pull1">INVOCAR ×1 <small>${fmt(cost)} ◆</small></button>
               <button class="secondary-gold${cheap(cost * 10)}" id="event-pull10">INVOCAR ×10 <small>${fmt(cost * 10)} ◆</small></button>
             </div>
-            <p class="event-gacha-note">En este portal aparecen Samil, Ter y los 10 héroes exclusivos de Demonios vs Ángeles. Samil también puede salir en la Gacha Divina.</p>
+            <p class="event-gacha-note">Samil mantiene su ficha, su progreso y su forma despierta. Samil es exclusivo de esta invocación divina.</p>
           </section>
         </div>
 
         <div class="event-footer">
-          ${owned ? `<button class="primary-btn" id="event-awaken">${awakened ? 'VER FORMA DEMONÍACA' : (fichas > 0 ? 'IR AL DESPERTAR DE SAMIL' : 'VER A SAMIL')}</button>` : '<span class="event-owned-hint">Aún no has invocado a Samil. Consigue su ficha derrotando al jefe y prueba la gacha exclusiva.</span>'}
+          ${owned ? `<button class="primary-btn" id="event-awaken">${awakened ? 'VER FORMA DESPIERTA' : (fichas > 0 ? 'IR AL DESPERTAR DE SAMIL' : 'VER A SAMIL')}</button>` : '<span class="event-owned-hint">Aún no has invocado a Samil. Consigue su ficha derrotando a la Nube del Juicio.</span>'}
           <span class="event-wallet">◆ ${fmt(state.gems)} gemas disponibles</span>
         </div>
       </div>
@@ -2468,7 +2484,7 @@
     return [{
       label: 'Jefe del evento', boss: true,
       spawn: [{
-        type: 'abyss', boss: true,
+        type: 'nubesBoss', boss: true,
         hpScale: 6.2, atkScale: 7.2, defScale: 1.6, firstCd: 1.4
       }]
     }];
@@ -3335,11 +3351,11 @@
       const ownedSamil = state.owned.samil;
       box.innerHTML = `<div class="res-card victory event-victory">
         <span class="res-ribbon">☠ JEFE DEL EVENTO DERROTADO ☠</span>
-        <h2>Coloso del Abismo ha caído</h2>
-        <p class="res-sub">Guardián de la Guerra Infernal · Cielo vs Infierno</p>
+        <h2>Nube del Juicio ha caído</h2>
+        <p class="res-sub">Titán del Cielo Tormentoso · Nubes</p>
         <div class="res-ficha-showcase">
           <span class="res-ficha-icon">❖</span>
-          <div><small>RECOMPENSA DEL EVENTO</small><strong>Ficha del Dios Samil ×${reward.ficha}</strong><p>La llave para despertar a Samil en su forma demoníaca roja.</p></div>
+          <div><small>RECOMPENSA DEL EVENTO</small><strong>Ficha del Dios Samil ×${reward.ficha}</strong><p>La llave para conservar y completar el despertar de Samil.</p></div>
         </div>
         <div class="res-rewards">
           <span><i>◈</i><b>+${fmt(reward.gold)}</b><small>ORO</small></span>
