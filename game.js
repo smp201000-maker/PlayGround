@@ -327,7 +327,9 @@
       stars: 7, base: { hp: 1280, atk: 138, def: 112 }, divine: true,
       skill: { name: 'Llama Seráfica', desc: 'Fuego sagrado que bordea sus alas y quema toda sombra.' },
       ult: { name: 'Juicio del Alba', desc: 'Seis alas de fuego blanco descienden sobre el enemigo en un juicio radiante.' },
-      lore: 'El primer ser divino de Neon Legends. Nació como un ángel de alas blancas y halo dorado; al despertar, la llama sagrada brota a ambos lados de sus alas y su armadura se vuelve sol líquido.',
+      awakenedSkill: { name: 'Zarpazo Carmesí', desc: 'Sus garras infernales rasgan el aire con estelas rojas y ascuas ardientes.' },
+      awakenedUlt: { name: 'Juicio del Dios Demoníaco', desc: 'Las alas carmesí se despliegan y una tormenta de cuchillas rojas cae sobre el enemigo.' },
+      lore: 'El primer ser divino de Neon Legends. Nació como un ángel de alas blancas y halo dorado; al despertar con la Ficha del Dios Samil, sus alas se tiñen de carmesí, brotan cuernos y su lanza se enciende con fuego demoníaco.',
       quote: 'La luz no juzga: solo recuerda a los valientes.'
     }
   ];
@@ -342,6 +344,21 @@
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
   const DIVINE_SAMI_RATE = 0.0001;
   const DIVINE_RATES = { DIVINO: 0.0001, UR: 3, SSR: 15, SR: 35, R: 46.9999 };
+  // Evento del Dios Samil: gacha propia con la misma probabilidad exclusiva (0.0001%).
+  const EVENT_SAMI_RATE = 0.0001;
+  const EVENT_RATES = { DIVINO: 0.0001, UR: 4, SSR: 16, SR: 35, R: 44.9999 };
+  const SAMIL_EVENT = {
+    name: 'El Dios Samil',
+    subtitle: 'El Dios Demoníaco',
+    theme: 'temple',
+    boss: { type: 'diosSamil', name: 'Dios Samil', title: 'El Dios Demoníaco' },
+    fichaName: 'Ficha del Dios Samil'
+  };
+  const EVENT_WORLD = {
+    name: 'El Dios Samil', region: 'Evento especial', desc: 'El Dios Demoníaco aguarda en su santuario carmesí.',
+    theme: 'shrine', minions: ['demon'], elite: ['demon'], scenes: ['shrine'],
+    stageTitles: ['El Dios Demoníaco'], boss: SAMIL_EVENT.boss, palette: '#ff5a4d'
+  };
   const PRESTIGE_MAX = 10;
   const PRESTIGE_BONUS = 0.03;
   const PRESTIGE_LEVEL_REQ = 20;
@@ -349,7 +366,7 @@
   const ENEMY_BAR_H = {
     crab: 136, wolf: 180, tiki: 172, armor: 184, ghost: 156, butler: 212, sentinel: 206,
     chimera: 180, seraph: 198, drone: 160, hound: 168, mech: 174, demon: 200, gargoyle: 180,
-    abyss: 206, wisp: 142, mushroom: 150, treant: 192, shark: 134
+    abyss: 206, wisp: 142, mushroom: 150, treant: 192, shark: 134, diosSamil: 218
   };
 
   const ENEMY_STATS = {
@@ -362,7 +379,7 @@
     demon: { hp: 240, atk: 38, def: 16 }, gargoyle: { hp: 260, atk: 36, def: 20 },
     abyss: { hp: 820, atk: 58, def: 32 }, wisp: { hp: 150, atk: 24, def: 6 },
     mushroom: { hp: 180, atk: 20, def: 10 }, treant: { hp: 560, atk: 40, def: 24 },
-    shark: { hp: 220, atk: 30, def: 12 }
+    shark: { hp: 220, atk: 30, def: 12 }, diosSamil: { hp: 1050, atk: 48, def: 30 }
   };
 
   const WORLDS = [
@@ -407,7 +424,8 @@
     crystals: { name: 'Cristal de poder', icon: '✦', color: '#69e5e9', desc: 'Material esencial para ascender héroes y despertar a Samil.', action: 'Ver héroes' },
     essence: { name: 'Esencia elemental', icon: '◆', color: '#a88bff', desc: 'Energía pura que cae de los enemigos. Puede convertirse en oro.', action: 'Convertir +60 oro' },
     scrolls: { name: 'Pergamino épico', icon: '▤', color: '#ffcf69', desc: 'Reliquia de invocación. Un mercader la compra por 40 gemas.', action: 'Vender +40 gemas' },
-    flame: { name: 'Llama divina', icon: '☀', color: '#ffe08a', desc: 'Una chispa del despertar de Samil. Solo los elegidos la portan.', action: 'Abrir despertar' }
+    flame: { name: 'Llama divina', icon: '☀', color: '#ffe08a', desc: 'Una chispa del despertar de Samil. Reduce los cristales necesarios para su despertar.', action: 'Abrir despertar' },
+    ficha: { name: 'Ficha del Dios Samil', icon: '❖', color: '#ff5a4d', desc: 'Sello carmesí que otorga el jefe del evento. Es la llave para despertar a Samil en su forma demoníaca.', action: 'Abrir despertar' }
   };
 
   const SHOP_ITEMS = [
@@ -451,8 +469,9 @@
     clears: 0, wins: 0, prestige: 0, talents: 2,
     team: ['goku', 'naruto', 'tanjiro', 'gojo'],
     owned: structuredClone(defaultOwned),
-    inventory: { crystals: 18, essence: 9, scrolls: 5, flame: 0 },
+    inventory: { crystals: 18, essence: 9, scrolls: 5, flame: 0, ficha: 0 },
     pity: 0, divinePulls: 0,
+    samilEvent: { bossDefeated: false, clears: 0, pulls: 0 },
     daily: { date: '', login: 1, wins: 0, summons: 0, stages: 0, bosses: 0, claimed: {} },
     shop: { dailyClaimed: false, bought: {} },
     sound: true
@@ -486,11 +505,19 @@
         crystals: find('cristal') ?? DEFAULT_STATE.inventory.crystals,
         essence: find('esencia') ?? DEFAULT_STATE.inventory.essence,
         scrolls: find('pergamino') ?? DEFAULT_STATE.inventory.scrolls,
-        flame: find('llama') ?? 0
+        flame: find('llama') ?? 0,
+        ficha: find('ficha') ?? 0
       };
     } else {
       s.inventory = Object.assign({}, DEFAULT_STATE.inventory, raw.inventory || {});
     }
+    s.inventory.ficha = Math.max(0, Number(s.inventory.ficha) || 0);
+    s.inventory.flame = Math.max(0, Number(s.inventory.flame) || 0);
+    // evento del Dios Samil (se conserva el progreso existente de Samil)
+    s.samilEvent = Object.assign({ bossDefeated: false, clears: 0, pulls: 0 }, raw.samilEvent || {});
+    s.samilEvent.bossDefeated = !!s.samilEvent.bossDefeated;
+    s.samilEvent.clears = Math.max(0, Math.floor(Number(s.samilEvent.clears) || 0));
+    s.samilEvent.pulls = Math.max(0, Math.floor(Number(s.samilEvent.pulls) || 0));
     // activos
     s.owned = raw.owned && typeof raw.owned === 'object' ? raw.owned : clone(defaultOwned);
     Object.keys(s.owned).forEach(id => {
@@ -562,6 +589,7 @@
     const modal = $('#modal');
     modal.className = `modal ${className}`.trim();
     modal.innerHTML = html;
+    modal.scrollTop = 0;
     $('#modal-backdrop').classList.add('open');
     $('#modal-backdrop').setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -605,6 +633,7 @@
     if (reward.essence) bits.push(`+${reward.essence} ◆`);
     if (reward.scrolls) bits.push(`+${reward.scrolls} ▤`);
     if (reward.flame) bits.push(`+${reward.flame} ☀`);
+    if (reward.ficha) bits.push(`+${reward.ficha} ❖ Ficha del Dios Samil`);
     if (reward.xp) bits.push(`+${fmt(reward.xp)} EXP`);
     return bits.join(' · ');
   }
@@ -617,6 +646,7 @@
     if (reward.essence) state.inventory.essence += reward.essence;
     if (reward.scrolls) state.inventory.scrolls += reward.scrolls;
     if (reward.flame) state.inventory.flame += reward.flame;
+    if (reward.ficha) state.inventory.ficha = (state.inventory.ficha || 0) + reward.ficha;
     if (reward.xp) {
       state.xp += reward.xp;
       while (state.xp >= 100) { state.xp -= 100; state.level++; state.talents++; }
@@ -643,6 +673,20 @@
     if (owned) owned.textContent = String(Object.keys(state.owned).filter(id => HERO_BY_ID[id]).length).padStart(2, '0');
     const dot = $('#mission-dot');
     if (dot) dot.classList.toggle('show', hasClaimableMission());
+    const corner = $('#samil-event-corner');
+    const cornerStatus = $('#event-corner-status');
+    if (corner && cornerStatus) {
+      const ev = state.samilEvent || {};
+      const ownedSamil = state.owned.samil;
+      const hasFicha = (state.inventory.ficha || 0) > 0;
+      let status = 'Derrota al jefe';
+      if (ownedSamil && ownedSamil.awakened) status = 'Dios Demoníaco despierto';
+      else if (hasFicha) status = 'Ficha lista · Despertar';
+      else if (ev.bossDefeated) status = 'Jefe vencido · Gacha exclusiva';
+      cornerStatus.textContent = status;
+      corner.classList.toggle('done', !!(ownedSamil && ownedSamil.awakened));
+      corner.classList.toggle('ready', hasFicha && !(ownedSamil && ownedSamil.awakened));
+    }
     const sound = $('#sound-toggle');
     if (sound) {
       sound.textContent = state.sound ? '♪' : '×';
@@ -753,7 +797,7 @@
     const starsHtml = `<span class="stars-on">${'✦'.repeat(stars)}</span><span class="stars-off">${'✦'.repeat(Math.max(0, 10 - stars))}</span>`;
     let sub = '';
     if (unowned) {
-      sub = hero.id === 'samil' ? 'Invócalo en la Gacha Divina' : 'Aún no invocado';
+      sub = hero.id === 'samil' ? 'Gacha Divina o evento' : 'Aún no invocado';
     } else {
       sub = `NIV. ${level}${owned.awakened ? ' · DESPIERTO' : ''}`;
     }
@@ -853,7 +897,8 @@
       const aw = awakenedMap();
       ART.drawAdventure(canvas, theme, state.team, {
         enemy: state.stage === 10 ? w.boss.type : w.minions[0],
-        time: t, awakenedMap: aw, modifier: aw.samil ? 'samil' : undefined
+        time: t, awakenedMap: aw,
+        modifier: aw.samil ? ((state.owned.samil && state.owned.samil.awakened) ? 'samil-demon' : 'samil') : undefined
       });
       adventureFrame = requestAnimationFrame(draw);
     };
@@ -1019,7 +1064,7 @@
         <div>
           <span class="eyebrow">CENTRO DE INVOCACIÓN</span>
           <h1>Invoca a los elegidos</h1>
-          <p>Dos portales, dos destinos. El festival estelar garantiza un SSR+ en cada décimo intento; la Gacha Divina es el único lugar donde puede aparecer Samil.</p>
+          <p>Dos portales, dos destinos. El festival estelar garantiza un SSR+ en cada décimo intento; Samil solo puede aparecer en la Gacha Divina y en la gacha exclusiva del evento El Dios Samil.</p>
         </div>
         <div class="gem-wallet"><span class="gem-icon">◆</span><span><small>TUS GEMAS</small><b>${fmt(state.gems)}</b></span></div>
       </div>
@@ -1053,8 +1098,8 @@
           <div class="divine-rays"></div>
           <div class="summon-copy">
             <span class="divine-badge">☀ GACHA DIVINA · EXCLUSIVA</span>
-            <h2 class="divine-title">El Despertar<br>de Samil</h2>
-            <p>El primer héroe divino. Un ángel de alas blancas que, al evolucionar, enciende la llama sagrada a ambos lados de su cuerpo.</p>
+            <h2 class="divine-title">Samil, el<br>Ángel Divino</h2>
+            <p>El primer héroe divino: un ángel de alas blancas y halo dorado. Con la Ficha del Dios Samil despierta su forma demoníaca carmesí.</p>
             <div class="divine-rate">
               <small>PROBABILIDAD POR TIRADA</small>
               <strong>0.0001<em>%</em></strong>
@@ -1066,7 +1111,7 @@
               <button class="secondary-gold pull-btn${cheap(3000)}" id="divine10">INVOCAR ×10 <small>3,000 ◆</small></button>
             </div>
             <div class="divine-links">
-              <button class="link-btn" id="samil-preview">VER AL SERAFÍN <b>↗</b></button>
+              <button class="link-btn" id="samil-preview">VER A SAMIL <b>↗</b></button>
               <span class="pull-counter">Tiradas divinas: <b>${fmt(state.divinePulls)}</b></span>
             </div>
           </div>
@@ -1091,7 +1136,7 @@
             <div><h4>Estelar</h4>${rateRows(STANDARD_RATES)}</div>
             <div><h4>Divina</h4>${rateRows(DIVINE_RATES, true)}</div>
           </div>
-          <p class="fine-print">La garantía estelar entrega un SSR o UR como máximo en la décima tirada sin alta rareza. Samil no aparece en el banner estelar.</p>
+          <p class="fine-print">La garantía estelar entrega un SSR o UR como máximo en la décima tirada sin alta rareza. Samil no aparece en el banner estelar: solo en la Gacha Divina y en la gacha exclusiva del evento El Dios Samil.</p>
         </aside>
       </div>
     `;
@@ -1106,12 +1151,17 @@
   function finishPulls(results, banner) {
     state.daily.summons = (state.daily.summons || 0) + results.length;
     state.recentPulls = results.map(r => r.hero.id).slice(-10);
+    if (banner === 'event') {
+      state.samilEvent = state.samilEvent || { bossDefeated: false, clears: 0, pulls: 0 };
+      state.samilEvent.pulls = (state.samilEvent.pulls || 0) + results.length;
+    }
     save();
     updateChrome();
     const gotSamil = results.some(r => r.hero.id === 'samil');
     renderSummon();
     if (gotSamil) {
       state.samilUnlocked = true;
+      save();
       AudioEngine.sfx('divine');
       divineReveal(() => showPullResults(results, banner));
     } else {
@@ -1147,13 +1197,123 @@
     finishPulls(results, 'divine');
   }
 
+  /* ---------- gacha exclusiva del evento El Dios Samil ---------- */
+  function rollEvent() {
+    // 0.0001% = 0.000001 de probabilidad real por tirada.
+    if (Math.random() < EVENT_SAMI_RATE / 100) return HERO_BY_ID.samil;
+    const r = Math.random() * 100;
+    let rarity = 'R';
+    if (r < EVENT_RATES.UR) rarity = 'UR';
+    else if (r < EVENT_RATES.UR + EVENT_RATES.SSR) rarity = 'SSR';
+    else if (r < EVENT_RATES.UR + EVENT_RATES.SSR + EVENT_RATES.SR) rarity = 'SR';
+    return HERO_BY_ID[randomFrom(POOLS[rarity])];
+  }
+
+  function pullEvent(count) {
+    const cost = count * 250;
+    if (state.gems < cost) { toast('Gemas insuficientes. Necesitas ' + fmt(cost) + ' ◆', 'warn'); AudioEngine.sfx('click'); return; }
+    state.gems -= cost;
+    state.samilEvent = state.samilEvent || { bossDefeated: false, clears: 0, pulls: 0 };
+    const results = [];
+    for (let i = 0; i < count; i++) {
+      const hero = rollEvent();
+      const applied = applyHeroResult(hero);
+      results.push(applied);
+    }
+    finishPulls(results, 'event');
+  }
+
+  function openSamilEvent() {
+    if (battle && battle.active) return;
+    const ev = state.samilEvent || { bossDefeated: false, clears: 0, pulls: 0 };
+    const owned = state.owned.samil;
+    const awakened = !!(owned && owned.awakened);
+    const fichas = state.inventory.ficha || 0;
+    const cost = 250;
+    const cheap = (c) => state.gems >= c ? '' : ' short';
+    const bossLabel = ev.bossDefeated ? 'VOLVER A DESAFIAR AL JEFE' : 'DESAFIAR AL DIOS DEMONÍACO';
+    openModal(`
+      <div class="event-modal ${ev.bossDefeated ? 'boss-down' : ''} ${awakened ? 'samil-demon-ready' : ''}">
+        <button class="modal-close" data-close-modal aria-label="Cerrar">×</button>
+        <div class="event-hero">
+          <div class="event-banner">
+            <span class="event-ribbon">☠ EVENTO ESPECIAL · JEFE + GACHA EXCLUSIVA</span>
+            <h2>EL DIOS SAMIL</h2>
+            <p class="event-sub">El Dios Demoníaco</p>
+            <p class="event-desc">El primer héroe divino ha caído en una forma demoníaca carmesí. Desafía a su jefe para obtener la <b>Ficha del Dios Samil ❖</b> e invócalo en la gacha exclusiva del evento con una probabilidad de <b>0.0001%</b>.</p>
+            <div class="event-stats">
+              <span><small>JEFE</small><b>${ev.bossDefeated ? 'DERROTADO' : 'PENDIENTE'}</b></span>
+              <span><small>VICTORIAS</small><b>${fmt(ev.clears || 0)}</b></span>
+              <span><small>FICHAS</small><b>❖ ${fmt(fichas)}</b></span>
+              <span><small>TIRADAS EVENTO</small><b>${fmt(ev.pulls || 0)}</b></span>
+            </div>
+          </div>
+          <div class="event-art">
+            <span class="event-art-glow" aria-hidden="true"></span>
+            <canvas class="event-portrait" data-portrait="samil" data-awakened="1" aria-hidden="true"></canvas>
+            <span class="event-form-chip">☠ FORMA DEMONÍACA</span>
+          </div>
+        </div>
+
+        <div class="event-grid">
+          <section class="event-panel event-boss-panel">
+            <span class="eyebrow">♛ JEFE DEL EVENTO</span>
+            <h3>Dios Samil · El Dios Demoníaco</h3>
+            <p>Combate automático contra el jefe en su santuario. La victoria concede la <b>Ficha del Dios Samil ❖</b>, llave imprescindible para el despertar demoníaco.</p>
+            <div class="event-reward">
+              <span class="event-reward-icon">❖</span>
+              <div><small>RECOMPENSA GARANTIZADA</small><b>Ficha del Dios Samil ×1</b></div>
+            </div>
+            <button class="gold-btn event-boss-btn" id="event-boss-btn">⚔ ${bossLabel}</button>
+          </section>
+
+          <section class="event-panel event-gacha-panel">
+            <span class="eyebrow">☠ GACHA EXCLUSIVA DEL EVENTO</span>
+            <h3>Portal del Dios Demoníaco</h3>
+            <div class="event-rate-box">
+              <strong>0.0001<em>%</em></strong>
+              <small>SAMIL POR TIRADA · 1 ENTRE 1.000.000</small>
+            </div>
+            <div class="event-rate-chips"><span>DIVINO 0.0001%</span><span>UR 4%</span><span>SSR 16%</span><span>SR 35%</span><span>R 44.9999%</span></div>
+            <div class="event-pull-row">
+              <button class="gold-btn${cheap(cost)}" id="event-pull1">INVOCAR ×1 <small>${fmt(cost)} ◆</small></button>
+              <button class="secondary-gold${cheap(cost * 10)}" id="event-pull10">INVOCAR ×10 <small>${fmt(cost * 10)} ◆</small></button>
+            </div>
+            <p class="event-gacha-note">Solo en este portal y en la Gacha Divina puede aparecer Samil. Obtenerlo activa su aparición especial con angelitos descendiendo.</p>
+          </section>
+        </div>
+
+        <div class="event-footer">
+          ${owned ? `<button class="primary-btn" id="event-awaken">${awakened ? 'VER FORMA DEMONÍACA' : (fichas > 0 ? 'IR AL DESPERTAR DE SAMIL' : 'VER A SAMIL')}</button>` : '<span class="event-owned-hint">Aún no has invocado a Samil. Consigue su ficha derrotando al jefe y prueba la gacha exclusiva.</span>'}
+          <span class="event-wallet">◆ ${fmt(state.gems)} gemas disponibles</span>
+        </div>
+      </div>
+    `, 'wide event-modal-shell');
+    paintPortraits($('#modal'));
+    $$('[data-close-modal]', $('#modal')).forEach(b => b.onclick = () => closeModal());
+    $('#event-boss-btn').onclick = () => { AudioEngine.sfx('click'); closeModal(); startEventBattle(); };
+    $('#event-pull1').onclick = () => { AudioEngine.sfx('click'); pullEvent(1); };
+    $('#event-pull10').onclick = () => { AudioEngine.sfx('click'); pullEvent(10); };
+    const awakenBtn = $('#event-awaken');
+    if (awakenBtn) awakenBtn.onclick = () => {
+      AudioEngine.sfx('click');
+      closeModal();
+      navigate('collection');
+      setTimeout(() => openHeroModal('samil', {}), 80);
+    };
+  }
+
   function showPullResults(results, banner) {
     const newCount = results.filter(r => r.isNew).length;
     const shardCount = results.filter(r => !r.isNew).length;
-    const title = banner === 'divine' ? 'Invocación Divina' : 'Invocación Estelar';
+    const title = banner === 'divine' ? 'Invocación Divina' : banner === 'event' ? 'Gacha del Dios Samil' : 'Invocación Estelar';
     const subtitle = banner === 'divine'
       ? 'El cielo ha escuchado tu llamada.'
-      : 'Las estrellas han elegido a tus nuevos aliados.';
+      : banner === 'event'
+        ? 'El santuario carmesí responde a tu ofrenda.'
+        : 'Las estrellas han elegido a tus nuevos aliados.';
+    const portalLabel = banner === 'divine' ? '☀ PORTAL DIVINO' : banner === 'event' ? '☠ EVENTO · PORTAL DEL DIOS SAMIL' : '✦ PORTAL ESTELAR';
+    const hasSamil = results.some(r => r.hero.id === 'samil');
     const cards = results.map((r, i) => {
       const cls = r.hero.id === 'samil' ? ' samil-result' : '';
       return `<div class="pull-result-wrap${cls}">${heroCardHTML(r.hero, { reveal: true, delay: i * 70, className: 'pull-card' })}<span class="pull-result-tag ${r.isNew ? 'new' : 'dup'}">${r.isNew ? 'NUEVO' : '+1 fragmento'}</span></div>`;
@@ -1162,7 +1322,7 @@
       <div class="pull-result-modal ${banner}">
         <button class="modal-close" data-close-modal aria-label="Cerrar">×</button>
         <div class="pull-result-head">
-          <span class="eyebrow">${banner === 'divine' ? '☀ PORTAL DIVINO' : '✦ PORTAL ESTELAR'}</span>
+          <span class="eyebrow">${portalLabel}</span>
           <h2>${title}</h2>
           <p>${subtitle}</p>
         </div>
@@ -1170,20 +1330,24 @@
           <span><b>${results.length}</b> invocaciones</span>
           <span><b>${newCount}</b> nuevos</span>
           <span><b>${shardCount}</b> fragmentos</span>
-          ${results.some(r => r.hero.id === 'samil') ? '<span class="divine-flag">☀ SAMIL HA RESPONDIDO</span>' : ''}
+          ${hasSamil ? `<span class="divine-flag">${banner === 'event' ? '☠ SAMIL HA RESPONDIDO' : '☀ SAMIL HA RESPONDIDO'}</span>` : ''}
         </div>
+        ${hasSamil ? `<div class="pull-samil-showcase">
+          <span class="pull-samil-icon">☀</span>
+          <div><small>APARICIÓN ESPECIAL · 0.0001%</small><strong>SAMIL, EL PRIMER HÉROE DIVINO</strong><p>Los angelitos descienden desde el cielo para anunciar su llegada.</p></div>
+        </div>` : ''}
         <div class="pull-grid ${results.length > 5 ? 'many' : ''}${results.length === 1 ? ' single' : ''}">${cards}</div>
         <div class="pull-result-actions">
           <button class="primary-btn" data-close-modal>CONTINUAR</button>
           <button class="secondary-btn" id="go-collection">VER COLECCIÓN</button>
-          <button class="ghost-btn" id="pull-again">VOLVER A INVOCAR</button>
+          <button class="ghost-btn" id="pull-again">${banner === 'event' ? 'VOLVER AL EVENTO' : 'VOLVER A INVOCAR'}</button>
         </div>
       </div>
     `, 'wide');
     paintPortraits($('#modal'));
     $$('[data-close-modal]', $('#modal')).forEach(b => b.onclick = () => closeModal());
     $('#go-collection').onclick = () => { closeModal(); navigate('collection'); };
-    $('#pull-again').onclick = () => { closeModal(); renderSummon(); };
+    $('#pull-again').onclick = () => { closeModal(); if (banner === 'event') openSamilEvent(); else renderSummon(); };
   }
 
   /* ================================ COLECCIÓN ================================ */
@@ -1418,7 +1582,7 @@
 
   function samilAwakenCost() {
     const hasFlame = (state.inventory.flame || 0) > 0;
-    return { crystals: hasFlame ? 1 : 3, gold: 800, flame: hasFlame ? 1 : 0, level: 20 };
+    return { ficha: 1, crystals: hasFlame ? 1 : 3, gold: 800, flame: hasFlame ? 1 : 0, level: 20 };
   }
 
   function awakenSamil() {
@@ -1427,8 +1591,10 @@
     if (owned.awakened) { toast('Samil ya ha despertado'); return; }
     const cost = samilAwakenCost();
     if (owned.level < cost.level) { toast(`Samil necesita nivel ${cost.level} para despertar`, 'warn'); return; }
+    if ((state.inventory.ficha || 0) < cost.ficha) { toast('Necesitas la Ficha del Dios Samil. Derrota al jefe del evento.', 'warn'); return; }
     if (state.inventory.crystals < cost.crystals) { toast(`Faltan cristales (${cost.crystals} ✦)`, 'warn'); return; }
     if (state.gold < cost.gold) { toast(`Faltan ${fmt(cost.gold)} de oro`, 'warn'); return; }
+    state.inventory.ficha -= cost.ficha;
     state.inventory.crystals -= cost.crystals;
     if (cost.flame) state.inventory.flame -= cost.flame;
     state.gold -= cost.gold;
@@ -1440,7 +1606,7 @@
     divineAwakenCinematic(() => {
       rerenderCurrentView();
       openHeroModal('samil', { awakened: true });
-      toast('☀ Samil ha despertado: Serafín de la Llama Sagrada', 'legend');
+      toast('☠ Samil ha despertado: Dios Demoníaco Carmesí', 'legend');
     });
   }
 
@@ -1456,11 +1622,12 @@
     const stats = heroStats(hero, statsOwned || { level: 1, stars: hero.stars, ascension: 0, awakened: false });
     const stars = owned ? owned.stars : hero.stars;
     const lvl = owned ? owned.level : 1;
-    const eliteTitle = viewAwakened ? 'Serafín de la Llama Sagrada' : hero.title;
-    const subtitle = viewAwakened ? 'Forma despierta · Fuego sagrado' : hero.title;
+    const eliteTitle = viewAwakened ? 'Dios Demoníaco Carmesí' : hero.title;
+    const subtitle = viewAwakened ? 'Forma demoníaca · Alas carmesí' : hero.title;
     const lc = owned ? levelCost(owned) : 0;
     const asc = owned ? ascendCost(owned) : null;
     const awakenCost = hero.id === 'samil' ? samilAwakenCost() : null;
+    const hasFicha = (state.inventory.ficha || 0) >= (awakenCost ? awakenCost.ficha : 0);
     const inTeam = state.team.includes(id);
 
     const starRow = `<span class="stars-on">${'✦'.repeat(stars)}</span><span class="stars-off">${'✦'.repeat(Math.max(0, 10 - stars))}</span>`;
@@ -1477,21 +1644,24 @@
           ${inTeam ? `<button class="ghost-btn danger" id="team-toggle">QUITAR DEL EQUIPO</button>` : `<button class="ghost-btn" id="team-toggle">AÑADIR AL EQUIPO</button>`}
         </div>`;
       if (hero.id === 'samil') {
-        actions += `<div class="awaken-box ${actualAwakened ? 'awake' : ''}">
+        actions += `<div class="awaken-box ${actualAwakened ? 'awake' : ''} ${!actualAwakened ? 'demon-awaken' : ''}">
           <div class="awaken-copy">
-            <span class="eyebrow">☀ DESPERTAR DIVINO</span>
-            <strong>${actualAwakened ? 'Samil ha despertado' : 'Serafín de la Llama Sagrada'}</strong>
-            <p>${actualAwakened ? 'La llama sagrada arde a ambos lados de sus alas. Su forma despierta potencia HP, ATK y DEF un 22%.' : `Nivel ${awakenCost.level} requerido. Coste: ${awakenCost.crystals} ✦ + ${fmt(awakenCost.gold)} ◈${awakenCost.flame ? ' + 1 ☀ Llama divina (descuento aplicado)' : ''}.`}</p>
+            <span class="eyebrow">${actualAwakened ? '☠ FORMA DEMONÍACA' : '☠ DESPERTAR DEMONÍACO'}</span>
+            <strong>${actualAwakened ? 'Samil ha despertado' : 'Dios Demoníaco Carmesí'}</strong>
+            <p>${actualAwakened ? 'Alas rojas, armadura carmesí y ataques infernales animados. La forma demoníaca potencia HP, ATK y DEF un 22%.' : `Nivel ${awakenCost.level} requerido. Necesitas la <b>Ficha del Dios Samil ❖</b> que concede el jefe del evento, ${awakenCost.crystals} ✦ + ${fmt(awakenCost.gold)} ◈${awakenCost.flame ? ' + 1 ☀ Llama divina (descuento aplicado)' : ''}.`}</p>
           </div>
-          ${actualAwakened ? '<span class="awake-badge">✦ DESPIERTO</span>' : `<button class="gold-btn" id="awaken-hero">DESPERTAR <small>${awakenCost.crystals} ✦ · ${fmt(awakenCost.gold)} ◈</small></button>`}
+          ${actualAwakened ? '<span class="awake-badge">☠ DESPIERTO</span>' : `<button class="gold-btn" id="awaken-hero">DESPERTAR <small>1 ❖ · ${awakenCost.crystals} ✦ · ${fmt(awakenCost.gold)} ◈</small></button>`}
         </div>`;
       }
     } else {
       if (hero.id === 'samil') {
         actions = `<div class="unowned-box divine">
-          <span class="eyebrow">☀ HÉROE DIVINO</span>
-          <p>Samil solo puede obtenerse en la <b>Gacha Divina</b> con una probabilidad de <b>0.0001%</b> por tirada. No aparece en el portal estelar.</p>
-          <button class="gold-btn" id="go-divine">IR A LA GACHA DIVINA <b>↗</b></button>
+          <span class="eyebrow">☠ HÉROE DIVINO</span>
+          <p>Samil puede obtenerse en la <b>Gacha Divina</b> o en la <b>Gacha exclusiva del evento El Dios Samil</b>, siempre con una probabilidad de <b>0.0001%</b> por tirada. Derrota al jefe del evento para conseguir la ficha de su despertar demoníaco.</p>
+          <div class="unowned-actions">
+            <button class="gold-btn" id="go-event">EVENTO EL DIOS SAMIL <b>↗</b></button>
+            <button class="secondary-btn" id="go-divine">GACHA DIVINA <b>↗</b></button>
+          </div>
         </div>`;
       } else {
         actions = `<div class="unowned-box">
@@ -1502,12 +1672,14 @@
       }
     }
 
+    const activeSkill = (viewAwakened && hero.awakenedSkill) ? hero.awakenedSkill : hero.skill;
+    const activeUlt = (viewAwakened && hero.awakenedUlt) ? hero.awakenedUlt : hero.ult;
     const formSwitch = hero.id === 'samil' ? `
       <div class="form-switch" role="tablist" aria-label="Forma de Samil">
         <button class="${!viewAwakened ? 'active' : ''}" id="form-base">☁ ÁNGEL</button>
-        <button class="${viewAwakened ? 'active' : ''}" id="form-awake">☀ SERAFÍN</button>
+        <button class="${viewAwakened ? 'active' : ''}" id="form-awake">☠ DEMONIO</button>
       </div>
-      <p class="form-hint">${viewAwakened ? 'Evolución despierta: alas en llamas y armadura dorada.' : 'Forma base: alas blancas, halo dorado y armadura celestial.'}</p>` : '';
+      <p class="form-hint">${viewAwakened ? 'Evolución demoníaca: alas rojas, armadura carmesí y ataques animados.' : 'Forma base: alas blancas, halo dorado y armadura celestial.'}</p>` : '';
 
     openModal(`
       <div class="hero-detail-modal ${rarityClass(hero.rarity)} ${viewAwakened ? 'awakened' : ''}">
@@ -1520,7 +1692,7 @@
               <span class="element-chip" style="--el:${elementColor(hero.element)}">${hero.element}</span>
               <div class="detail-stars">${starRow}</div>
             </div>
-            ${hero.id === 'samil' && viewAwakened ? '<span class="awakened-ribbon">☀ FORMA DESPIERTA</span>' : ''}
+            ${hero.id === 'samil' && viewAwakened ? '<span class="awakened-ribbon demon">☠ FORMA DEMONÍACA</span>' : ''}
             ${unowned ? '<span class="preview-ribbon">VISTA PREVIA</span>' : ''}
           </div>
           <div class="hero-detail-body">
@@ -1550,8 +1722,8 @@
             </div>
             ${owned && (state.prestige || 0) > 0 ? `<p class="detail-prestige">✦ Prestigio ${state.prestige}: incluye +${prestigeBonusPct()}% permanente en todas las estadísticas.</p>` : ''}
             <div class="skill-grid">
-              <article class="skill-card"><span class="skill-kind">HABILIDAD</span><strong>${hero.skill.name}</strong><p>${hero.skill.desc}</p></article>
-              <article class="skill-card ult"><span class="skill-kind">DEFINITIVO</span><strong>${hero.ult.name}</strong><p>${hero.ult.desc}</p></article>
+              <article class="skill-card"><span class="skill-kind">HABILIDAD</span><strong>${activeSkill.name}</strong><p>${activeSkill.desc}</p></article>
+              <article class="skill-card ult"><span class="skill-kind">DEFINITIVO</span><strong>${activeUlt.name}</strong><p>${activeUlt.desc}</p></article>
             </div>
             <p class="detail-lore">${hero.lore}</p>
             <blockquote class="detail-quote">“${hero.quote}”</blockquote>
@@ -1573,6 +1745,7 @@
     if ($('#awaken-hero')) $('#awaken-hero').onclick = () => awakenSamil();
     if ($('#go-divine')) $('#go-divine').onclick = () => { closeModal(); navigate('summon'); };
     if ($('#go-summon')) $('#go-summon').onclick = () => { closeModal(); navigate('summon'); };
+    if ($('#go-event')) $('#go-event').onclick = () => { closeModal(); openSamilEvent(); };
   }
 
   /* ================================ MISIONES ================================ */
@@ -1652,6 +1825,13 @@
       setTimeout(() => openHeroModal('samil', {}), 80);
       return;
     }
+    if (key === 'ficha') {
+      if (!state.owned.samil) { toast('Samil aún no ha sido invocado. La Ficha del Dios Samil aguarda en tu inventario.', 'legend'); return; }
+      closeModal();
+      navigate('collection');
+      setTimeout(() => openHeroModal('samil', {}), 80);
+      return;
+    }
     if ((state.inventory[key] || 0) <= 0) { toast('No tienes unidades de este objeto', 'warn'); return; }
     if (key === 'essence') {
       state.inventory.essence--;
@@ -1671,7 +1851,7 @@
     const totalItems = Object.values(inv).reduce((a, b) => a + (Number(b) || 0), 0);
     const cards = Object.entries(ITEMS).map(([key, it]) => {
       const count = inv[key] || 0;
-      const label = key === 'essence' ? 'CONVERTIR EN ORO' : key === 'scrolls' ? 'VENDER POR GEMAS' : key === 'crystals' ? 'VER HÉROES' : key === 'flame' ? 'ABRIR DESPERTAR' : 'USAR';
+      const label = key === 'essence' ? 'CONVERTIR EN ORO' : key === 'scrolls' ? 'VENDER POR GEMAS' : key === 'crystals' ? 'VER HÉROES' : key === 'flame' || key === 'ficha' ? 'ABRIR DESPERTAR' : 'USAR';
       return `<article class="item-card item-${key}">
         <span class="item-glow" style="--item:${it.color}"></span>
         <span class="item-symbol" style="color:${it.color}">${it.icon}</span>
@@ -1716,7 +1896,8 @@
             <li><b>✦ Cristales de poder</b><span>Se gastan al ascender héroes (hasta 10 ★) y al despertar a Samil.</span></li>
             <li><b>◆ Esencia elemental</b><span>Cada unidad puede convertirse en 60 de oro desde esta pantalla.</span></li>
             <li><b>▤ Pergamino épico</b><span>Reliquia que un mercader compra por 40 gemas.</span></li>
-            <li><b>☀ Llama divina</b><span>Reliquia exclusiva del despertar de Samil: reduce el coste de su despertar.</span></li>
+            <li><b>☀ Llama divina</b><span>Reliquia exclusiva del despertar de Samil: reduce el coste de cristales de su despertar.</span></li>
+            <li><b>❖ Ficha del Dios Samil</b><span>La concede el jefe del evento El Dios Samil. Es imprescindible para despertar su forma demoníaca roja.</span></li>
           </ul>
         </aside>
       </div>
@@ -1931,6 +2112,7 @@
     const el = $('#cinematic');
     if (!el) { cb && cb(); return; }
     el.innerHTML = html;
+    paintPortraits(el);
     el.classList.add('show');
     let finished = false;
     const finish = () => {
@@ -1944,36 +2126,43 @@
   }
 
   function divineReveal(cb) {
+    const angels = Array.from({ length: 8 }, (_, i) =>
+      `<i class="cine-angel a${i + 1}"><b class="angel-halo"></b><b class="angel-head"></b><b class="angel-body"></b><b class="angel-wing left"></b><b class="angel-wing right"></b></i>`
+    ).join('');
     runCinematic(`
       <div class="cine-rays"></div>
+      <div class="cine-angels" aria-hidden="true">${angels}</div>
       <div class="cine-wing left"></div>
       <div class="cine-wing right"></div>
       <div class="cine-ring"></div>
       <div class="cine-core">☀</div>
+      <canvas class="cine-samil" data-portrait="samil" data-awakened="0" aria-hidden="true"></canvas>
       <div class="cine-copy">
-        <small>PORTAL DIVINO · 0.0001%</small>
+        <small>PORTAL DIVINO · 0.0001% · APARICIÓN ESPECIAL</small>
         <h2>SAMIL HA RESPONDIDO</h2>
-        <p>El Primer Héroe Divino desciende junto a la llama sagrada</p>
+        <p>Los angelitos descienden del cielo y el Primer Héroe Divino aparece entre la llama sagrada.</p>
         <span>Haz clic para continuar</span>
       </div>
-    `, 3200, cb);
+    `, 3600, cb);
   }
 
   function divineAwakenCinematic(cb) {
     runCinematic(`
-      <div class="cine-rays fire"></div>
-      <div class="cine-flames"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="cine-wing left flame"></div>
-      <div class="cine-wing right flame"></div>
-      <div class="cine-ring fire"></div>
-      <div class="cine-core fire">✦</div>
+      <div class="cine-rays demon"></div>
+      <div class="cine-flames demon"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cine-wing left demon"></div>
+      <div class="cine-wing right demon"></div>
+      <div class="cine-ring demon"></div>
+      <div class="cine-core demon">☠</div>
+      <div class="cine-slashes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <canvas class="cine-samil demon" data-portrait="samil" data-awakened="1" aria-hidden="true"></canvas>
       <div class="cine-copy">
-        <small>DESPERTAR DIVINO</small>
-        <h2>SERAFÍN DE LA LLAMA SAGRADA</h2>
-        <p>Fuego santo brota a ambos lados de sus alas. Samil ha despertado.</p>
+        <small>DESPERTAR DEMONÍACO · FICHA DEL DIOS SAMIL</small>
+        <h2>DIOS DEMONÍACO CARMESÍ</h2>
+        <p>Sus alas se tiñen de rojo carmesí y su lanza infernal despierta. Samil ha despertado en su forma demoníaca.</p>
         <span>Haz clic para continuar</span>
       </div>
-    `, 3400, cb);
+    `, 3600, cb);
   }
 
   /* ================================ BATALLA AUTOMÁTICA ================================ */
@@ -1986,6 +2175,8 @@
     const awakened = !!(hero.divine && owned.awakened);
     return {
       id, hero, name: hero.name, rarity: hero.rarity, element: hero.element, aura: (ART.HERO_ART[id] || ART.HERO_ART.goku).aura,
+      skill: (awakened && hero.awakenedSkill) ? hero.awakenedSkill : hero.skill,
+      ult: (awakened && hero.awakenedUlt) ? hero.awakenedUlt : hero.ult,
       awakened, maxHp: stats.hp, hp: stats.hp, atk: stats.atk, def: stats.def,
       interval: 1.02 + idx * 0.05, cd: 0.35 + idx * 0.2, act: 0, energy: 18 + idx * 4,
       anim: 0, dead: false
@@ -2062,7 +2253,7 @@
     const heroes = state.team.slice(0, 4).map((id, i) => makeBattleHero(id, i));
     const waves = buildBattleWaves(worldIdx, stage);
     battle = {
-      active: true, over: false, victory: false, paused: false, speed: 1,
+      active: true, event: false, over: false, victory: false, paused: false, speed: 1,
       worldIdx, stage, world: w, theme, heroes, waves, waveIndex: 0, enemies: [],
       time: 0, last: 0, raf: 0, w: window.innerWidth, h: window.innerHeight, dpr: 1,
       floats: [], fx: [], particles: [], logs: [], logVersion: 0,
@@ -2076,6 +2267,48 @@
     spawnWave(0, true);
     const screen = $('#battle-screen');
     screen.classList.add('open');
+    screen.classList.remove('event-battle');
+    screen.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('battle-open');
+    renderBattleUI();
+    resizeBattle();
+    window.addEventListener('resize', resizeBattle);
+    battle.last = performance.now();
+    battle.raf = requestAnimationFrame(battleLoop);
+  }
+
+  function buildEventWaves() {
+    return [{
+      label: 'Jefe del evento', boss: true,
+      spawn: [{
+        type: SAMIL_EVENT.boss.type, boss: true,
+        hpScale: 4.5, atkScale: 4.2, defScale: 0.8, firstCd: 1.9
+      }]
+    }];
+  }
+
+  function startEventBattle() {
+    if (battle && battle.active) return;
+    ensureDaily();
+    stopAdventureLoop();
+    const heroes = state.team.slice(0, 4).map((id, i) => makeBattleHero(id, i));
+    const w = EVENT_WORLD;
+    battle = {
+      active: true, event: true, over: false, victory: false, paused: false, speed: 1,
+      worldIdx: state.world, stage: 10, world: w, theme: SAMIL_EVENT.theme, heroes,
+      waves: buildEventWaves(), waveIndex: 0, enemies: [],
+      time: 0, last: 0, raf: 0, w: window.innerWidth, h: window.innerHeight, dpr: 1,
+      floats: [], fx: [], particles: [], logs: [], logVersion: 0,
+      combo: 0, comboTimer: 0, shake: 0, flash: 0, flashColor: '#ffffff',
+      banner: null, wavePause: 0, wavePauseReason: '', dmgDealt: 0, dmgTaken: 0,
+      bossMax: 0, bossHp: 0, uiVersion: 0, maxCombo: 0,
+      hasSamil: heroes.some(h => h.id === 'samil'),
+      awakenedSamil: heroes.some(h => h.id === 'samil' && h.awakened),
+      retry: { event: true }
+    };
+    spawnWave(0, true);
+    const screen = $('#battle-screen');
+    screen.classList.add('open', 'event-battle');
     screen.setAttribute('aria-hidden', 'false');
     document.body.classList.add('battle-open');
     renderBattleUI();
@@ -2092,7 +2325,7 @@
     battle.active = false;
     battle = null;
     const screen = $('#battle-screen');
-    if (screen) { screen.classList.remove('open'); screen.setAttribute('aria-hidden', 'true'); }
+    if (screen) { screen.classList.remove('open', 'event-battle'); screen.setAttribute('aria-hidden', 'true'); }
     document.body.classList.remove('battle-open');
     const ui = $('#battle-ui');
     if (ui) ui.innerHTML = '';
@@ -2149,7 +2382,7 @@
 
   function addFx(type, target, hero) {
     if (!battle) return;
-    const color = hero ? (hero.awakened ? '#ff9a3d' : (ELEMENT_COLOR[hero.element] || '#ffe08a')) : '#ffe08a';
+    const color = hero ? (hero.awakened ? '#ff4a3d' : (ELEMENT_COLOR[hero.element] || '#ffe08a')) : '#ffe08a';
     battle.fx.push({ type, target, hero, life: type === 'ult' ? 0.85 : 0.42, max: type === 'ult' ? 0.85 : 0.42, color, seed: Math.random() * 10, source: hero });
   }
 
@@ -2325,6 +2558,7 @@
     let type = 'basic', mult = 1;
     if (h.energy >= 100 && h.act >= 2) { type = 'ult'; mult = 2.55; h.energy = 0; }
     else if (h.act % 3 === 0) { type = 'skill'; mult = 1.58; }
+    h.lastAct = type;
     const crit = Math.random() < 0.18;
     let raw = h.atk * mult * (0.92 + Math.random() * 0.16);
     if (crit) raw *= 1.65;
@@ -2343,22 +2577,22 @@
     b.dmgDealt += dmg;
     if (target.boss) b.bossHp = target.hp;
 
-    const dmgColor = type === 'ult' ? (h.awakened ? '#ff9a3d' : '#ffe08a') : type === 'skill' ? (ELEMENT_COLOR[h.element] || '#8cecff') : crit ? '#ff86c8' : '#ffffff';
+    const dmgColor = type === 'ult' ? (h.awakened ? '#ff5a4d' : '#ffe08a') : type === 'skill' ? (ELEMENT_COLOR[h.element] || '#8cecff') : crit ? '#ff86c8' : '#ffffff';
     spawnFloat(pos.x + (Math.random() - 0.5) * 40, pos.y - pop - Math.random() * 24, `${crit ? '¡' : ''}${fmt(dmg)}${crit ? '!' : ''}`, dmgColor, type === 'ult' ? 27 : crit ? 22 : type === 'skill' ? 18 : 15);
-    spawnParticles(pos.x, pos.y - pop, h.awakened ? '#ffb347' : (ELEMENT_COLOR[h.element] || '#ffe08a'), type === 'ult' ? 26 : type === 'skill' ? 12 : crit ? 10 : 5, type === 'ult' ? 1.5 : 1);
+    spawnParticles(pos.x, pos.y - pop, h.awakened ? '#ff4a3d' : (ELEMENT_COLOR[h.element] || '#ffe08a'), type === 'ult' ? 26 : type === 'skill' ? 12 : crit ? 10 : 5, type === 'ult' ? 1.5 : 1);
 
     b.flash = Math.max(b.flash, type === 'ult' ? 0.85 : type === 'skill' ? 0.26 : crit ? 0.18 : 0.06);
-    b.flashColor = type === 'ult' ? (h.awakened ? '#ffb347' : '#ffe9a8') : '#ffffff';
+    b.flashColor = type === 'ult' ? (h.awakened ? '#ff6a55' : '#ffe9a8') : '#ffffff';
     b.shake = Math.max(b.shake, type === 'ult' ? 18 : type === 'skill' ? 8 : crit ? 5 : 1.6);
     addFx(type === 'basic' ? (crit ? 'crit' : 'hit') : type, target, h);
 
     if (type === 'ult') {
-      b.banner = { text: h.hero.ult.name, sub: `DEFINITIVO · ${h.name}`, life: 1.15, maxLife: 1.15, color: h.awakened ? '#ff9a3d' : (ELEMENT_COLOR[h.element] || '#ffe08a') };
+      b.banner = { text: h.ult.name, sub: `DEFINITIVO · ${h.name}`, life: 1.15, maxLife: 1.15, color: h.awakened ? '#ff5a4d' : (ELEMENT_COLOR[h.element] || '#ffe08a') };
       AudioEngine.sfx(h.id === 'samil' ? 'awaken' : 'ult');
-      addLog(`★ ${h.name} desata ${h.hero.ult.name} (${fmt(dmg)})`, 'ult');
+      addLog(`★ ${h.name} desata ${h.ult.name} (${fmt(dmg)})`, 'ult');
     } else if (type === 'skill') {
       AudioEngine.sfx('skill');
-      addLog(`✧ ${h.name} usa ${h.hero.skill.name} (${fmt(dmg)})`, 'skill');
+      addLog(`✧ ${h.name} usa ${h.skill.name} (${fmt(dmg)})`, 'skill');
     } else {
       AudioEngine.sfx(crit ? 'crit' : 'hit');
     }
@@ -2455,7 +2689,7 @@
       ctx.translate((Math.random() - 0.5) * b.shake, (Math.random() - 0.5) * b.shake * 0.7);
     }
 
-    ART.drawScene(ctx, w, h, b.theme, b.time, { modifier: b.hasSamil ? 'samil' : undefined });
+    ART.drawScene(ctx, w, h, b.theme, b.time, { modifier: b.awakenedSamil ? 'samil-demon' : (b.hasSamil ? 'samil' : undefined) });
 
     const fl = ctx.createLinearGradient(0, h * 0.6, 0, h);
     fl.addColorStop(0, 'rgba(6,9,18,0)');
@@ -2501,9 +2735,13 @@
         ctx.restore();
         return;
       }
-      const lunge = h.anim > 0 ? Math.sin((1 - h.anim / 0.38) * Math.PI) * w * 0.05 : 0;
+      const atkProgress = h.anim > 0 ? clamp(1 - h.anim / 0.38, 0, 1) : 0;
+      const lunge = h.anim > 0 ? Math.sin(atkProgress * Math.PI) * w * 0.05 : 0;
       const low = h.hp / h.maxHp < 0.3;
-      ART.drawChibi(ctx, h.id, pos.x + lunge, pos.y, pos.scale, b.time, 1, { phase: pos.x * 0.01, aura: true, awakened: h.awakened });
+      ART.drawChibi(ctx, h.id, pos.x + lunge, pos.y, pos.scale, b.time, 1, {
+        phase: pos.x * 0.01, aura: true, awakened: h.awakened,
+        attack: atkProgress, action: h.lastAct || 'basic'
+      });
       const topY = pos.y - 216 * pos.scale - 14;
       const bw = 74 * layout.hscale * (layout.compact ? 0.95 : 0.88);
       drawBattleBar(ctx, pos.x, topY, bw, h.hp / h.maxHp, low ? '#ff5f7a' : '#73e0a4', {
@@ -2563,10 +2801,11 @@
           ctx.stroke();
         }
         if (f.source && f.source.awakened) {
-          ctx.fillStyle = '#ffcf5c';
+          ctx.fillStyle = '#ff5a4d';
           for (let k = 0; k < 12; k++) {
             const a = k * 1.9 + prog * 4;
             const rr = r * (0.5 + (k % 3) * 0.25);
+            ctx.fillStyle = k % 3 === 0 ? '#ffcf69' : '#ff4a3d';
             ctx.fillRect(cx + Math.cos(a) * rr - 3, cy + Math.sin(a) * rr * 0.7 - 3, 6, 6);
           }
         }
@@ -2656,8 +2895,8 @@
     const w = b.world;
     $('#battle-ui').innerHTML = `
       <div class="b-top">
-        <div class="b-wave-chip"><small>COMBATE AUTOMÁTICO</small><b id="b-wave-text">OLEADA 1 / 3</b></div>
-        <div class="b-scene-chip"><span class="b-auto-tag">AUTO</span><div><small>${w.name} · FASE ${b.stage}</small><b>${ART.SCENE_LABELS[b.theme] || b.theme}</b></div></div>
+        <div class="b-wave-chip"><small>${b.event ? 'EVENTO ESPECIAL · COMBATE AUTOMÁTICO' : 'COMBATE AUTOMÁTICO'}</small><b id="b-wave-text">${b.event ? 'JEFE DEL EVENTO' : 'OLEADA 1 / 3'}</b></div>
+        <div class="b-scene-chip"><span class="b-auto-tag">AUTO</span><div><small>${w.name} · ${b.event ? 'EVENTO' : 'FASE ' + b.stage}</small><b>${ART.SCENE_LABELS[b.theme] || b.theme}</b></div></div>
         <div class="b-controls">
           <button class="b-ctrl" id="b-speed" aria-label="Cambiar velocidad">×1</button>
           <button class="b-ctrl" id="b-pause" aria-label="Pausar">❚❚</button>
@@ -2697,10 +2936,12 @@
     };
     $('#b-retreat').onclick = () => {
       if (!battle) return;
+      const wasEvent = !!battle.event;
       AudioEngine.sfx('click');
       closeBrowserBattle();
       toast('Has abandonado la batalla', 'warn');
-      if (currentView !== 'adventure') navigate('adventure');
+      if (wasEvent) openSamilEvent();
+      else if (currentView !== 'adventure') navigate('adventure');
     };
   }
 
@@ -2709,7 +2950,7 @@
     if (!b) return;
     const waveEl = $('#b-wave-text');
     if (waveEl) {
-      const txt = b.over ? (b.victory ? '¡VICTORIA!' : 'DERROTA') : (b.waveIndex === 2 ? 'JEFE FINAL' : `OLEADA ${b.waveIndex + 1} / 3`);
+      const txt = b.over ? (b.victory ? '¡VICTORIA!' : 'DERROTA') : (b.event ? 'JEFE DEL EVENTO' : (b.waveIndex === 2 ? 'JEFE FINAL' : `OLEADA ${b.waveIndex + 1} / 3`));
       if (waveEl.textContent !== txt) waveEl.textContent = txt;
     }
     const bossWrap = $('#b-boss');
@@ -2814,6 +3055,31 @@
     return rw;
   }
 
+  function processEventVictory() {
+    const b = battle;
+    const ev = state.samilEvent = state.samilEvent || { bossDefeated: false, clears: 0, pulls: 0 };
+    ev.bossDefeated = true;
+    ev.clears = (ev.clears || 0) + 1;
+    const reward = { gold: 1200, gems: 120, crystals: 2, ficha: 1, xp: 140 };
+    giveReward(reward, true);
+    b.heroes.forEach(h => {
+      const o = state.owned[h.id];
+      if (!o) return;
+      if (o.level < 100) {
+        o.xp = (o.xp || 0) + 80;
+        while (o.xp >= 100 && o.level < 100) { o.xp -= 100; o.level++; }
+        if (o.level >= 100) o.xp = 0;
+      }
+    });
+    state.clears++;
+    state.wins++;
+    state.daily.wins = (state.daily.wins || 0) + 1;
+    state.daily.bosses = (state.daily.bosses || 0) + 1;
+    save();
+    updateChrome();
+    return reward;
+  }
+
   function finishBattle(victory) {
     const b = battle;
     if (!b || b.over) return;
@@ -2822,13 +3088,50 @@
     b.wavePause = 0;
     if (b.enemies.every(e => e.dead) && victory) b.bossHp = 0;
     let reward = null;
-    if (victory) reward = processVictory();
+    if (victory) reward = b.event ? processEventVictory() : processVictory();
     b.uiVersion++;
     updateBattleDOM();
     const box = $('#b-result');
     if (!box) return;
     const heroLines = b.heroes.map(h => `<span class="res-hero ${h.dead ? 'down' : ''}">${h.name.split(' ')[0]} <b>${fmt(Math.round(h.hp))}</b>/${fmt(h.maxHp)}</span>`).join('');
-    if (victory) {
+    if (victory && b.event) {
+      const ownedSamil = state.owned.samil;
+      box.innerHTML = `<div class="res-card victory event-victory">
+        <span class="res-ribbon">☠ JEFE DEL EVENTO DERROTADO ☠</span>
+        <h2>Dios Samil ha caído</h2>
+        <p class="res-sub">El Dios Demoníaco · Santuario carmesí</p>
+        <div class="res-ficha-showcase">
+          <span class="res-ficha-icon">❖</span>
+          <div><small>RECOMPENSA DEL EVENTO</small><strong>Ficha del Dios Samil ×${reward.ficha}</strong><p>Ya puedes despertar a Samil en su forma demoníaca roja.</p></div>
+        </div>
+        <div class="res-rewards">
+          <span><i>◈</i><b>+${fmt(reward.gold)}</b><small>ORO</small></span>
+          <span><i>◆</i><b>+${fmt(reward.gems)}</b><small>GEMAS</small></span>
+          <span><i>✦</i><b>+${reward.crystals}</b><small>CRISTALES</small></span>
+          <span><i>＋</i><b>+${fmt(reward.xp)}</b><small>EXP CUENTA</small></span>
+        </div>
+        <div class="res-stats">
+          <span>Daño infligido <b>${fmt(b.dmgDealt)}</b></span>
+          <span>Daño recibido <b>${fmt(b.dmgTaken)}</b></span>
+          <span>Combo máximo <b>×${b.maxCombo || 0}</b></span>
+        </div>
+        <div class="res-heroes">${heroLines}</div>
+        <p class="res-next">${ownedSamil ? `Tienes ${fmt(state.inventory.ficha || 0)} ❖ Ficha(s) del Dios Samil en el inventario.` : 'Aún no has invocado a Samil: la ficha te espera hasta que se una a tu colección.'}</p>
+        <div class="res-actions">
+          <button class="primary-btn" id="res-event">VOLVER AL EVENTO</button>
+          <button class="secondary-btn" id="res-event-awaken">${ownedSamil ? 'DESPERTAR A SAMIL' : 'IR A LA GACHA DEL EVENTO'}</button>
+        </div>
+      </div>`;
+      box.className = 'b-result show victory event';
+      $('#res-event').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); openSamilEvent(); };
+      $('#res-event-awaken').onclick = () => {
+        AudioEngine.sfx('click');
+        closeBrowserBattle();
+        if (state.owned.samil) { navigate('collection'); setTimeout(() => openHeroModal('samil', {}), 80); }
+        else openSamilEvent();
+      };
+      AudioEngine.sfx('win');
+    } else if (victory) {
       const nextInfo = reward.unlockedNext
         ? `Nuevo mundo desbloqueado: <b>${reward.unlockedNext}</b>`
         : `Continúas en <b>${WORLDS[state.world].name}</b> · Fase ${state.stage} de 10`;
@@ -2859,29 +3162,37 @@
       $('#res-worlds').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('worlds'); };
       AudioEngine.sfx('win');
     } else {
+      const eventDefeat = !!b.event;
       box.innerHTML = `<div class="res-card defeat">
         <span class="res-ribbon">✖ DERROTA ✖</span>
         <h2>El escuadrón ha caído</h2>
-        <p class="res-sub">${b.world.name} · Fase ${b.stage} de 10</p>
+        <p class="res-sub">${eventDefeat ? 'El Dios Samil · Jefe del evento' : `${b.world.name} · Fase ${b.stage} de 10`}</p>
         <p class="res-tip">Las batallas son automáticas: el poder de tu escuadrón marca la diferencia. Sube niveles en la colección, asciende estrellas, mejora tu equipo o invoca nuevos héroes.</p>
         <div class="res-stats">
           <span>Daño infligido <b>${fmt(b.dmgDealt)}</b></span>
-          <span>Oleada alcanzada <b>${b.waveIndex + 1}/3</b></span>
+          <span>Oleada alcanzada <b>${eventDefeat ? 'Jefe del evento' : `${b.waveIndex + 1}/3`}</b></span>
         </div>
         <div class="res-actions">
           <button class="primary-btn" id="res-retry">REINTENTAR BATALLA</button>
-          <button class="secondary-btn" id="res-back">VOLVER A AVENTURA</button>
+          <button class="secondary-btn" id="res-back">${eventDefeat ? 'VOLVER AL EVENTO' : 'VOLVER A AVENTURA'}</button>
         </div>
       </div>`;
       box.className = 'b-result show defeat';
       $('#res-retry').onclick = () => {
         AudioEngine.sfx('click');
+        const isEvent = !!b.event;
         const wi = b.worldIdx, st = b.stage;
         closeBrowserBattle();
+        if (isEvent) { startEventBattle(); return; }
         state.world = wi; state.stage = st;
         startBattle();
       };
-      $('#res-back').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('adventure'); };
+      $('#res-back').onclick = () => {
+        AudioEngine.sfx('click');
+        const isEvent = !!b.event;
+        closeBrowserBattle();
+        if (isEvent) openSamilEvent(); else navigate('adventure');
+      };
       AudioEngine.sfx('lose');
     }
   }
@@ -2972,6 +3283,20 @@
     $('#modal-backdrop').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
+    const cornerEvent = $('#samil-event-corner');
+    if (cornerEvent) cornerEvent.addEventListener('click', () => {
+      if (battle && battle.active) return;
+      AudioEngine.sfx('click');
+      openSamilEvent();
+    });
+    const sideEvent = $('#open-samil-event');
+    if (sideEvent) sideEvent.addEventListener('click', () => {
+      if (battle && battle.active) return;
+      AudioEngine.sfx('click');
+      openSamilEvent();
+    });
+    const cornerArt = $('.corner-event-art');
+    if (cornerArt) ART.paintPortrait(cornerArt, 'samil', { awakened: true });
 
     renderAdventure();
     updateChrome();
@@ -2982,7 +3307,8 @@
 
   window.NeonGame = {
     get state() { return state; },
-    navigate, startBattle, closeBrowserBattle, pullStandard, pullDivine,
+    navigate, startBattle, startEventBattle, closeBrowserBattle,
+    pullStandard, pullDivine, pullEvent, rollEvent, openSamilEvent, awakenSamil,
     openHeroModal, initApp, openPrestigeModal, doPrestige, canPrestige, prestigeBonusPct
   };
 })();

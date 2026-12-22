@@ -60,11 +60,11 @@
             <button class="nav-item" data-view="shop"><span class="nav-icon">▤</span><span>Tienda</span></button>
           </nav>
           <div class="sidebar-event">
-            <div class="event-glow">✦</div>
-            <small>EVENTO DIVINO</small>
-            <strong>El despertar<br>de Samil</strong>
-            <span>Probabilidad 0.0001%</span>
-            <button data-view="summon">VER GACHA DIVINA <b>↗</b></button>
+            <div class="event-glow">☠</div>
+            <small>EVENTO ESPECIAL</small>
+            <strong>El Dios<br>Samil</strong>
+            <span>Jefe + gacha exclusiva 0.0001%</span>
+            <button type="button" id="open-samil-event">VER EVENTO <b>↗</b></button>
           </div>
         </div>
         <div class="side-footer"><span class="status-pip"></span> SERVIDOR ONLINE <span>v2.0</span></div>
@@ -89,6 +89,17 @@
       <button data-view="worlds"><span>◉</span><small>Mundos</small></button>
       <button data-hidden-menu="1"><span>☰</span><small>Más</small></button>
     </nav>
+
+    <button class="corner-event" id="samil-event-corner" type="button" aria-label="Abrir evento El Dios Samil" title="Evento: El Dios Samil">
+      <span class="corner-event-glow" aria-hidden="true"></span>
+      <canvas class="corner-event-art" data-portrait="samil" data-awakened="1" aria-hidden="true"></canvas>
+      <span class="corner-event-copy">
+        <small>EVENTO · JEFE + GACHA</small>
+        <b>EL DIOS SAMIL</b>
+        <em id="event-corner-status">Derrota al jefe</em>
+      </span>
+      <span class="corner-event-dot" aria-hidden="true"></span>
+    </button>
 
     <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 

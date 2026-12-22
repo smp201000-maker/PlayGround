@@ -327,7 +327,8 @@
     wisp: { name: 'Fuego Fatuo', type: 'wisp', color: '#6be8ff', color2: '#d6ffff', eye: '#ffffff' },
     mushroom: { name: 'Micelio Neón', type: 'mushroom', color: '#5f4a9b', color2: '#c77dff', eye: '#ffe28a' },
     treant: { name: 'Árbol Ancestral', type: 'treant', color: '#4a3b2e', color2: '#79d68a', eye: '#ffcf69' },
-    shark: { name: 'Tiburón de Marea', type: 'shark', color: '#3b5b7a', color2: '#8ad6e8', eye: '#ff5f6b' }
+    shark: { name: 'Tiburón de Marea', type: 'shark', color: '#3b5b7a', color2: '#8ad6e8', eye: '#ff5f6b' },
+    diosSamil: { name: 'Dios Samil', type: 'diosSamil', color: '#7a1120', color2: '#ff4d3d', eye: '#ffd166' }
   };
 
   const SCENE_LABELS = {
@@ -510,7 +511,8 @@
       line(ctx, ox, oy, S, 44, 17, 42, 28, hi, 1);
     }
     if (awakened && cfg.divine) {
-      P([[22,23],[17,12],[26,18],[29,7],[37,16],[42,5],[47,16],[55,8],[54,19],[61,14],[56,27]], '#fff1b8');
+      P([[22,23],[17,12],[26,18],[29,7],[37,16],[42,5],[47,16],[55,8],[54,19],[61,14],[56,27]], '#ff7a5c');
+      P([[29,7],[37,16],[42,5],[47,16],[42,18],[36,14]], '#ffd0a0');
     }
   }
 
@@ -694,9 +696,9 @@
         break;
       case 'halo':
         ctx.save();
-        ctx.strokeStyle = '#ffdf8a';
+        ctx.strokeStyle = awakened ? '#ff5a4d' : '#ffdf8a';
         ctx.lineWidth = 2.5 * S;
-        ctx.shadowColor = '#ffd15c';
+        ctx.shadowColor = awakened ? '#ff3b30' : '#ffd15c';
         ctx.shadowBlur = 16;
         ctx.beginPath();
         ctx.ellipse(ox + 40 * S, oy + 12 * S, 15 * S, 3.4 * S, 0, 0, TAU);
@@ -704,12 +706,17 @@
         ctx.restore();
         if (awakened) {
           ctx.save();
-          ctx.strokeStyle = '#fff4c8';
+          ctx.strokeStyle = '#ffd0a0';
           ctx.lineWidth = 1 * S;
           ctx.beginPath();
           ctx.ellipse(ox + 40 * S, oy + 12 * S, 20 * S, 5 * S, 0, 0, TAU);
           ctx.stroke();
           ctx.restore();
+          // cuernos demoníacos
+          P([[32, 22], [26, 6], [37, 18]], '#2a0810');
+          P([[48, 22], [54, 6], [43, 18]], '#2a0810');
+          P([[29, 10], [26, 6], [32, 12]], '#ff8a6a');
+          P([[51, 10], [54, 6], [48, 12]], '#ff8a6a');
         }
         break;
       case 'scarf':
@@ -831,9 +838,9 @@
   /* ---------- alas divinas ---------- */
   function drawWings(ctx, ox, oy, S, cfg, awakened) {
     if (!cfg.divine) return;
-    const base = awakened ? '#fff2c7' : '#f9fbff';
-    const edge = awakened ? '#ff9a4a' : '#e7d7a6';
-    const flame = awakened ? '#ff6b3d' : null;
+    const base = awakened ? '#d92b38' : '#f9fbff';
+    const edge = awakened ? '#5d0b19' : '#e7d7a6';
+    const flame = awakened ? '#ff4a3d' : null;
     const wings = [
       [[38, 40], [22, 26], [8, 18], [13, 31], [4, 38], [18, 43], [14, 55], [27, 48], [34, 52]],
       [[42, 40], [58, 26], [72, 18], [67, 31], [76, 38], [62, 43], [66, 55], [53, 48], [46, 52]]
@@ -844,7 +851,7 @@
       poly(ctx, ox, oy, S, edgePts, edge);
       for (let k = 0; k < 4; k++) {
         const t = k / 4;
-        line(ctx, ox, oy, S, 38 - (i === 0 ? 28 : -28) * t, 40 - 18 * t, 38 - (i === 0 ? 34 : -34) * t, 52 - 20 * t, awakened ? '#ffd8a0' : '#d9cfae', 1);
+        line(ctx, ox, oy, S, 38 - (i === 0 ? 28 : -28) * t, 40 - 18 * t, 38 - (i === 0 ? 34 : -34) * t, 52 - 20 * t, awakened ? '#ffd0a8' : '#d9cfae', 1);
       }
       if (flame) {
         poly(ctx, ox, oy, S, i === 0
@@ -852,7 +859,7 @@
           : [[72, 18], [76, 38], [66, 55], [68, 44], [62, 48], [67, 32]], flame);
         poly(ctx, ox, oy, S, i === 0
           ? [[4, 38], [0, 47], [9, 43], [7, 51], [17, 44]]
-          : [[76, 38], [80, 47], [71, 43], [73, 51], [63, 44]], '#ffd25c');
+          : [[76, 38], [80, 47], [71, 43], [73, 51], [63, 44]], '#ffcf69');
       }
     });
     if (awakened) {
@@ -860,7 +867,7 @@
         const a = (i / 12) * TAU + 0.4;
         const x = 40 + Math.cos(a) * (34 + (i % 3) * 3);
         const y = 42 + Math.sin(a) * (20 + (i % 4) * 2);
-        circle(ctx, ox + x * S, oy + y * S, (0.7 + (i % 3) * 0.35) * S, i % 2 ? '#ffd25c' : '#ff8b4a');
+        circle(ctx, ox + x * S, oy + y * S, (0.7 + (i % 3) * 0.35) * S, i % 2 ? '#ffcf69' : '#ff4a3d');
       }
     }
   }
@@ -1334,8 +1341,8 @@
     glow(ctx, cx, cy, Math.max(w, h) * 0.55, cfg.aura, 0.26);
     glow(ctx, cx, cy + h * 0.14, Math.max(w, h) * 0.34, cfg.aura2, 0.18);
     if (awakened) {
-      glow(ctx, w * 0.2, h * 0.62, w * 0.28, '#ff7a3d', 0.3);
-      glow(ctx, w * 0.8, h * 0.62, w * 0.28, '#ffcf5c', 0.3);
+      glow(ctx, w * 0.2, h * 0.62, w * 0.28, '#ff3b30', 0.34);
+      glow(ctx, w * 0.8, h * 0.62, w * 0.28, '#ff8a5c', 0.28);
     }
 
     // rayos
@@ -1782,15 +1789,17 @@
     };
     // alas divinas
     if (cfg.divine) {
-      const wing = awakened ? '#fff0c2' : '#f4f8ff';
-      const flame = awakened ? '#ff8b4a' : '#e7d7a6';
+      const wing = awakened ? '#d92b38' : '#f4f8ff';
+      const flame = awakened ? '#5d0b19' : '#e7d7a6';
       P([[-2, 36], [-16, 24], [-25, 18], [-20, 30], [-28, 35], [-16, 38], [-18, 47], [-8, 42]], wing);
       P([[2, 36], [16, 24], [25, 18], [20, 30], [28, 35], [16, 38], [18, 47], [8, 42]], wing);
       P([[-25, 18], [-28, 35], [-18, 47], [-20, 39], [-14, 42], [-18, 30]], flame);
       P([[25, 18], [28, 35], [18, 47], [20, 39], [14, 42], [18, 30]], flame);
       if (awakened) {
-        P([[-28, 35], [-32, 44], [-22, 40], [-24, 49], [-13, 42]], '#ffcf5c');
-        P([[28, 35], [32, 44], [22, 40], [24, 49], [13, 42]], '#ffcf5c');
+        P([[-28, 35], [-32, 44], [-22, 40], [-24, 49], [-13, 42]], '#ff4a3d');
+        P([[28, 35], [32, 44], [22, 40], [24, 49], [13, 42]], '#ff4a3d');
+        P([[-25, 18], [-16, 24], [-12, 30], [-20, 28]], '#ffb199');
+        P([[25, 18], [16, 24], [12, 30], [20, 28]], '#ffb199');
       }
     }
     chibiHairBack(px, P, cfg, awakened);
@@ -1807,8 +1816,10 @@
     px(12, 25, 2, 12, cfg.outfitDark); px(26, 25, 2, 12, cfg.outfitDark);
     px(15, 26, 10, 2, cfg.trim);
     if (cfg.outfitStyle === 'divineArmor') {
-      px(15, 27, 10, 5, '#f7e8b8'); px(18, 29, 4, 3, '#ffcf5c'); px(19, 30, 2, 1, '#ff6b4a');
-      px(13, 35, 14, 2, '#d8b76a');
+      px(15, 27, 10, 5, awakened ? '#7a1120' : '#f7e8b8');
+      px(18, 29, 4, 3, awakened ? '#ff3b30' : '#ffcf5c');
+      px(19, 30, 2, 1, awakened ? '#ffe0b0' : '#ff6b4a');
+      px(13, 35, 14, 2, awakened ? '#c42030' : '#d8b76a');
     } else if (cfg.outfitStyle === 'gi') {
       px(15, 27, 10, 2, cfg.outfit2); px(18, 30, 4, 2, cfg.outfit2); px(15, 37, 10, 2, cfg.outfit2);
     } else if (cfg.outfitStyle === 'vest') {
@@ -2076,6 +2087,50 @@
         px(30, 32, 10, 5, '#e8f8ff'); px(33, 33, 2, 2, '#ffffff'); px(38, 33, 2, 2, '#ffffff');
         E(36, 30, 1.5); px(14, 38, 10, 2, c2);
         break;
+      case 'diosSamil': {
+        // Jefe del evento: Samil en su forma demoníaca roja, con alas animadas.
+        const flap = Math.sin(t * 3.4) * 3.2;
+        const ember = 0.65 + 0.35 * Math.sin(t * 4.2);
+        glow(ctx, 0, (30 - 54) * S, 30 * S, '#ff3b30', 0.55 * ember);
+        // alas superiores e inferiores
+        P([[18, 25], [7, 15 + flap * .4], [10, 9 + flap], [4, 8 + flap], [7, 17], [1, 19 + flap * .5], [6, 25], [0, 30], [10, 31], [15, 36]], '#ff4a3d');
+        P([[30, 25], [41, 15 + flap * .4], [38, 9 + flap], [44, 8 + flap], [41, 17], [47, 19 + flap * .5], [42, 25], [48, 30], [38, 31], [33, 36]], '#ff4a3d');
+        P([[18, 27], [11, 21 + flap * .4], [7, 25], [9, 31], [4, 35], [12, 36], [16, 41], [20, 35]], '#b3172b');
+        P([[30, 27], [37, 21 + flap * .4], [41, 25], [39, 31], [44, 35], [36, 36], [32, 41], [28, 35]], '#b3172b');
+        P([[15, 14], [9, 9 + flap], [14, 20]], '#ffb199');
+        P([[33, 14], [39, 9 + flap], [34, 20]], '#ffb199');
+        // cuerpo y armadura carmesí
+        px(17, 24, 14, 24, c1);
+        px(19, 15, 10, 12, '#f2c6a2');
+        px(19, 14, 10, 3, '#ffe9c4');
+        px(21, 11, 2, 5, '#fff1c9'); px(26, 11, 2, 5, '#fff1c9');
+        px(16, 8, 2, 6, '#ff4a3d'); px(30, 8, 2, 6, '#ff4a3d');
+        // cuernos
+        P([[19, 15], [15, 4], [22, 13]], '#2a0810');
+        P([[29, 15], [33, 4], [26, 13]], '#2a0810');
+        // ojos llameantes
+        E(22, 19, 1.6); E(27, 19, 1.6);
+        px(21, 17, 8, 2, '#2d1118');
+        // armadura y núcleo rojo
+        px(20, 26, 8, 9, '#c42030'); px(22, 27, 4, 5, '#ff3b30'); px(23, 28, 2, 2, '#ffe0b0');
+        px(16, 30, 3, 10, '#ff6a55'); px(29, 30, 3, 10, '#ff6a55');
+        px(17, 40, 14, 2, '#4d0a17'); px(18, 34, 12, 2, '#ffb347');
+        // piernas y botas
+        px(17, 46, 5, 9, '#4d0a17'); px(26, 46, 5, 9, '#4d0a17');
+        px(15, 52, 7, 3, '#7a1120'); px(26, 52, 7, 3, '#7a1120');
+        // lanza infernal
+        px(35, 14, 2, 38, '#ff5a3c');
+        P([[36, 2], [40, 11], [36, 17], [32, 11]], '#ff3b30');
+        P([[36, 5], [38, 11], [36, 15], [34, 11]], '#ffe0b0');
+        // ascuas
+        for (let i = 0; i < 6; i++) {
+          const a = t * 1.7 + i * 1.05;
+          const ex = 24 + Math.cos(a) * (15 + (i % 2) * 4);
+          const ey = 34 + Math.sin(a * 1.4) * 16;
+          circle(ctx, (ex - 24) * S, (ey - 54) * S, (1.2 + (i % 2) * 0.5) * S, i % 2 ? '#ffcf69' : '#ff3b30');
+        }
+        break;
+      }
       default:
         px(16, 24, 16, 24, c1); E(21, 30, 2); E(27, 30, 2);
     }
@@ -2898,22 +2953,23 @@
       case 'island':
       default: drawIsland(ctx, w, h, t);
     }
-    if (opts && opts.modifier === 'samil') {
-      // rayos sagrados y ascuas doradas cuando Samil está en el equipo
+    if (opts && (opts.modifier === 'samil' || opts.modifier === 'samil-demon')) {
+      const demon = opts.modifier === 'samil-demon';
+      // rayos divinos dorados o llamas carmesí del Dios Samil
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 5; i++) {
         const x = w * (0.16 + i * 0.17) + Math.sin(t * 0.4 + i) * 28;
-        ctx.globalAlpha = 0.055 + 0.025 * Math.sin(t + i);
-        ctx.fillStyle = '#ffe8a8';
+        ctx.globalAlpha = (demon ? 0.06 : 0.055) + 0.025 * Math.sin(t + i);
+        ctx.fillStyle = demon ? '#ff5a48' : '#ffe8a8';
         ctx.beginPath(); ctx.moveTo(w * 0.5, 0); ctx.lineTo(x - 60, h); ctx.lineTo(x + 40, h); ctx.closePath(); ctx.fill();
       }
       ctx.globalAlpha = 1;
       for (let i = 0; i < 16; i++) {
-        const x = (rand(i + 3) * w + t * 18) % w;
-        const y = (rand(i + 8) * h - t * 28 + h * 4) % h;
-        glow(ctx, x, y, 18, '#ffcf69', 0.4);
-        circle(ctx, x, y, 2.2, '#fff1b8');
+        const x = (rand(i + 3) * w + t * (demon ? 26 : 18)) % w;
+        const y = (rand(i + 8) * h - t * (demon ? 52 : 28) + h * 4) % h;
+        glow(ctx, x, y, 18, demon ? '#ff3b30' : '#ffcf69', 0.4);
+        circle(ctx, x, y, 2.2, demon ? '#ffcf9a' : '#fff1b8');
       }
       ctx.restore();
     }
