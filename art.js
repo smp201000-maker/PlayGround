@@ -102,6 +102,209 @@
       eye: '#e77d99', outfit: '#d96a86', outfitDark: '#9b3d55', outfit2: '#f4d3bd',
       trim: '#ffd0de', hairStyle: 'nezukoLong', outfitStyle: 'kimono', accessory: 'bamboo', weapon: 'fists',
       scars: [], quote: 'Mmm... mmm!'
+    },
+    astraea: {
+      name: 'Astraea', element: 'Luz', aura: '#ffd36b', aura2: '#fff3c4',
+      skin: '#f5d4be', skinShade: '#d5a98c', hair: '#f7e2b0', hairHi: '#fff8de',
+      eye: '#ffb347', outfit: '#f3e4bd', outfitDark: '#b6904a', outfit2: '#8f4fb5',
+      trim: '#ffe8a3', hairStyle: 'longStraight', outfitStyle: 'armor', accessory: 'crown', weapon: 'staff',
+      cape: '#6d3b9e', capeDark: '#3f2163', scars: [], quote: 'Mi reino despierta con el primer rayo de sol.'
+    },
+    ichigo: {
+      name: 'Ichigo', element: 'Vacío', aura: '#ff7a3d', aura2: '#7fdcff',
+      skin: '#f0bc98', skinShade: '#c48a68', hair: '#ff7b2e', hairHi: '#ffc266',
+      eye: '#7b3a24', outfit: '#1a1d29', outfitDark: '#0c0e15', outfit2: '#e9edf5',
+      trim: '#ff9a4d', hairStyle: 'spiky', outfitStyle: 'robe', accessory: 'none', weapon: 'greatBlade',
+      scars: [], quote: 'Si el destino me da una espada, la usaré para proteger a los míos.'
+    },
+    erza: {
+      name: 'Erza', element: 'Acero', aura: '#ff5e6c', aura2: '#ffd1d6',
+      skin: '#f4c6ad', skinShade: '#cc9278', hair: '#c93b4b', hairHi: '#ff8d77',
+      eye: '#6d402e', outfit: '#b33b4e', outfitDark: '#6e2332', outfit2: '#dfe6f2',
+      trim: '#f3d08a', hairStyle: 'longStraight', outfitStyle: 'armor', accessory: 'ribbon', weapon: 'sword',
+      scars: [], quote: 'Ninguno de mis compañeros caerá mientras yo empuñe esta hoja.'
+    },
+    kitsune: {
+      name: 'Kitsune', element: 'Fuego', aura: '#ff8a5c', aura2: '#ffe0a3',
+      skin: '#f5cdb6', skinShade: '#d39d84', hair: '#f4f1ea', hairHi: '#ffffff',
+      eye: '#ffb347', outfit: '#f6efe2', outfitDark: '#b24b58', outfit2: '#d6455a',
+      trim: '#ffcf6b', hairStyle: 'longStraight', outfitStyle: 'kimono', accessory: 'foxEars', weapon: 'fan',
+      scars: [], quote: 'Nueve colas, nueve deseos: ninguno se rinde.'
+    },
+    zoro: {
+      name: 'Zoro', element: 'Acero', aura: '#77e08a', aura2: '#d6ffd8',
+      skin: '#e8b48c', skinShade: '#bf8562', hair: '#4b9b5e', hairHi: '#8fd69b',
+      eye: '#34231c', outfit: '#2e5d3a', outfitDark: '#17361f', outfit2: '#b83232',
+      trim: '#2b3a2e', hairStyle: 'messy', outfitStyle: 'robe', accessory: 'bandana', weapon: 'katana',
+      scars: ['cheek'], quote: 'Mi orgullo como espadachín no acepta derrotas.'
+    },
+    sanji: {
+      name: 'Sanji', element: 'Fuego', aura: '#ffcb5c', aura2: '#ff7b3d',
+      skin: '#f0c09a', skinShade: '#c9926e', hair: '#f2cf58', hairHi: '#ffe89a',
+      eye: '#3d2b24', outfit: '#22252f', outfitDark: '#11131a', outfit2: '#3b4050',
+      trim: '#f0c85a', hairStyle: 'silverSlick', outfitStyle: 'suit', accessory: 'none', weapon: 'fists',
+      scars: [], quote: 'Un golpe bien servido no necesita cubiertos.'
+    },
+    hinata: {
+      name: 'Hinata', element: 'Luz', aura: '#c8b5ff', aura2: '#f3e8ff',
+      skin: '#f6d2c0', skinShade: '#d1a48f', hair: '#2b2b4a', hairHi: '#6363a0',
+      eye: '#d9c6f5', outfit: '#2b2d4a', outfitDark: '#17182b', outfit2: '#e8dff5',
+      trim: '#c7b7ff', hairStyle: 'longStraight', outfitStyle: 'jacket', accessory: 'none', weapon: 'fists',
+      scars: [], quote: 'No lucho para ganar: lucho para no perder a nadie.'
+    },
+    inosuke: {
+      name: 'Inosuke', element: 'Viento', aura: '#7fe0b0', aura2: '#d7ffe8',
+      skin: '#eab592', skinShade: '#c28a68', hair: '#3a4250', hairHi: '#78879c',
+      eye: '#5d7b46', outfit: '#526b52', outfitDark: '#2f4132', outfit2: '#d4b07a',
+      trim: '#9ed6b4', hairStyle: 'spiky', outfitStyle: 'vest', accessory: 'boarMask', weapon: 'dualBlades',
+      scars: [], quote: '¡El jefe de la montaña no se esconde tras una máscara!'
+    },
+    zenitsu: {
+      name: 'Zenitsu', element: 'Trueno', aura: '#ffe66b', aura2: '#ffa94d',
+      skin: '#f3c6a6', skinShade: '#c99978', hair: '#f1c56a', hairHi: '#ffe9a3',
+      eye: '#6b442e', outfit: '#e59b32', outfitDark: '#a6621c', outfit2: '#e8b43f',
+      trim: '#fff0bb', hairStyle: 'blondSpiky', outfitStyle: 'haori', accessory: 'none', weapon: 'katana',
+      haoriDark: '#8a5a1c', scars: [], quote: 'Aunque grite de miedo, mi espada nunca duda.'
+    },
+    yuji: {
+      name: 'Yuji', element: 'Fuego', aura: '#ff5d7a', aura2: '#ffc1d1',
+      skin: '#eab594', skinShade: '#c48b69', hair: '#5b2b35', hairHi: '#ff7d8f',
+      eye: '#4a2d24', outfit: '#1b2238', outfitDark: '#0d1120', outfit2: '#f0a8b6',
+      trim: '#ff7d8f', hairStyle: 'undercut', outfitStyle: 'uniform', accessory: 'none', weapon: 'fists',
+      scars: [], quote: 'Una muerte digna empieza por salvar a quien tienes al lado.'
+    },
+    megumi: {
+      name: 'Megumi', element: 'Vacío', aura: '#6d7dff', aura2: '#b8c1ff',
+      skin: '#f0c8ad', skinShade: '#c79a7e', hair: '#181c2c', hairHi: '#3e4a70',
+      eye: '#3b5b8a', outfit: '#1b2238', outfitDark: '#0d1120', outfit2: '#2a3452',
+      trim: '#7f8fff', hairStyle: 'spiky', outfitStyle: 'uniform', accessory: 'none', weapon: 'sword',
+      scars: [], quote: 'No invoco sombras: les pido que luchen conmigo.'
+    },
+    nobara: {
+      name: 'Nobara', element: 'Trueno', aura: '#ff9d4d', aura2: '#ffe18c',
+      skin: '#f3cab0', skinShade: '#cc9a7f', hair: '#d9773b', hairHi: '#ffb674',
+      eye: '#6a4a32', outfit: '#1b2238', outfitDark: '#0d1120', outfit2: '#3a4468',
+      trim: '#ffd05c', hairStyle: 'blackBob', outfitStyle: 'uniform', accessory: 'none', weapon: 'hammer',
+      scars: [], quote: '¡Voy a demostrar que puedo volverme más fuerte a mi manera!'
+    },
+    bakugo: {
+      name: 'Bakugo', element: 'Fuego', aura: '#ff9e3d', aura2: '#ffe46b',
+      skin: '#edbf9e', skinShade: '#c48e6b', hair: '#e7d78c', hairHi: '#fff3bf',
+      eye: '#b6402f', outfit: '#2a3b45', outfitDark: '#142128', outfit2: '#f28c28',
+      trim: '#5fe0d0', hairStyle: 'spiky', outfitStyle: 'heroSuit', accessory: 'goggles', weapon: 'gauntlets',
+      scars: [], quote: '¡No sigo a nadie! ¡Yo abro el camino!'
+    },
+    deku: {
+      name: 'Deku', element: 'Viento', aura: '#64d98f', aura2: '#d7ffe4',
+      skin: '#efc3a3', skinShade: '#c59778', hair: '#2f6b4f', hairHi: '#62b083',
+      eye: '#3e7a58', outfit: '#2e6b55', outfitDark: '#173b30', outfit2: '#e7f0e3',
+      trim: '#f5d26b', hairStyle: 'messy', outfitStyle: 'heroSuit', accessory: 'none', weapon: 'fists',
+      scars: [], quote: '¡Plus Ultra! Cada paso adelante es un héroe más salvado.'
+    },
+    shoto: {
+      name: 'Shoto', element: 'Hielo', aura: '#78dcff', aura2: '#ffb08a',
+      skin: '#f1c8ad', skinShade: '#c99b80', hair: '#dfe4ee', hairHi: '#ffffff', hair2: '#c93f3f',
+      eye: '#5a7c96', outfit: '#2b3a5a', outfitDark: '#142038', outfit2: '#e8edf5',
+      trim: '#ff8a5a', hairStyle: 'twoTone', outfitStyle: 'heroSuit', accessory: 'none', weapon: 'fists',
+      scars: [], quote: 'El hielo y el fuego son míos; yo decido cómo usarlos.'
+    },
+    lucy: {
+      name: 'Lucy', element: 'Luz', aura: '#ffd56b', aura2: '#ffe9b3',
+      skin: '#f6cfb6', skinShade: '#d1a086', hair: '#f3cf5a', hairHi: '#fff0a3',
+      eye: '#6f5a3a', outfit: '#f4f1ea', outfitDark: '#345c9a', outfit2: '#d64545',
+      trim: '#ffd66b', hairStyle: 'twintails', outfitStyle: 'battleDress', accessory: 'ribbon', weapon: 'staff',
+      scars: [], quote: 'Las llaves celestiales me abrirán camino.'
+    },
+    kanao: {
+      name: 'Kanao', element: 'Agua', aura: '#ff9ecb', aura2: '#c9f4ff',
+      skin: '#f4ccb8', skinShade: '#cf9f88', hair: '#262b3b', hairHi: '#5e6b88',
+      eye: '#8a6aa8', outfit: '#3a3550', outfitDark: '#1e1b2d', outfit2: '#f0edf6',
+      trim: '#ff9ecb', hairStyle: 'ponytail', outfitStyle: 'haori', accessory: 'butterfly', weapon: 'katana',
+      haoriDark: '#cdc4dd', scars: [], quote: 'Ahora elijo con mi propio corazón.'
+    },
+    momo: {
+      name: 'Momo', element: 'Mente', aura: '#ff7d9c', aura2: '#ffe0e8',
+      skin: '#f0c6aa', skinShade: '#ca9a80', hair: '#3f2d2c', hairHi: '#8a5d55',
+      eye: '#4a342d', outfit: '#a83f58', outfitDark: '#5f2032', outfit2: '#f0d7d9',
+      trim: '#ffd76b', hairStyle: 'ponytail', outfitStyle: 'heroSuit', accessory: 'none', weapon: 'staff',
+      scars: [], quote: 'La creación nace de una mente que nunca deja de imaginar.'
+    },
+    ochaco: {
+      name: 'Ochaco', element: 'Viento', aura: '#ffb3d1', aura2: '#ffe6f1',
+      skin: '#f1c7ad', skinShade: '#ca9c82', hair: '#5b3d32', hairHi: '#a3745c',
+      eye: '#5a3c2f', outfit: '#2f5a7d', outfitDark: '#172f45', outfit2: '#f0e6da',
+      trim: '#ffd76b', hairStyle: 'blackBob', outfitStyle: 'heroSuit', accessory: 'none', weapon: 'fists',
+      scars: [], quote: 'Si puedo hacer que las cosas floten, puedo hacer que la esperanza no caiga.'
+    },
+    kirito: {
+      name: 'Kirito', element: 'Acero', aura: '#6fc7ff', aura2: '#c8efff',
+      skin: '#edc0a3', skinShade: '#c59275', hair: '#1b1e2c', hairHi: '#495273',
+      eye: '#3d465c', outfit: '#161b27', outfitDark: '#0a0d15', outfit2: '#2a3449',
+      trim: '#6fc7ff', hairStyle: 'messy', outfitStyle: 'coat', accessory: 'none', weapon: 'dualBlades',
+      scars: [], quote: 'Mientras pueda empuñar dos espadas, no me rendiré.'
+    },
+    nami: {
+      name: 'Nami', element: 'Trueno', aura: '#ffb45c', aura2: '#fff0a8',
+      skin: '#f0bd98', skinShade: '#c8916c', hair: '#f08b35', hairHi: '#ffc273',
+      eye: '#6b442a', outfit: '#e86f3d', outfitDark: '#9d3a1d', outfit2: '#f6f0e4',
+      trim: '#ffd66b', hairStyle: 'longStraight', outfitStyle: 'battleDress', accessory: 'none', weapon: 'staff',
+      scars: [], quote: 'Ningún mapa me detendrá: el mar es mi tesoro.'
+    },
+    usopp: {
+      name: 'Usopp', element: 'Tierra', aura: '#d8a35c', aura2: '#ffe0a3',
+      skin: '#b97754', skinShade: '#8e5639', hair: '#2a2027', hairHi: '#5e4653',
+      eye: '#3a2922', outfit: '#3f5a3a', outfitDark: '#263a25', outfit2: '#d9b170',
+      trim: '#f0d08a', hairStyle: 'curly', outfitStyle: 'vest', accessory: 'cap', weapon: 'bow',
+      scars: [], quote: '¡El francotirador valiente nunca falla desde la retaguardia!'
+    },
+    clara: {
+      name: 'Clara', element: 'Trueno', aura: '#ffe066', aura2: '#ff9d3d',
+      skin: '#f3c6ab', skinShade: '#ce997c', hair: '#8ce8ff', hairHi: '#d8fbff',
+      eye: '#ffb347', outfit: '#2b3752', outfitDark: '#151c2e', outfit2: '#f2c14e',
+      trim: '#8ce8ff', hairStyle: 'buns', outfitStyle: 'hoodie', accessory: 'goggles', weapon: 'hammer',
+      scars: [], quote: '¡Chispa lista! La técnica siempre puede mejorar.'
+    },
+    rowan: {
+      name: 'Rowan', element: 'Tierra', aura: '#e0a35c', aura2: '#ffe2a8',
+      skin: '#d9a27d', skinShade: '#b07b5b', hair: '#5b422f', hairHi: '#9c7452',
+      eye: '#5b6b3c', outfit: '#6f7c8f', outfitDark: '#3e4758', outfit2: '#b08a52',
+      trim: '#ffd77a', hairStyle: 'undercut', outfitStyle: 'armor', accessory: 'none', weapon: 'shield',
+      cape: '#8a5c36', capeDark: '#5b3b22', scars: ['cheek'], quote: 'Un escudo no es para esconderse: es para sostener al siguiente.'
+    },
+    kenshin: {
+      name: 'Kenshin', element: 'Fuego', aura: '#ff8a6a', aura2: '#ffd7b5',
+      skin: '#f1c1a1', skinShade: '#ca9475', hair: '#b84a3a', hairHi: '#ff8b6d',
+      eye: '#68432e', outfit: '#7a2b33', outfitDark: '#48161e', outfit2: '#efe3cf',
+      trim: '#ffd28a', hairStyle: 'ponytail', outfitStyle: 'kimono', accessory: 'none', weapon: 'katana',
+      scars: ['cheek'], quote: 'Mi espada protege la sonrisa de este nuevo amanecer.'
+    },
+    nina: {
+      name: 'Nina', element: 'Viento', aura: '#7de8ca', aura2: '#c8fff0',
+      skin: '#f4c9b1', skinShade: '#cf9e87', hair: '#52c7c0', hairHi: '#a9fff4',
+      eye: '#3e7d7a', outfit: '#f4efe2', outfitDark: '#b8a88f', outfit2: '#5fb8a8',
+      trim: '#ffd77a', hairStyle: 'twintails', outfitStyle: 'dress', accessory: 'ribbon', weapon: 'staff',
+      scars: [], quote: '¡Una brisa pequeña también puede mover montañas!'
+    },
+    piko: {
+      name: 'Piko', element: 'Trueno', aura: '#ffe36b', aura2: '#fff7c2',
+      skin: '#f4caa8', skinShade: '#cf9d7c', hair: '#f0b43f', hairHi: '#ffe58f',
+      eye: '#4c3422', outfit: '#f0b43f', outfitDark: '#a86b1d', outfit2: '#3a4158',
+      trim: '#fff2b8', hairStyle: 'messy', outfitStyle: 'hoodie', accessory: 'headphones', weapon: 'fists',
+      scars: [], quote: '¡Bzzzt! ¡Piko está al máximo de carga!'
+    },
+    luna: {
+      name: 'Luna', element: 'Mente', aura: '#b58cff', aura2: '#ffe0ff',
+      skin: '#eec9bc', skinShade: '#cba096', hair: '#6a4a9c', hairHi: '#b898ff',
+      eye: '#c2a3ff', outfit: '#3a2a5c', outfitDark: '#211639', outfit2: '#ffe0fa',
+      trim: '#ffd66b', hairStyle: 'twintails', outfitStyle: 'mage', accessory: 'ribbon', weapon: 'orb',
+      scars: [], quote: 'La luna conoce tus sueños antes que tú.'
+    },
+    chiyo: {
+      name: 'Chiyo', element: 'Agua', aura: '#62d9f0', aura2: '#c8f7ff',
+      skin: '#f1c8ae', skinShade: '#cb9b81', hair: '#2c3146', hairHi: '#66739c',
+      eye: '#3c6f8a', outfit: '#232a3e', outfitDark: '#111622', outfit2: '#5bc7d9',
+      trim: '#b8ecf5', hairStyle: 'ponytail', outfitStyle: 'ninja', accessory: 'none', weapon: 'kunai',
+      scars: [], quote: 'Un buen ninja escucha al río antes de moverse.'
     }
   };
 
@@ -267,10 +470,42 @@
         P([[24,50],[22,63],[28,59],[29,45]], '#b85c76');
         P([[53,50],[56,63],[50,59],[49,45]], '#b85c76');
         break;
+      case 'longStraight':
+        P([[25,22],[21,14],[28,17],[32,8],[40,14],[48,8],[52,17],[58,14],[56,26],[58,63],[51,67],[47,38],[40,39],[33,38],[29,67],[22,63],[24,31]]);
+        break;
+      case 'ponytail':
+        P([[26,22],[22,15],[29,17],[33,9],[40,14],[47,9],[51,17],[57,15],[53,28],[49,37],[44,30],[40,35],[35,29],[29,37],[26,29]]);
+        P([[52,22],[64,26],[70,44],[66,58],[59,48],[56,34],[50,30]]);
+        P([[55,27],[64,31],[67,44],[63,49]], hi);
+        break;
+      case 'twintails':
+        P([[26,22],[22,15],[29,18],[33,10],[40,15],[47,10],[51,18],[57,15],[54,28],[51,37],[46,31],[40,36],[34,31],[29,37],[26,29]]);
+        P([[26,24],[16,32],[11,50],[14,63],[22,57],[27,42],[29,31]]);
+        P([[54,24],[64,32],[69,50],[66,63],[58,57],[53,42],[51,31]]);
+        P([[18,38],[14,52],[18,56],[23,43]], hi);
+        P([[62,38],[66,52],[62,56],[57,43]], hi);
+        break;
+      case 'curly':
+        circle(ctx, ox + 40 * S, oy + 16 * S, 18 * S, h);
+        circle(ctx, ox + 27 * S, oy + 20 * S, 9 * S, h);
+        circle(ctx, ox + 53 * S, oy + 20 * S, 9 * S, h);
+        circle(ctx, ox + 31 * S, oy + 11 * S, 8 * S, h);
+        circle(ctx, ox + 49 * S, oy + 11 * S, 8 * S, h);
+        circle(ctx, ox + 29 * S, oy + 18 * S, 3 * S, hi);
+        circle(ctx, ox + 45 * S, oy + 9 * S, 3 * S, hi);
+        break;
+      case 'messy':
+        P([[26,23],[22,14],[29,18],[27,8],[34,15],[38,7],[42,16],[48,8],[49,18],[56,13],[52,26],[50,38],[46,30],[40,35],[35,29],[29,38],[26,30]]);
+        P([[25,28],[23,40],[28,42],[31,32]]); P([[52,27],[55,40],[50,42],[48,31]]);
+        break;
+      case 'twoTone':
+        P([[25,25],[19,13],[27,18],[22,6],[31,15],[34,3],[40,14],[45,4],[47,16],[56,9],[51,24],[50,38],[46,29],[40,35],[34,28],[29,37],[25,29]]);
+        P([[40,3],[45,4],[47,16],[56,9],[51,24],[50,38],[46,29],[40,35]], cfg.hair2 || '#c93f3f');
+        break;
       default:
         P([[26,22],[22,15],[30,17],[35,10],[42,15],[49,10],[53,18],[57,16],[53,30],[49,38],[44,31],[40,36],[35,30],[29,38],[26,30]]);
     }
-    if (style !== 'divineLong' && style !== 'iceLong' && style !== 'pinkLong' && style !== 'nezukoLong') {
+    if (style !== 'divineLong' && style !== 'iceLong' && style !== 'pinkLong' && style !== 'nezukoLong' && style !== 'longStraight' && style !== 'twintails' && style !== 'curly') {
       line(ctx, ox, oy, S, 34, 18, 39, 27, hi, 1);
       line(ctx, ox, oy, S, 44, 17, 42, 28, hi, 1);
     }
@@ -330,8 +565,30 @@
         P([[29,20],[35,28],[38,19],[42,28],[47,20],[51,27],[52,22],[50,31],[31,31]]);
         P([[29,29],[27,44],[34,35]]); P([[51,28],[53,44],[46,35]]);
         break;
+      case 'longStraight':
+        P([[29,20],[35,28],[38,19],[42,28],[47,20],[51,27],[52,22],[50,32],[31,32]]);
+        P([[29,29],[28,46],[34,38]]); P([[51,28],[52,46],[46,38]]);
+        break;
+      case 'ponytail':
+        P([[29,20],[35,28],[38,19],[42,28],[47,20],[51,26],[52,21],[50,31],[31,31]]);
+        break;
+      case 'twintails':
+        P([[29,20],[35,28],[38,19],[42,28],[47,20],[51,27],[52,22],[50,31],[31,31]]);
+        P([[29,29],[27,41],[33,35]]); P([[51,28],[53,41],[47,35]]);
+        break;
+      case 'curly':
+        P([[29,22],[34,28],[38,21],[42,28],[47,22],[50,28],[34,31],[46,31]]);
+        break;
+      case 'messy':
+        P([[29,19],[35,27],[38,18],[42,28],[46,18],[50,26],[52,21],[50,31],[31,31]]);
+        P([[30,27],[31,37],[35,31]]); P([[50,26],[49,36],[45,30]]);
+        break;
+      case 'twoTone':
+        P([[28,19],[35,26],[37,17],[41,27],[45,17],[50,25],[52,20],[51,30],[30,30]]);
+        P([[41,17],[45,17],[50,25],[52,20],[51,30],[42,30],[40,27]], cfg.hair2 || '#c93f3f');
+        break;
     }
-    if (style !== 'silverSlick') {
+    if (style !== 'silverSlick' && style !== 'curly') {
       line(ctx, ox, oy, S, 34, 19, 39, 26, hi, 1);
       line(ctx, ox, oy, S, 45, 18, 42, 27, hi, 1);
     }
@@ -394,6 +651,7 @@
   /* ---------- accesorios ---------- */
   function drawAccessory(ctx, ox, oy, S, cfg, awakened) {
     const px = makePx(ctx, ox, oy, S);
+    const P = (pts, c) => poly(ctx, ox, oy, S, pts, c);
     switch (cfg.accessory) {
       case 'headband':
         px(27, 21, 26, 5, '#243b63');
@@ -472,7 +730,102 @@
         px(39, 25, 3, 3, '#e96b9e');
         px(40, 24, 1, 1, '#ffd2e4');
         break;
+      case 'foxEars':
+        poly(ctx, ox, oy, S, [[27, 20], [29, 4], [37, 16]], cfg.hair);
+        poly(ctx, ox, oy, S, [[53, 20], [51, 4], [43, 16]], cfg.hair);
+        poly(ctx, ox, oy, S, [[29, 17], [30, 9], [34, 16]], cfg.trim);
+        poly(ctx, ox, oy, S, [[51, 17], [50, 9], [46, 16]], cfg.trim);
+        px(29, 15, 2, 2, cfg.aura2); px(49, 15, 2, 2, cfg.aura2);
+        break;
+      case 'glasses':
+        px(31, 32, 8, 1, '#dfe8f5'); px(41, 32, 8, 1, '#dfe8f5');
+        px(31, 37, 8, 1, '#dfe8f5'); px(41, 37, 8, 1, '#dfe8f5');
+        px(31, 32, 1, 6, '#dfe8f5'); px(38, 32, 1, 6, '#dfe8f5');
+        px(41, 32, 1, 6, '#dfe8f5'); px(48, 32, 1, 6, '#dfe8f5');
+        px(39, 34, 2, 1, '#dfe8f5');
+        px(32, 33, 6, 4, '#bfe9ff33');
+        px(42, 33, 6, 4, '#bfe9ff33');
+        break;
+      case 'eyepatch':
+        px(31, 30, 9, 7, '#14161f');
+        circle(ctx, ox + 35.5 * S, oy + 33.5 * S, 3.2 * S, '#202331');
+        px(27, 27, 3, 1, '#14161f'); px(48, 37, 3, 1, '#14161f');
+        px(29, 28, 21, 1, '#14161f');
+        break;
+      case 'crown':
+        P([[31, 15], [33, 7], [37, 12], [40, 5], [43, 12], [47, 7], [49, 15]], '#ffd66b');
+        P([[32, 13], [47, 13], [48, 16], [31, 16]], '#e8ae3f');
+        px(39, 9, 2, 2, '#ff7d7d'); px(33, 12, 2, 2, '#8ce8ff'); px(45, 12, 2, 2, '#8ce8ff');
+        px(40, 5, 1, 2, '#fff5c4');
+        break;
+      case 'bandana':
+        px(27, 20, 26, 5, cfg.trim);
+        px(28, 21, 24, 1, '#ffffff33');
+        px(52, 23, 7, 2, cfg.trim); px(54, 25, 5, 3, cfg.trim);
+        break;
+      case 'headphones':
+        ctx.save();
+        ctx.strokeStyle = '#2f3550';
+        ctx.lineWidth = 4 * S;
+        ctx.beginPath();
+        ctx.arc(ox + 40 * S, oy + 30 * S, 21 * S, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+        ctx.restore();
+        px(21, 27, 6, 12, '#2f3550'); px(53, 27, 6, 12, '#2f3550');
+        px(22, 29, 4, 8, cfg.aura); px(54, 29, 4, 8, cfg.aura);
+        px(23, 31, 2, 4, '#ffffff88'); px(55, 31, 2, 4, '#ffffff88');
+        break;
+      case 'ribbon':
+        P([[47, 14], [53, 8], [55, 15], [61, 12], [57, 21], [49, 20]], '#ff6f95');
+        px(52, 15, 4, 4, '#ff9fbd');
+        px(54, 18, 2, 4, '#c93f66');
+        break;
+      case 'boarMask':
+        P([[28, 20], [32, 15], [39, 18], [41, 18], [48, 15], [52, 20], [55, 30], [52, 42], [46, 47], [34, 47], [28, 42], [25, 30]], '#6f7d90');
+        P([[28, 20], [23, 13], [32, 17]], '#8d9bb0');
+        P([[52, 20], [57, 13], [48, 17]], '#8d9bb0');
+        P([[33, 25], [38, 22], [39, 28], [34, 29]], '#3b4454');
+        P([[42, 22], [47, 25], [46, 29], [41, 28]], '#3b4454');
+        P([[34, 36], [46, 36], [48, 42], [40, 45], [32, 42]], '#c98c7d');
+        px(37, 39, 2, 2, '#5b3330'); px(42, 39, 2, 2, '#5b3330');
+        P([[31, 41], [32, 42], [34, 48]], '#f4ecd8');
+        P([[49, 41], [48, 42], [46, 48]], '#f4ecd8');
+        px(39, 20, 2, 14, '#8d9bb0');
+        break;
+      case 'butterfly':
+        P([[53, 20], [59, 15], [61, 21], [56, 24]], '#ff9ecb');
+        P([[53, 22], [60, 25], [57, 29], [52, 25]], '#b8f3ff');
+        px(52, 20, 2, 8, '#f3e8ff');
+        px(54, 18, 2, 2, '#ffd0e8'); px(59, 18, 1, 1, '#ffd0e8');
+        break;
+      case 'cap':
+        P([[27, 21], [29, 13], [39, 9], [50, 13], [53, 21]], '#3f5a3a');
+        P([[29, 15], [39, 11], [48, 14], [40, 17], [31, 18]], '#567a4e');
+        P([[50, 21], [60, 23], [59, 27], [49, 25]], '#263a25');
+        px(38, 12, 4, 2, '#f0d08a');
+        break;
+      case 'goggles':
+        px(27, 20, 26, 5, '#3b2c21');
+        circle(ctx, ox + 34 * S, oy + 23 * S, 5 * S, '#ffcf5c');
+        circle(ctx, ox + 46 * S, oy + 23 * S, 5 * S, '#ffcf5c');
+        circle(ctx, ox + 34 * S, oy + 23 * S, 3 * S, '#8ce8ff');
+        circle(ctx, ox + 46 * S, oy + 23 * S, 3 * S, '#8ce8ff');
+        px(35, 21, 2, 2, '#ffffff'); px(47, 21, 2, 2, '#ffffff');
+        px(39, 22, 2, 2, '#3b2c21');
+        break;
     }
+  }
+
+  /* ---------- capa ---------- */
+  function drawCape(ctx, ox, oy, S, cfg) {
+    if (!cfg.cape) return;
+    const px = makePx(ctx, ox, oy, S);
+    const c = cfg.cape, cd = cfg.capeDark || cfg.outfitDark;
+    poly(ctx, ox, oy, S, [[25, 51], [55, 51], [69, 99], [57, 100], [40, 76], [23, 100], [11, 99]], cd);
+    poly(ctx, ox, oy, S, [[25, 51], [55, 51], [66, 94], [57, 97], [40, 72], [23, 97], [14, 94]], c);
+    line(ctx, ox, oy, S, 25, 53, 14, 94, cfg.trim, 1.2);
+    line(ctx, ox, oy, S, 55, 53, 66, 94, cfg.trim, 1.2);
+    px(19, 82, 6, 2, cfg.trim); px(55, 82, 6, 2, cfg.trim);
   }
 
   /* ---------- alas divinas ---------- */
@@ -556,6 +909,92 @@
         poly(ctx, ox, oy, S, [[56, 88], [55, 96], [59, 88]], '#e8f8ff');
         poly(ctx, ox, oy, S, [[61, 88], [62, 96], [65, 88]], '#e8f8ff');
         break;
+      case 'greatBlade':
+        poly(ctx, ox, oy, S, [[63, 99], [76, 97], [70, 56], [63, 31], [53, 34], [51, 50], [58, 89]], '#2b2f3d');
+        poly(ctx, ox, oy, S, [[63, 99], [73, 97], [68, 58], [62, 37], [56, 38], [54, 51], [60, 88]], '#e4ecf5');
+        poly(ctx, ox, oy, S, [[63, 82], [67, 86], [62, 46], [58, 43]], '#ffffff');
+        poly(ctx, ox, oy, S, [[52, 48], [64, 45], [65, 51], [53, 54]], '#2a2f3d');
+        px(62, 54, 4, 5, '#ff9a4d');
+        px(58, 92, 4, 12, '#e5e9f0'); px(61, 92, 2, 12, '#aeb8c8');
+        px(56, 100, 9, 2, '#ff9a4d');
+        break;
+      case 'katana':
+        poly(ctx, ox, oy, S, [[63, 96], [68, 94], [58, 36], [54, 34], [55, 46]], '#dce7f2');
+        poly(ctx, ox, oy, S, [[65, 95], [68, 94], [58, 36], [56, 35]], '#ffffff');
+        poly(ctx, ox, oy, S, [[52, 34], [57, 30], [60, 34], [55, 38]], '#c9a45e');
+        poly(ctx, ox, oy, S, [[53, 35], [59, 33], [60, 36], [54, 38]], cfg.trim);
+        px(64, 95, 4, 8, '#272b3a'); px(65, 96, 1, 6, cfg.trim);
+        break;
+      case 'hammer':
+        px(66, 28, 4, 74, '#7a5a3d');
+        px(67, 28, 1, 72, '#b48a5e');
+        px(58, 14, 20, 18, '#c9d4df');
+        px(60, 16, 16, 5, '#f1f6ff');
+        px(58, 27, 20, 5, '#8794a6');
+        px(62, 21, 12, 4, cfg.trim);
+        px(64, 22, 8, 2, cfg.aura2);
+        px(66, 100, 4, 2, '#4d3525');
+        break;
+      case 'bow':
+        ctx.save();
+        ctx.strokeStyle = cfg.trim;
+        ctx.lineWidth = 3 * S;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ox + 59 * S, oy + 30 * S);
+        ctx.quadraticCurveTo(ox + 79 * S, oy + 38 * S, ox + 64 * S, oy + 62 * S);
+        ctx.stroke();
+        ctx.strokeStyle = '#f4f7ff';
+        ctx.lineWidth = 1 * S;
+        ctx.beginPath();
+        ctx.moveTo(ox + 59 * S, oy + 30 * S);
+        ctx.lineTo(ox + 64 * S, oy + 62 * S);
+        ctx.stroke();
+        ctx.restore();
+        poly(ctx, ox, oy, S, [[60, 28], [66, 31], [64, 36], [59, 33]], cfg.outfit2);
+        poly(ctx, ox, oy, S, [[62, 59], [67, 59], [65, 65], [61, 64]], cfg.outfit2);
+        line(ctx, ox, oy, S, 62, 34, 63, 58, '#d9c37a', 1.5);
+        poly(ctx, ox, oy, S, [[63, 30], [67, 22], [65, 31]], '#e4ecf5');
+        break;
+      case 'shield':
+        poly(ctx, ox, oy, S, [[12, 52], [29, 49], [32, 68], [29, 88], [19, 97], [9, 88], [6, 68]], '#3e4758');
+        poly(ctx, ox, oy, S, [[12, 54], [27, 52], [29, 68], [27, 86], [19, 93], [11, 86], [9, 68]], cfg.outfit2);
+        poly(ctx, ox, oy, S, [[13, 58], [26, 56], [27, 68], [13, 70]], cfg.trim);
+        px(18, 62, 4, 20, '#fff3c4');
+        px(11, 68, 18, 4, '#fff3c4');
+        px(18, 70, 4, 4, cfg.aura);
+        break;
+      case 'fan':
+        poly(ctx, ox, oy, S, [[57, 43], [48, 23], [62, 16], [78, 24], [72, 45]], cfg.outfit2);
+        poly(ctx, ox, oy, S, [[58, 41], [52, 27], [62, 21], [74, 27], [69, 42]], cfg.outfit);
+        for (let i = 0; i < 4; i++) {
+          const a = i / 3;
+          line(ctx, ox, oy, S, 59, 41, 52 + a * 20, 25 - Math.sin(a * Math.PI) * 3, cfg.trim, 1);
+        }
+        px(57, 41, 10, 2, '#4d3525');
+        circle(ctx, ox + 59 * S, oy + 43 * S, 2 * S, cfg.trim);
+        break;
+      case 'orb':
+        glow(ctx, ox + 67 * S, oy + 43 * S, 13 * S, cfg.aura, 0.6);
+        circle(ctx, ox + 67 * S, oy + 43 * S, 7 * S, cfg.outfit2);
+        circle(ctx, ox + 67 * S, oy + 43 * S, 5 * S, cfg.aura);
+        circle(ctx, ox + 65 * S, oy + 41 * S, 2 * S, '#ffffff');
+        ctx.save();
+        ctx.strokeStyle = cfg.trim;
+        ctx.lineWidth = 1.5 * S;
+        ctx.beginPath();
+        ctx.ellipse(ox + 67 * S, oy + 43 * S, 11 * S, 4 * S, -0.45, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+        circle(ctx, ox + 56 * S, oy + 28 * S, 1.4 * S, cfg.aura2);
+        circle(ctx, ox + 76 * S, oy + 58 * S, 1.8 * S, cfg.trim);
+        break;
+      case 'kunai':
+        poly(ctx, ox, oy, S, [[64, 86], [70, 90], [66, 70], [61, 72]], '#dce7f2');
+        poly(ctx, ox, oy, S, [[64, 86], [67, 88], [65, 74], [63, 75]], '#ffffff');
+        px(63, 90, 4, 8, '#2b3146');
+        circle(ctx, ox + 65 * S, oy + 99 * S, 2 * S, cfg.trim);
+        break;
     }
   }
 
@@ -580,6 +1019,21 @@
     }
     if (cfg.outfitStyle === 'ninja' || cfg.outfitStyle === 'hoodie') {
       px(x, 78, 8, 5, cfg.outfit2);
+    }
+    if (cfg.outfitStyle === 'armor') {
+      px(x, 56, 8, 9, cfg.outfit2); px(x + 2, 58, 4, 2, cfg.trim); px(x, 64, 8, 2, cfg.outfitDark);
+    }
+    if (cfg.outfitStyle === 'heroSuit') {
+      px(x, 56, 8, 8, cfg.outfit2); px(x + 1, 64, 6, 2, cfg.trim); px(x, 78, 8, 5, cfg.outfitDark);
+    }
+    if (cfg.outfitStyle === 'mage') {
+      px(x, 56, 8, 16, cfg.outfit); px(x, 70, 8, 3, cfg.trim); px(x, 78, 8, 5, cfg.outfitDark);
+    }
+    if (cfg.weapon === 'gauntlets') {
+      px(x - 1, 73, 10, 12, cfg.outfitDark);
+      px(x, 74, 8, 5, cfg.outfit2);
+      px(x + 2, 75, 3, 2, cfg.aura);
+      px(x, 81, 8, 2, cfg.trim);
     }
   }
 
@@ -631,7 +1085,7 @@
         ctx.clip();
         for (let yy = 50; yy < 102; yy += 4) {
           for (let xx = 16; xx < 36; xx += 4) {
-            px(xx, yy, 4, 4, ((xx + yy) / 4) % 2 ? '#2f6b4b' : '#16231d');
+            px(xx, yy, 4, 4, ((xx + yy) / 4) % 2 ? o2 : (cfg.haoriDark || '#16231d'));
           }
         }
         ctx.restore();
@@ -645,7 +1099,7 @@
         ctx.clip();
         for (let yy = 50; yy < 102; yy += 4) {
           for (let xx = 48; xx < 64; xx += 4) {
-            px(xx, yy, 4, 4, ((xx + yy) / 4) % 2 ? '#2f6b4b' : '#16231d');
+            px(xx, yy, 4, 4, ((xx + yy) / 4) % 2 ? o2 : (cfg.haoriDark || '#16231d'));
           }
         }
         ctx.restore();
@@ -756,6 +1210,78 @@
           circle(ctx, ox + fx * S, oy + fy * S, 1.4 * S, '#ffd0de');
         }
         break;
+      case 'armor':
+        px(24, 51, 32, 49, o);
+        px(31, 51, 18, 6, o2);
+        px(35, 56, 10, 11, o2);
+        px(37, 58, 6, 7, tr);
+        px(39, 60, 2, 3, cfg.aura);
+        px(28, 67, 24, 3, od);
+        px(26, 73, 28, 8, o2);
+        px(30, 75, 20, 3, tr);
+        px(38, 74, 4, 6, cfg.aura);
+        px(20, 55, 8, 10, o2); px(52, 55, 8, 10, o2);
+        px(22, 57, 4, 3, tr); px(54, 57, 4, 3, tr);
+        px(24, 86, 32, 3, od);
+        px(34, 90, 12, 8, o2);
+        px(37, 91, 6, 2, tr);
+        break;
+      case 'robe':
+        px(24, 51, 32, 49, o);
+        P([[31, 51], [40, 68], [49, 51], [45, 51], [40, 60], [35, 51]], o2);
+        px(26, 62, 28, 3, od);
+        px(27, 68, 26, 4, o2);
+        px(43, 68, 5, 9, o2);
+        px(27, 86, 26, 6, od);
+        px(29, 88, 22, 2, o2);
+        px(36, 88, 8, 5, o2);
+        break;
+      case 'suit':
+        px(24, 51, 32, 49, o);
+        P([[34, 51], [40, 66], [46, 51], [43, 51], [40, 58], [37, 51]], '#f1f4f8');
+        px(39, 55, 2, 19, tr);
+        px(28, 55, 8, 3, od); px(44, 55, 8, 3, od);
+        px(31, 78, 18, 2, od);
+        px(38, 72, 4, 2, tr);
+        px(23, 84, 34, 3, od);
+        break;
+      case 'mage':
+        px(24, 51, 32, 49, o);
+        P([[23, 53], [15, 64], [10, 100], [24, 100]], o2);
+        P([[57, 53], [65, 64], [70, 100], [56, 100]], o2);
+        px(31, 51, 18, 6, o2);
+        px(39, 57, 2, 38, tr);
+        px(27, 76, 26, 2, tr);
+        px(26, 87, 28, 3, o2);
+        for (let i = 0; i < 5; i++) {
+          const sx = 27 + (i * 9) % 26, sy = 64 + (i * 13) % 32;
+          px(sx, sy, 2, 2, i % 2 ? cfg.aura : cfg.aura2);
+        }
+        break;
+      case 'battleDress':
+        px(24, 51, 32, 49, o);
+        P([[32, 51], [40, 64], [48, 51], [45, 51], [40, 57], [35, 51]], o2);
+        px(28, 63, 24, 3, od);
+        px(31, 68, 18, 4, tr);
+        px(35, 70, 10, 2, cfg.aura);
+        P([[24, 80], [12, 100], [68, 100], [56, 80]], o);
+        P([[24, 80], [17, 92], [63, 92], [56, 80]], o2);
+        px(24, 78, 32, 3, tr);
+        px(27, 94, 26, 2, o2);
+        break;
+      case 'heroSuit':
+        px(24, 51, 32, 49, o);
+        px(31, 51, 18, 6, o2);
+        px(35, 57, 10, 9, o2);
+        px(38, 59, 4, 5, tr);
+        px(26, 65, 28, 3, od);
+        px(24, 70, 32, 4, o2);
+        px(37, 70, 6, 8, tr);
+        px(21, 54, 7, 9, o2); px(52, 54, 7, 9, o2);
+        px(25, 80, 30, 3, od);
+        px(30, 86, 20, 2, o2);
+        px(31, 56, 4, 2, tr); px(45, 56, 4, 2, tr);
+        break;
       default:
         px(30, 58, 20, 3, od);
     }
@@ -770,6 +1296,7 @@
 
   function drawBust(ctx, ox, oy, S, cfg, awakened, opts) {
     drawWings(ctx, ox, oy, S, cfg, awakened);
+    drawCape(ctx, ox, oy, S, cfg);
     drawWeaponBack(ctx, ox, oy, S, cfg);
     hairBack(ctx, ox, oy, S, cfg, awakened);
     drawBody(ctx, ox, oy, S, cfg, awakened);
@@ -932,7 +1459,8 @@
         break;
       case 'buns':
         P([[12, 8], [10, 4], [14, 6], [16, 2], [20, 6], [24, 2], [26, 6], [30, 4], [28, 10], [26, 17], [23, 12], [20, 16], [17, 11], [14, 17]], h);
-        circle(ctx, 11 * S, 7 * S, 3 * S, h); circle(ctx, 29 * S, 7 * S, 3 * S, h);
+        px(9, 4, 5, 6, h); px(10, 3, 3, 8, h); px(26, 4, 5, 6, h); px(27, 3, 3, 8, h);
+        px(10, 5, 2, 2, cfg.hairHi); px(28, 5, 2, 2, cfg.hairHi);
         break;
       case 'silverSlick':
         P([[12, 7], [9, 2], [14, 4], [17, 0], [21, 4], [26, 1], [27, 5], [30, 3], [26, 10], [24, 14], [21, 10], [18, 14], [14, 10]], h);
@@ -946,6 +1474,33 @@
         break;
       case 'blackBob':
         P([[11, 7], [9, 2], [14, 4], [17, 0], [21, 4], [26, 1], [27, 5], [30, 3], [27, 10], [27, 18], [23, 15], [20, 18], [16, 13], [13, 18], [11, 10]], h);
+        break;
+      case 'longStraight':
+        P([[11, 7], [8, 2], [13, 4], [15, 0], [20, 3], [25, 0], [27, 4], [31, 2], [28, 8], [30, 28], [25, 25], [23, 14], [20, 17], [17, 12], [14, 25], [10, 28], [12, 12]], h);
+        break;
+      case 'ponytail':
+        P([[12, 7], [9, 3], [14, 5], [16, 0], [21, 4], [26, 2], [27, 6], [30, 4], [27, 11], [24, 16], [20, 12], [16, 16], [13, 11]], h);
+        P([[24, 7], [33, 8], [36, 19], [34, 29], [29, 24], [27, 13]], h);
+        P([[29, 11], [33, 13], [34, 22], [32, 23]], cfg.hairHi);
+        break;
+      case 'twintails':
+        P([[12, 7], [9, 3], [14, 5], [16, 0], [21, 4], [26, 2], [27, 6], [30, 4], [27, 11], [24, 16], [20, 12], [16, 16], [13, 11]], h);
+        P([[11, 9], [4, 14], [1, 26], [5, 30], [11, 22], [13, 13]], h);
+        P([[29, 9], [36, 14], [39, 26], [35, 30], [29, 22], [27, 13]], h);
+        P([[5, 16], [3, 25], [5, 26], [8, 18]], cfg.hairHi);
+        P([[35, 16], [37, 25], [35, 26], [32, 18]], cfg.hairHi);
+        break;
+      case 'curly':
+        px(11, 2, 18, 10, h); px(9, 4, 22, 8, h); px(13, 1, 14, 4, h); px(7, 8, 26, 6, h);
+        px(10, 12, 4, 5, h); px(26, 12, 4, 5, h);
+        px(12, 3, 2, 2, cfg.hairHi); px(18, 2, 2, 2, cfg.hairHi); px(24, 5, 2, 2, cfg.hairHi);
+        break;
+      case 'messy':
+        P([[11, 8], [9, 2], [14, 5], [16, 0], [20, 4], [24, 0], [26, 5], [31, 3], [28, 10], [26, 17], [23, 13], [20, 17], [17, 12], [13, 18], [12, 11]], h);
+        break;
+      case 'twoTone':
+        P([[12, 7], [8, 2], [13, 4], [15, 0], [20, 3], [25, 0], [27, 4], [31, 2], [28, 8], [30, 18], [25, 14], [23, 8], [18, 10], [14, 17], [11, 10]], h);
+        P([[20, 2], [25, 0], [27, 4], [31, 2], [28, 8], [30, 18], [25, 14], [23, 8], [20, 8]], cfg.hair2 || '#c93f3f');
         break;
       default:
         P([[12, 7], [9, 3], [14, 5], [16, 0], [21, 4], [26, 2], [27, 6], [30, 4], [27, 11], [24, 16], [20, 12], [16, 16], [13, 11]], h);
@@ -995,6 +1550,31 @@
       case 'blackBob':
         px(13, 6, 5, 4, h); px(18, 6, 4, 4, h); px(22, 6, 4, 4, h);
         break;
+      case 'longStraight':
+        px(13, 6, 5, 4, h); px(18, 6, 3, 5, h); px(21, 6, 5, 4, h);
+        px(13, 9, 3, 6, h); px(24, 9, 2, 6, h);
+        break;
+      case 'ponytail':
+        px(13, 6, 5, 4, h); px(18, 6, 3, 5, h); px(21, 6, 5, 4, h);
+        px(13, 9, 3, 3, h); px(24, 9, 2, 3, h);
+        break;
+      case 'twintails':
+        px(13, 6, 5, 4, h); px(18, 6, 3, 5, h); px(21, 6, 5, 4, h);
+        px(13, 9, 3, 4, h); px(24, 9, 2, 4, h);
+        break;
+      case 'curly':
+        px(13, 7, 6, 4, h); px(18, 7, 4, 4, h); px(22, 7, 4, 4, h);
+        px(16, 10, 3, 2, h); px(22, 10, 2, 2, h);
+        break;
+      case 'messy':
+        px(13, 6, 5, 4, h); px(18, 6, 4, 5, h); px(22, 6, 4, 4, h);
+        px(13, 9, 3, 3, h); px(24, 9, 2, 3, h);
+        break;
+      case 'twoTone':
+        px(13, 6, 6, 4, h); px(19, 6, 4, 5, h); px(23, 6, 4, 4, h);
+        px(20, 5, 4, 4, cfg.hair2 || '#c93f3f');
+        px(24, 9, 2, 2, cfg.hair2 || '#c93f3f');
+        break;
       default:
         px(13, 6, 5, 4, h); px(18, 6, 4, 4, h); px(22, 6, 4, 4, h);
     }
@@ -1020,6 +1600,62 @@
       case 'bamboo': px(16, 17, 8, 3, '#7fb06b'); break;
       case 'snowflake': px(27, 6, 1, 4, '#bff8ff'); px(25, 8, 5, 1, '#bff8ff'); break;
       case 'diamond': px(19, 6, 2, 2, '#e96b9e'); break;
+      case 'foxEars':
+        px(11, 2, 4, 6, cfg.hair); px(13, 1, 2, 2, cfg.hair);
+        px(25, 2, 4, 6, cfg.hair); px(25, 1, 2, 2, cfg.hair);
+        px(12, 3, 2, 3, cfg.trim); px(26, 3, 2, 3, cfg.trim);
+        px(12, 3, 1, 1, cfg.aura2); px(27, 3, 1, 1, cfg.aura2);
+        break;
+      case 'glasses':
+        px(14, 12, 5, 1, '#dfe8f5'); px(21, 12, 5, 1, '#dfe8f5');
+        px(14, 16, 5, 1, '#dfe8f5'); px(21, 16, 5, 1, '#dfe8f5');
+        px(14, 12, 1, 5, '#dfe8f5'); px(18, 12, 1, 5, '#dfe8f5');
+        px(21, 12, 1, 5, '#dfe8f5'); px(25, 12, 1, 5, '#dfe8f5');
+        px(19, 13, 2, 1, '#dfe8f5');
+        px(15, 13, 3, 3, '#bfe9ff55'); px(22, 13, 3, 3, '#bfe9ff55');
+        break;
+      case 'eyepatch':
+        px(14, 11, 6, 5, '#14161f'); px(16, 12, 2, 3, '#202331');
+        px(11, 10, 2, 1, '#14161f'); px(26, 14, 2, 1, '#14161f');
+        px(11, 11, 17, 1, '#14161f');
+        break;
+      case 'crown':
+        px(13, 2, 3, 4, '#ffd66b'); px(18, 1, 4, 5, '#ffd66b'); px(24, 2, 3, 4, '#ffd66b');
+        px(12, 5, 16, 2, '#e8ae3f');
+        px(19, 2, 1, 2, '#ff7d7d'); px(14, 4, 1, 1, '#8ce8ff'); px(25, 4, 1, 1, '#8ce8ff');
+        break;
+      case 'bandana':
+        px(12, 5, 16, 3, cfg.trim); px(27, 6, 4, 1, cfg.trim); px(28, 7, 3, 2, cfg.trim);
+        px(13, 6, 14, 1, '#ffffff33');
+        break;
+      case 'headphones':
+        px(11, 8, 2, 7, '#2f3550'); px(27, 8, 2, 7, '#2f3550');
+        px(12, 9, 1, 5, cfg.aura); px(27, 9, 1, 5, cfg.aura);
+        px(12, 3, 16, 2, '#2f3550'); px(13, 2, 3, 1, '#2f3550'); px(24, 2, 3, 1, '#2f3550');
+        break;
+      case 'ribbon':
+        px(23, 2, 4, 2, '#ff6f95'); px(27, 2, 4, 2, '#ff6f95');
+        px(26, 4, 2, 3, '#ff6f95'); px(24, 3, 2, 2, '#ff9fbd');
+        break;
+      case 'boarMask':
+        px(11, 7, 18, 12, '#6f7d90'); px(10, 5, 4, 4, '#8d9bb0'); px(26, 5, 4, 4, '#8d9bb0');
+        px(15, 11, 3, 3, '#3b4454'); px(22, 11, 3, 3, '#3b4454');
+        px(16, 17, 8, 4, '#c98c7d'); px(17, 18, 1, 2, '#5b3330'); px(22, 18, 1, 2, '#5b3330');
+        px(13, 20, 2, 3, '#f4ecd8'); px(25, 20, 2, 3, '#f4ecd8');
+        px(19, 8, 2, 7, '#8d9bb0');
+        break;
+      case 'butterfly':
+        px(25, 4, 3, 2, '#ff9ecb'); px(27, 6, 2, 3, '#b8f3ff'); px(24, 5, 2, 2, '#ffd0e8');
+        break;
+      case 'cap':
+        px(12, 5, 15, 5, '#3f5a3a'); px(11, 3, 12, 3, '#567a4e');
+        px(26, 8, 6, 2, '#263a25'); px(18, 5, 3, 2, '#f0d08a');
+        break;
+      case 'goggles':
+        px(12, 5, 16, 3, '#3b2c21');
+        px(14, 5, 4, 4, '#ffcf5c'); px(22, 5, 4, 4, '#ffcf5c');
+        px(15, 6, 2, 2, '#8ce8ff'); px(23, 6, 2, 2, '#8ce8ff');
+        break;
     }
   }
 
@@ -1045,6 +1681,57 @@
         break;
       case 'claws':
         px(8, 31, 3, 3, '#d9e2ec'); px(29, 31, 3, 3, '#d9e2ec');
+        break;
+      case 'greatBlade':
+        px(30, 4, 6, 36, '#e4ecf5'); px(30, 4, 2, 36, '#2b2f3d');
+        px(34, 6, 2, 30, '#ffffff'); px(32, 6, 2, 5, '#ff9a4d');
+        px(28, 40, 9, 2, '#2a2f3d'); px(30, 42, 5, 10, '#e5e9f0');
+        px(32, 44, 1, 7, '#aeb8c8');
+        break;
+      case 'katana':
+        px(32, 8, 2, 30, '#dce7f2'); px(33, 9, 1, 28, '#ffffff');
+        px(30, 38, 6, 2, cfg.trim); px(32, 40, 2, 9, '#272b3a');
+        px(33, 41, 1, 6, cfg.trim);
+        break;
+      case 'hammer':
+        px(31, 14, 2, 34, '#7a5a3d'); px(31, 14, 1, 32, '#b48a5e');
+        px(24, 5, 16, 12, '#c9d4df'); px(25, 6, 14, 3, '#f1f6ff');
+        px(24, 14, 16, 3, '#8794a6'); px(27, 9, 10, 3, cfg.trim);
+        px(30, 10, 4, 1, cfg.aura2);
+        break;
+      case 'bow':
+        px(31, 6, 2, 3, cfg.trim); px(33, 9, 2, 4, cfg.trim);
+        px(34, 13, 2, 8, cfg.trim); px(33, 21, 2, 4, cfg.trim);
+        px(31, 25, 2, 3, cfg.trim); px(30, 8, 1, 18, '#f4f7ff');
+        px(31, 13, 1, 9, '#d9c37a'); px(30, 12, 2, 2, '#e4ecf5');
+        break;
+      case 'shield':
+        px(3, 20, 11, 18, '#3e4758'); px(5, 18, 7, 2, '#3e4758');
+        px(5, 22, 7, 14, cfg.outfit2); px(6, 24, 5, 7, cfg.trim);
+        px(7, 25, 3, 12, '#fff3c4'); px(6, 29, 5, 2, '#fff3c4');
+        px(8, 30, 1, 2, cfg.aura);
+        break;
+      case 'fan':
+        px(29, 28, 2, 8, '#4d3525');
+        px(27, 24, 9, 5, cfg.outfit2); px(29, 19, 7, 6, cfg.outfit2);
+        px(31, 16, 5, 4, cfg.outfit); px(28, 25, 8, 2, cfg.outfit);
+        px(31, 17, 1, 6, cfg.trim); px(34, 19, 1, 6, cfg.trim);
+        break;
+      case 'gauntlets':
+        px(6, 31, 8, 10, cfg.outfitDark); px(27, 31, 8, 10, cfg.outfitDark);
+        px(7, 32, 6, 4, cfg.outfit2); px(28, 32, 6, 4, cfg.outfit2);
+        px(9, 34, 2, 2, cfg.aura); px(30, 34, 2, 2, cfg.aura);
+        px(7, 38, 6, 2, cfg.trim); px(28, 38, 6, 2, cfg.trim);
+        break;
+      case 'orb':
+        if (dot) {
+          dot(34, 18, 6, cfg.outfit2); dot(34, 18, 4, cfg.aura); dot(32.5, 16.5, 1.5, '#ffffff');
+          dot(27, 10, 1.2, cfg.aura2); dot(37, 28, 1.4, cfg.trim);
+        }
+        break;
+      case 'kunai':
+        px(30, 27, 2, 10, '#dce7f2'); px(30, 27, 1, 9, '#ffffff');
+        px(30, 37, 2, 5, '#2b3146'); px(29, 41, 4, 2, cfg.trim);
         break;
     }
   }
@@ -1097,6 +1784,11 @@
       }
     }
     chibiHairBack(px, P, cfg, awakened);
+    if (cfg.cape) {
+      P([[12, 25], [7, 40], [3, 53], [37, 53], [33, 40], [28, 25]], cfg.capeDark || cfg.outfitDark);
+      P([[13, 25], [9, 39], [6, 51], [34, 51], [31, 39], [27, 25]], cfg.cape);
+      px(8, 48, 24, 2, cfg.trim);
+    }
     // piernas
     px(14, 38, 5, 13, cfg.outfitDark); px(21, 38, 5, 13, cfg.outfitDark);
     px(13, 49, 7, 3, '#1a1c28'); px(20, 49, 7, 3, '#1a1c28');
@@ -1112,10 +1804,33 @@
     } else if (cfg.outfitStyle === 'vest') {
       px(16, 27, 8, 2, cfg.skin); px(16, 29, 8, 1, cfg.outfit2);
     } else if (cfg.outfitStyle === 'haori' || cfg.outfitStyle === 'survey' || cfg.outfitStyle === 'scarf') {
-      px(13, 26, 3, 14, cfg.outfitStyle === 'haori' ? '#2f6b4b' : '#3f5a3a');
-      px(24, 26, 3, 14, cfg.outfitStyle === 'haori' ? '#2f6b4b' : '#3f5a3a');
+      const panel = cfg.outfitStyle === 'haori' ? cfg.outfit2 : '#3f5a3a';
+      px(13, 26, 3, 14, panel);
+      px(24, 26, 3, 14, panel);
+      if (cfg.outfitStyle === 'haori') { px(13, 30, 3, 1, cfg.haoriDark || '#16231d'); px(24, 34, 3, 1, cfg.haoriDark || '#16231d'); }
     } else if (cfg.outfitStyle === 'dress' || cfg.outfitStyle === 'kimono') {
       px(14, 36, 12, 5, cfg.outfitDark); px(18, 37, 4, 2, cfg.trim);
+    } else if (cfg.outfitStyle === 'armor') {
+      px(15, 25, 10, 7, cfg.outfit2); px(18, 27, 4, 4, cfg.trim); px(19, 28, 2, 2, cfg.aura);
+      px(11, 25, 4, 5, cfg.outfit2); px(25, 25, 4, 5, cfg.outfit2);
+      px(13, 36, 14, 3, cfg.outfit2); px(18, 37, 4, 1, cfg.trim);
+    } else if (cfg.outfitStyle === 'robe') {
+      px(17, 24, 6, 4, cfg.outfit2); px(16, 32, 8, 2, cfg.outfit2);
+      px(14, 38, 12, 3, cfg.outfitDark); px(18, 39, 4, 2, cfg.outfit2);
+    } else if (cfg.outfitStyle === 'suit') {
+      px(18, 25, 4, 7, '#f1f4f8'); px(19, 26, 2, 6, cfg.trim);
+      px(15, 34, 10, 1, cfg.outfitDark);
+    } else if (cfg.outfitStyle === 'mage') {
+      px(14, 26, 12, 2, cfg.trim); px(18, 28, 4, 10, cfg.outfit2);
+      px(13, 38, 14, 2, cfg.trim); px(15, 30, 2, 2, cfg.aura); px(23, 34, 2, 2, cfg.aura2);
+    } else if (cfg.outfitStyle === 'battleDress') {
+      px(15, 28, 10, 4, cfg.outfit2); px(18, 30, 4, 2, cfg.trim);
+      px(11, 40, 18, 5, cfg.outfit); px(13, 42, 14, 2, cfg.outfit2);
+      px(14, 38, 12, 2, cfg.trim);
+    } else if (cfg.outfitStyle === 'heroSuit') {
+      px(15, 26, 10, 5, cfg.outfit2); px(18, 28, 4, 3, cfg.trim);
+      px(13, 33, 14, 2, cfg.outfit2); px(18, 33, 4, 3, cfg.aura);
+      px(10, 25, 4, 5, cfg.outfit2); px(26, 25, 4, 5, cfg.outfit2);
     }
     // brazos
     px(9, 26, 4, 11, cfg.outfit); px(27, 26, 4, 11, cfg.outfit);

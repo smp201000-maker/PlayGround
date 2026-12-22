@@ -120,6 +120,209 @@
       quote: 'Mmm... mmm!'
     },
     {
+      id: 'astraea', name: 'Astraea', title: 'Emperatriz del Alba', series: 'Neon Legends', rarity: 'UR', element: 'Luz',
+      stars: 7, base: { hp: 1020, atk: 118, def: 96 }, skill: { name: 'Edicto Solar', desc: 'Un sello dorado paraliza al objetivo entre columnas de luz.' },
+      ult: { name: 'Corona del Amanecer', desc: 'Su armadura se enciende y el cielo entero se vuelve un juicio de sol.' },
+      lore: 'Soberana original de Neon Legends. Su corona fue forjada con el primer amanecer del reino y su capa guarda el color de la noche que venció.',
+      quote: 'Mi reino despierta con el primer rayo de sol.'
+    },
+    {
+      id: 'ichigo', name: 'Ichigo', title: 'Segador de Almas', series: 'Bleach', rarity: 'UR', element: 'Vacío',
+      stars: 7, base: { hp: 1030, atk: 122, def: 90 }, skill: { name: 'Onda Carmesí', desc: 'Concentra su energía espiritual y lanza un tajo creciente imparable.' },
+      ult: { name: 'Corte del Vacío', desc: 'Su espada gigante parte el aire en dos y deja una grieta negra sobre el campo.' },
+      lore: 'Un joven que heredó el poder de un segador. Su espada es demasiado grande para su cuerpo, pero nunca demasiado pesada para su voluntad.',
+      quote: 'Si el destino me da una espada, la usaré para proteger a los míos.'
+    },
+    {
+      id: 'erza', name: 'Erza', title: 'Reina de las Cien Armas', series: 'Fairy Tail', rarity: 'UR', element: 'Acero',
+      stars: 7, base: { hp: 1010, atk: 116, def: 100 }, skill: { name: 'Armadura Escarlata', desc: 'Cambia de equipo al instante y desata un corte cruzado con su espada.' },
+      ult: { name: 'Cien Espadas', desc: 'Invoca un arsenal completo que cae en abanico sobre todos sus enemigos.' },
+      lore: 'La reina de las hadas. Detrás de su severidad hay una guerrera que ha llorado y se ha levantado tantas veces como ha luchado.',
+      quote: 'Ninguno de mis compañeros caerá mientras yo empuñe esta hoja.'
+    },
+    {
+      id: 'kitsune', name: 'Kitsune', title: 'Zorro de Nueve Colas', series: 'Neon Legends', rarity: 'UR', element: 'Fuego',
+      stars: 7, base: { hp: 980, atk: 120, def: 88 }, skill: { name: 'Danza de Fuegos', desc: 'Sus abanicos dibujan llamas rosadas que persiguen al objetivo.' },
+      ult: { name: 'Nueve Colas Solares', desc: 'Nueve lenguas de fuego sagrado rodean al enemigo y cierran el círculo.' },
+      lore: 'Espíritu original del bosque neón. Cada cola representa una promesa antigua y cada llama, un recuerdo que se niega a apagarse.',
+      quote: 'Nueve colas, nueve deseos: ninguno se rinde.'
+    },
+    {
+      id: 'zoro', name: 'Zoro', title: 'Cazador de Piratas', series: 'One Piece', rarity: 'SSR', element: 'Acero',
+      stars: 6, base: { hp: 900, atk: 104, def: 84 }, skill: { name: 'Onigiri', desc: 'Cruza los filos en diagonal para cortar y contraatacar.' },
+      ult: { name: 'Tres Mil Mundos', desc: 'Un triple corte fantasma que ni siquiera el viento alcanza a seguir.' },
+      lore: 'Espadachín de tres espadas y una convicción de hierro. Perderse en el mapa no le importa: siempre encuentra el camino hacia su sueño.',
+      quote: 'Mi orgullo como espadachín no acepta derrotas.'
+    },
+    {
+      id: 'sanji', name: 'Sanji', title: 'Pierna Negra', series: 'One Piece', rarity: 'SSR', element: 'Fuego',
+      stars: 6, base: { hp: 860, atk: 100, def: 78 }, skill: { name: 'Patada Ígnea', desc: 'Gira sobre sí mismo y lanza una pierna envuelta en fuego.' },
+      ult: { name: 'Asfixia Ardiente', desc: 'Una lluvia de patadas a velocidad imposible que quema hasta el aire.' },
+      lore: 'Cocinero del barco y caballero de chaqueta negra. Jamás patea a una dama y jamás perdona a quien maltrata a un cocinero.',
+      quote: 'Un golpe bien servido no necesita cubiertos.'
+    },
+    {
+      id: 'hinata', name: 'Hinata', title: 'Princesa Byakugan', series: 'Naruto', rarity: 'SSR', element: 'Luz',
+      stars: 6, base: { hp: 850, atk: 94, def: 82 }, skill: { name: 'Ocho Trigramas', desc: 'Cierra los puntos de chakra del enemigo con toques precisos.' },
+      ult: { name: 'León de Chakra', desc: 'Un doble golpe luminoso que toma la forma de un león protector.' },
+      lore: 'Heredera de un clan noble que convirtió su timidez en una fuerza serena. Sus ojos lo ven todo, incluso lo que el orgullo intenta ocultar.',
+      quote: 'No lucho para ganar: lucho para no perder a nadie.'
+    },
+    {
+      id: 'inosuke', name: 'Inosuke', title: 'Rey de la Montaña', series: 'Demon Slayer', rarity: 'SSR', element: 'Viento',
+      stars: 6, base: { hp: 900, atk: 102, def: 80 }, skill: { name: 'Colmillo Bifurcado', desc: 'Carga con sus dos sables dentados y desgarra la guardia rival.' },
+      ult: { name: 'Instinto Salvaje', desc: 'Sus sentidos se agudizan y ataca antes de que el enemigo pueda respirar.' },
+      lore: 'Criado entre jabalíes, se puso una máscara de boar para desafiar al mundo. Su instinto es más rápido que cualquier estrategia.',
+      quote: '¡El jefe de la montaña no se esconde tras una máscara!'
+    },
+    {
+      id: 'zenitsu', name: 'Zenitsu', title: 'Relámpago Dormido', series: 'Demon Slayer', rarity: 'SSR', element: 'Trueno',
+      stars: 6, base: { hp: 840, atk: 108, def: 72 }, skill: { name: 'Primer Aliento', desc: 'Un tajo relámpago lanzado desde una posición imposible.' },
+      ult: { name: 'Dios del Trueno', desc: 'Se mueve como una corriente eléctrica y corta en el instante exacto.' },
+      lore: 'Llora, grita y tiembla... hasta que cierra los ojos. Entonces su espada se convierte en el trueno más puro de la montaña.',
+      quote: 'Aunque grite de miedo, mi espada nunca duda.'
+    },
+    {
+      id: 'yuji', name: 'Yuji', title: 'Recipiente de Sukuna', series: 'Jujutsu Kaisen', rarity: 'SSR', element: 'Fuego',
+      stars: 6, base: { hp: 920, atk: 104, def: 84 }, skill: { name: 'Puño Divergente', desc: 'Un golpe que lanza al rival hacia atrás con energía residual.' },
+      ult: { name: 'Llama Negra', desc: 'Concentra su energía maldita en un puñetazo ardiente de doble impacto.' },
+      lore: 'Un estudiante con un corazón enorme y una maldición terrible dentro. Lucha para que todos tengan una muerte digna, empezando por sí mismo.',
+      quote: 'Una muerte digna empieza por salvar a quien tienes al lado.'
+    },
+    {
+      id: 'megumi', name: 'Megumi', title: 'Invocador de Sombras', series: 'Jujutsu Kaisen', rarity: 'SSR', element: 'Vacío',
+      stars: 6, base: { hp: 850, atk: 102, def: 78 }, skill: { name: 'Perro Divino', desc: 'Dos shikigami sombríos emergen para morder al enemigo.' },
+      ult: { name: 'Jardín de Sombras', desc: 'El suelo se vuelve tinta negra y una jauría de sombras arrasa el campo.' },
+      lore: 'Serio, callado y protector. No cree en el heroísmo vacío, pero siempre aparece cuando alguien necesita ayuda.',
+      quote: 'No invoco sombras: les pido que luchen conmigo.'
+    },
+    {
+      id: 'nobara', name: 'Nobara', title: 'Martillo de Clavos', series: 'Jujutsu Kaisen', rarity: 'SSR', element: 'Trueno',
+      stars: 6, base: { hp: 830, atk: 100, def: 74 }, skill: { name: 'Clavo Carmesí', desc: 'Dispara un clavo maldito cargado de electricidad.' },
+      ult: { name: 'Resonancia', desc: 'Un martillazo resonante hace estallar la energía desde dentro del objetivo.' },
+      lore: 'Segura de sí misma y ferozmente leal. No necesita que nadie la defina: ella decide quién es y qué merece su tiempo.',
+      quote: '¡Voy a demostrar que puedo volverme más fuerte a mi manera!'
+    },
+    {
+      id: 'bakugo', name: 'Bakugo', title: 'Héroe Explosivo', series: 'My Hero Academia', rarity: 'SSR', element: 'Fuego',
+      stars: 6, base: { hp: 880, atk: 110, def: 76 }, skill: { name: 'Stun Grenade', desc: 'Un destello de sudor nitroglicerina desorienta y quema.' },
+      ult: { name: 'Howitzer Impact', desc: 'Gira en el aire y libera una explosión concentrada que despeja la zona.' },
+      lore: 'Ambicioso hasta el límite y brutalmente honesto. Quiere ser el número uno, pero ya ha aprendido que ganar solo no basta.',
+      quote: '¡No sigo a nadie! ¡Yo abro el camino!'
+    },
+    {
+      id: 'deku', name: 'Deku', title: 'Símbolo de la Paz', series: 'My Hero Academia', rarity: 'SSR', element: 'Viento',
+      stars: 6, base: { hp: 900, atk: 100, def: 82 }, skill: { name: 'Detroit Smash', desc: 'Un puñetazo de aire comprimido que barre la primera línea.' },
+      ult: { name: 'Plus Ultra', desc: 'Sobrepasa su límite y libera todo su poder en una ráfaga verde.' },
+      lore: 'Nació sin don, pero heredó el sueño más grande. Su cuaderno está lleno de héroes y su determinación no cabe en ninguna página.',
+      quote: '¡Plus Ultra! Cada paso adelante es un héroe más salvado.'
+    },
+    {
+      id: 'shoto', name: 'Shoto', title: 'Mitad Frío, Mitad Fuego', series: 'My Hero Academia', rarity: 'SSR', element: 'Hielo',
+      stars: 6, base: { hp: 890, atk: 106, def: 80 }, skill: { name: 'Muro de Escarcha', desc: 'Levanta una ola de hielo que atrapa y ralentiza al objetivo.' },
+      ult: { name: 'Tormenta Dual', desc: 'Alterna fuego y hielo en un torbellino térmico devastador.' },
+      lore: 'Hijo de una promesa y una herida. Está aprendiendo que su poder no es una herencia prestada, sino algo que puede elegir usar en libertad.',
+      quote: 'El hielo y el fuego son míos; yo decido cómo usarlos.'
+    },
+    {
+      id: 'lucy', name: 'Lucy', title: 'Llave Celestial', series: 'Fairy Tail', rarity: 'SSR', element: 'Luz',
+      stars: 6, base: { hp: 840, atk: 96, def: 84 }, skill: { name: 'Espíritu del Agua', desc: 'Una llave dorada llama a un espíritu que golpea con la marea.' },
+      ult: { name: 'Puerta del León', desc: 'Abre una constelación de llaves y un espíritu estelar cae sobre el enemigo.' },
+      lore: 'Escritora y maga de espíritus. Huyó de una jaula dorada para encontrar una familia que no la tratara como una posesión.',
+      quote: 'Las llaves celestiales me abrirán camino.'
+    },
+    {
+      id: 'kanao', name: 'Kanao', title: 'Mariposa Silenciosa', series: 'Demon Slayer', rarity: 'SR', element: 'Agua',
+      stars: 5, base: { hp: 820, atk: 86, def: 78 }, skill: { name: 'Respiración de la Mariposa', desc: 'Un baile de estocadas ligeras que fluye como el agua.' },
+      ult: { name: 'Danza de la Mariposa', desc: 'Atraviesa al enemigo con un corte delicado que florece en azul.' },
+      lore: 'Aprendió a sonreír gracias a quienes la cuidaron. Ahora elige sus propias batallas y protege a sus hermanas con una calma absoluta.',
+      quote: 'Ahora elijo con mi propio corazón.'
+    },
+    {
+      id: 'momo', name: 'Momo', title: 'Creadora Química', series: 'My Hero Academia', rarity: 'SR', element: 'Mente',
+      stars: 5, base: { hp: 800, atk: 88, def: 74 }, skill: { name: 'Bastón de Plasma', desc: 'Fabrica un arma de energía desde su propia grasa corporal.' },
+      ult: { name: 'Cañón de Iones', desc: 'Construye un cañón improvisado y dispara un rayo de plasma concentrado.' },
+      lore: 'Brillante, disciplinada y valiente. Su mente diseña soluciones imposibles a toda velocidad.',
+      quote: 'La creación nace de una mente que nunca deja de imaginar.'
+    },
+    {
+      id: 'ochaco', name: 'Ochaco', title: 'Gravedad Cero', series: 'My Hero Academia', rarity: 'SR', element: 'Viento',
+      stars: 5, base: { hp: 840, atk: 84, def: 80 }, skill: { name: 'Toque Ingravitatorio', desc: 'Reduce el peso del enemigo y lo lanza contra el aire.' },
+      ult: { name: 'Meteoro Cero', desc: 'Eleva escombros y los deja caer en una lluvia de gravedad cero.' },
+      lore: 'Siempre optimista, siempre práctica. Quiere usar su poder para ayudar a su familia y demostrar que los héroes también pueden ser amables.',
+      quote: 'Si puedo hacer que las cosas floten, puedo hacer que la esperanza no caiga.'
+    },
+    {
+      id: 'kirito', name: 'Kirito', title: 'Espadachín Negro', series: 'Sword Art Online', rarity: 'SR', element: 'Acero',
+      stars: 5, base: { hp: 860, atk: 94, def: 78 }, skill: { name: 'Doble Filo', desc: 'Encadena dos espadas en un tajo cruzado imposible de bloquear.' },
+      ult: { name: 'Starburst Stream', desc: 'Dieciséis golpes relámpago ejecutados en un solo latido.' },
+      lore: 'Un solitario que encontró en el filo de sus espadas el valor de confiar en otros. Juega para proteger, no para ganar.',
+      quote: 'Mientras pueda empuñar dos espadas, no me rendiré.'
+    },
+    {
+      id: 'nami', name: 'Nami', title: 'Navegante Tormenta', series: 'One Piece', rarity: 'SR', element: 'Trueno',
+      stars: 5, base: { hp: 800, atk: 90, def: 70 }, skill: { name: 'Clima-Tact', desc: 'Agita su bastón y forma una nube eléctrica sobre el objetivo.' },
+      ult: { name: 'Rayo del Paraíso', desc: 'Invoca una tempestad súbita y descarga un rayo sobre el campo.' },
+      lore: 'Navegante insuperable y estratega del mar. Dibuja mapas que nadie ha visto y pelea por una libertad que no se negocia.',
+      quote: 'Ningún mapa me detendrá: el mar es mi tesoro.'
+    },
+    {
+      id: 'usopp', name: 'Usopp', title: 'Francotirador Valiente', series: 'One Piece', rarity: 'SR', element: 'Tierra',
+      stars: 5, base: { hp: 780, atk: 92, def: 68 }, skill: { name: 'Tiro Certero', desc: 'Dispara desde la distancia con una precisión casi imposible.' },
+      ult: { name: 'Bala de Fuego', desc: 'Una munición incendiaria y una lluvia de estrellas verdes.' },
+      lore: 'Mentiroso legendario y tirador valiente. Cuando tiembla, apunta igual; cuando todos dudan, él imagina una victoria y la hace real.',
+      quote: '¡El francotirador valiente nunca falla desde la retaguardia!'
+    },
+    {
+      id: 'clara', name: 'Clara', title: 'Ingeniera Chispa', series: 'Neon Legends', rarity: 'SR', element: 'Trueno',
+      stars: 5, base: { hp: 820, atk: 88, def: 76 }, skill: { name: 'Martillo Estático', desc: 'Golpea con un martillo cargado que electroshockea al enemigo.' },
+      ult: { name: 'Sobrecarga Total', desc: 'Libera una descarga de su taller que ilumina todo el campo de batalla.' },
+      lore: 'Mecánica original de Neon Legends. Sus gafas nunca se empañan porque siempre está mirando hacia el siguiente invento.',
+      quote: '¡Chispa lista! La técnica siempre puede mejorar.'
+    },
+    {
+      id: 'rowan', name: 'Rowan', title: 'Guardián de Hierro', series: 'Neon Legends', rarity: 'SR', element: 'Tierra',
+      stars: 5, base: { hp: 900, atk: 82, def: 88 }, skill: { name: 'Muro de Acero', desc: 'Golpea con su escudo y reduce el impulso del ataque enemigo.' },
+      ult: { name: 'Bastión Inquebrantable', desc: 'Se planta en el suelo y libera una onda que protege a su equipo.' },
+      lore: 'Veterano original de Neon Legends. No busca gloria: busca que todos sus compañeros vuelvan a casa.',
+      quote: 'Un escudo no es para esconderse: es para sostener al siguiente.'
+    },
+    {
+      id: 'kenshin', name: 'Kenshin', title: 'Vagabundo de la Llama', series: 'Rurouni Kenshin', rarity: 'SR', element: 'Fuego',
+      stars: 5, base: { hp: 850, atk: 92, def: 76 }, skill: { name: 'Sōryūsen', desc: 'Un tajo ascendente tan rápido que parece un dragón de fuego.' },
+      ult: { name: 'Amakakeru Ryū no Hirameki', desc: 'El paso del dragón celeste: un corte que decide el combate en un instante.' },
+      lore: 'Un espadachín que juró no volver a matar. Su hoja es inversa, pero su deseo de proteger a los demás sigue siendo afilado.',
+      quote: 'Mi espada protege la sonrisa de este nuevo amanecer.'
+    },
+    {
+      id: 'nina', name: 'Nina', title: 'Aprendiz de Brisa', series: 'Neon Legends', rarity: 'R', element: 'Viento',
+      stars: 5, base: { hp: 760, atk: 68, def: 64 }, skill: { name: 'Ráfaga de Aprendiz', desc: 'Una corriente juguetona que empuja y desequilibra al rival.' },
+      ult: { name: 'Torbellino de Colores', desc: 'Gira su bastón y llena el aire de hojas brillantes.' },
+      lore: 'Estudiante original de la Academia de Neon Legends. Su bastón es demasiado grande, pero su entusiasmo no tiene límite.',
+      quote: '¡Una brisa pequeña también puede mover montañas!'
+    },
+    {
+      id: 'piko', name: 'Piko', title: 'Mascota Chispa', series: 'Neon Legends', rarity: 'R', element: 'Trueno',
+      stars: 5, base: { hp: 740, atk: 70, def: 62 }, skill: { name: 'Puño Bzzzt', desc: 'Un golpe diminuto con una carga eléctrica sorprendente.' },
+      ult: { name: 'Modo Batería Llena', desc: 'Sus auriculares brillan y descarga toda su energía de una vez.' },
+      lore: 'Mascota eléctrica de Neon Legends. Corre detrás de las chispas y celebra cada batalla como si fuera una fiesta.',
+      quote: '¡Bzzzt! ¡Piko está al máximo de carga!'
+    },
+    {
+      id: 'luna', name: 'Luna', title: 'Vidente Lunar', series: 'Neon Legends', rarity: 'R', element: 'Mente',
+      stars: 5, base: { hp: 720, atk: 74, def: 60 }, skill: { name: 'Orbe Sedante', desc: 'Un pequeño cosmos hipnótico que aturde la mente rival.' },
+      ult: { name: 'Eclipse Interior', desc: 'La luna llena del orbe se apaga y libera un silencio radiante.' },
+      lore: 'Oráculo original de Neon Legends. Habla con la luna como si fuera una vieja amiga y nunca se equivoca con los sueños ajenos.',
+      quote: 'La luna conoce tus sueños antes que tú.'
+    },
+    {
+      id: 'chiyo', name: 'Chiyo', title: 'Kunoichi del Río', series: 'Neon Legends', rarity: 'R', element: 'Agua',
+      stars: 5, base: { hp: 750, atk: 72, def: 62 }, skill: { name: 'Kunai de Niebla', desc: 'Lanza una aguja oculta entre una cortina de vapor.' },
+      ult: { name: 'Corriente Oculta', desc: 'Desaparece en el agua y reaparece detrás del enemigo con un corte limpio.' },
+      lore: 'Ninja original de Neon Legends. Entrena junto al río y aprende de cada onda a moverse sin hacer ruido.',
+      quote: 'Un buen ninja escucha al río antes de moverse.'
+    },
+    {
       id: 'samil', name: 'Samil', title: 'Primer Héroe Divino', series: 'Neon Legends', rarity: 'DIVINO', element: 'Luz',
       stars: 7, base: { hp: 1280, atk: 138, def: 112 }, divine: true,
       skill: { name: 'Llama Seráfica', desc: 'Fuego sagrado que bordea sus alas y quema toda sombra.' },
@@ -131,10 +334,10 @@
 
   const HERO_BY_ID = Object.fromEntries(HEROES.map(h => [h.id, h]));
   const POOLS = {
-    UR: ['luffy', 'zero'],
-    SSR: ['goku', 'naruto', 'gojo', 'levi', 'yuki', 'mikasa', 'killua'],
-    SR: ['tanjiro', 'sakura', 'nezuko'],
-    R: ['anya']
+    UR: ['luffy', 'zero', 'astraea', 'ichigo', 'erza', 'kitsune'],
+    SSR: ['goku', 'naruto', 'gojo', 'levi', 'yuki', 'mikasa', 'killua', 'zoro', 'sanji', 'hinata', 'inosuke', 'zenitsu', 'yuji', 'megumi', 'nobara', 'bakugo', 'deku', 'shoto', 'lucy'],
+    SR: ['tanjiro', 'sakura', 'nezuko', 'kanao', 'momo', 'ochaco', 'kirito', 'nami', 'usopp', 'clara', 'rowan', 'kenshin'],
+    R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
   const DIVINE_SAMI_RATE = 0.0001;
@@ -227,7 +430,9 @@
   const HERO_MOTIFS = {
     goku: [392, 523, 659, 784, 659, 784], naruto: [440, 554, 659, 880, 784, 988],
     gojo: [330, 494, 659, 988, 740, 988], luffy: [392, 494, 587, 740, 659, 880],
-    zero: [294, 440, 587, 880, 698, 1047], samil: [523, 659, 784, 1047, 988, 1319, 1568]
+    zero: [294, 440, 587, 880, 698, 1047], samil: [523, 659, 784, 1047, 988, 1319, 1568],
+    astraea: [349, 523, 698, 1047, 880, 1319], ichigo: [294, 440, 622, 784, 622, 988],
+    erza: [370, 466, 698, 932, 740, 1109], kitsune: [440, 523, 659, 880, 1047, 1319]
   };
 
   /* ================================ ESTADO ================================ */
