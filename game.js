@@ -330,6 +330,87 @@
       lore: 'Sanador sereno que acompaña a Samil sin depender de fichas ni despertar divino.',
       quote: 'La luz también sabe cuidar.'
     },
+    /* ---------- Evento: Demonios vs Ángeles (10 nuevos) ---------- */
+    {
+      id: 'micael', name: 'Micael', title: 'Capitán Celestial', series: 'Demonios vs Ángeles', rarity: 'UR', element: 'Luz',
+      stars: 6, base: { hp: 1220, atk: 128, def: 104 },
+      skill: { name: 'Lanza del Alba', desc: 'Atraviesa al enemigo con una lanza de luz que deja un sello sagrado.' },
+      ult: { name: 'Tormenta de Plumas', desc: 'Cae desde el cielo con alas radiantes y golpea a todos los enemigos.' },
+      lore: 'Comandante de las legiones celestes en la guerra contra el abismo.',
+      quote: 'Ninguna sombra cruza mi guardia.'
+    },
+    {
+      id: 'uriel', name: 'Uriel', title: 'Fuego del Cielo', series: 'Demonios vs Ángeles', rarity: 'SSR', element: 'Fuego',
+      stars: 5, base: { hp: 1080, atk: 118, def: 86 },
+      skill: { name: 'Espada Solar', desc: 'Un corte ígneo que quema a los demonios cercanos.' },
+      ult: { name: 'Sol Purificador', desc: 'Invoca una llamarada sagrada que purifica la línea enemiga.' },
+      lore: 'Ángel guerrero cuyo fuego no destruye: juzga.',
+      quote: 'Arde la mentira, queda la verdad.'
+    },
+    {
+      id: 'gabriela', name: 'Gabriela', title: 'Voz de la Aurora', series: 'Demonios vs Ángeles', rarity: 'SSR', element: 'Viento',
+      stars: 5, base: { hp: 1040, atk: 112, def: 90 },
+      skill: { name: 'Himno Veloz', desc: 'Ondas sonoras que impulsan al equipo y dañan al frente enemigo.' },
+      ult: { name: 'Trompeta del Alba', desc: 'Un estallido celestial sacude a los enemigos y anima a los aliados.' },
+      lore: 'Mensajera alada cuya voz rompe la moral demoníaca.',
+      quote: 'Mi canto abre caminos.'
+    },
+    {
+      id: 'rafaela', name: 'Rafaela', title: 'Guardiana de Vida', series: 'Demonios vs Ángeles', rarity: 'SR', element: 'Luz',
+      stars: 4, base: { hp: 1120, atk: 82, def: 96 }, support: true,
+      skill: { name: 'Brisa Curativa', desc: 'Cura ligera y un escudo breve para el aliado más herido.' },
+      ult: { name: 'Bendición de Alas', desc: 'Restaura al equipo y limpia el cansancio de la batalla.' },
+      lore: 'Sanadora angelical que mantiene en pie a los héroes en la guerra eterna.',
+      quote: 'Mientras respires, hay esperanza.'
+    },
+    {
+      id: 'cael', name: 'Cael', title: 'Centinela del Velo', series: 'Demonios vs Ángeles', rarity: 'SR', element: 'Hielo',
+      stars: 4, base: { hp: 1000, atk: 96, def: 92 },
+      skill: { name: 'Escudo de Escarcha', desc: 'Levanta hielo sagrado que frena el avance enemigo.' },
+      ult: { name: 'Prisión Celeste', desc: 'Congela a los enemigos en un cristal de luz helada.' },
+      lore: 'Vigila la frontera entre cielo y abismo sin cerrar los ojos.',
+      quote: 'El frío también protege.'
+    },
+    {
+      id: 'belzeth', name: 'Belzeth', title: 'General del Infierno', series: 'Demonios vs Ángeles', rarity: 'UR', element: 'Oscuridad',
+      stars: 6, base: { hp: 1240, atk: 132, def: 98 },
+      skill: { name: 'Hacha Carmesí', desc: 'Corte brutal que hace sangrar energía oscura.' },
+      ult: { name: 'Colapso Infernal', desc: 'Golpea el suelo y libera una onda demoníaca devastadora.' },
+      lore: 'General demoníaco que comanda las hordas contra las puertas del cielo.',
+      quote: 'El abismo no pide permiso.'
+    },
+    {
+      id: 'lilith', name: 'Lilith', title: 'Bruja Carmesí', series: 'Demonios vs Ángeles', rarity: 'SSR', element: 'Oscuridad',
+      stars: 5, base: { hp: 1020, atk: 122, def: 82 },
+      skill: { name: 'Aguja de Sombras', desc: 'Clava maldiciones que drenan la defensa enemiga.' },
+      ult: { name: 'Rosa del Abismo', desc: 'Una explosión oscura florece y daña a todos los enemigos.' },
+      lore: 'Hechicera demoníaca que convierte el dolor en poder.',
+      quote: 'La oscuridad también es hermosa.'
+    },
+    {
+      id: 'asmodeo', name: 'Asmodeo', title: 'Furia Encadenada', series: 'Demonios vs Ángeles', rarity: 'SSR', element: 'Fuego',
+      stars: 5, base: { hp: 1140, atk: 120, def: 88 },
+      skill: { name: 'Cadenas Ardientes', desc: 'Atrapa al enemigo en cadenas de fuego infernal.' },
+      ult: { name: 'Ira del Averno', desc: 'Se libera por un instante y arrasa con golpes de fuego.' },
+      lore: 'Demonio encerrado por ángeles que lucha por romper sus cadenas.',
+      quote: 'Mis cadenas también queman.'
+    },
+    {
+      id: 'mammon', name: 'Mammon', title: 'Devorador de Oro', series: 'Demonios vs Ángeles', rarity: 'SR', element: 'Oscuridad',
+      stars: 4, base: { hp: 1060, atk: 98, def: 94 },
+      skill: { name: 'Garra Avaricia', desc: 'Roba energía del enemigo y la convierte en daño.' },
+      ult: { name: 'Lluvia de Pecado', desc: 'Lanza fragmentos malditos que golpean repetidamente.' },
+      lore: 'Demonio codicioso que quiere reclamar hasta las gemas del cielo.',
+      quote: 'Todo brillo me pertenece.'
+    },
+    {
+      id: 'onyx', name: 'Onyx', title: 'Sabueso del Vacío', series: 'Demonios vs Ángeles', rarity: 'SR', element: 'Oscuridad',
+      stars: 4, base: { hp: 980, atk: 104, def: 84 },
+      skill: { name: 'Mordisco Umbrío', desc: 'Salta al objetivo más débil con una mordida veloz.' },
+      ult: { name: 'Aullido del Vacío', desc: 'Aulla y desata ondas oscuras que aturden al frente enemigo.' },
+      lore: 'Bestia demoníaca criada en las grietas entre mundos.',
+      quote: 'La noche caza contigo.'
+    },
     {
       id: 'samil', name: 'Samil', title: 'Primer Héroe Divino', series: 'Neon Legends', rarity: 'DIVINO', element: 'Luz',
       stars: 7, base: { hp: 1280, atk: 138, def: 112 }, divine: true,
@@ -349,24 +430,30 @@
     SR: ['tanjiro', 'sakura', 'nezuko', 'kanao', 'momo', 'ochaco', 'kirito', 'nami', 'usopp', 'clara', 'rowan', 'kenshin', 'ter'],
     R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
+  const EVENT_POOLS = {
+    UR: ['micael', 'belzeth'],
+    SSR: ['uriel', 'gabriela', 'lilith', 'asmodeo'],
+    SR: ['rafaela', 'cael', 'mammon', 'onyx', 'ter'],
+    R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
+  };
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
   const DIVINE_SAMI_RATE = 1;
   const DIVINE_RATES = { DIVINO: 1, UR: 3, SSR: 15, SR: 35, R: 46 };
-  // Gacha exclusiva Cielo vs Infierno: Samil 1% y Ter 3%.
+  // Gacha exclusiva Demonios vs Ángeles: Samil 1% y Ter 3%.
   const EVENT_SAMI_RATE = 1;
   const EVENT_TER_RATE = 3;
   const EVENT_RATES = { DIVINO: 1, UR: 4, SSR: 16, SR: 35, APOYO: 3, R: 41 };
   const SAMIL_EVENT = {
-    name: 'El Dios Samil',
-    subtitle: 'El Dios Demoníaco',
+    name: 'Demonios vs Ángeles',
+    subtitle: 'Cielo vs Infierno',
     theme: 'temple',
-    boss: { type: 'diosSamil', name: 'Dios Samil', title: 'El Dios Demoníaco' },
+    boss: { type: 'abyss', name: 'Coloso del Abismo', title: 'Guardián de la Guerra Infernal' },
     fichaName: 'Ficha del Dios Samil'
   };
   const EVENT_WORLD = {
-    name: 'El Dios Samil', region: 'Evento especial', desc: 'El Dios Demoníaco aguarda en su santuario carmesí.',
-    theme: 'shrine', minions: ['demon'], elite: ['demon'], scenes: ['shrine'],
-    stageTitles: ['El Dios Demoníaco'], boss: SAMIL_EVENT.boss, palette: '#ff5a4d'
+    name: 'Demonios vs Ángeles', region: 'Evento especial', desc: 'La guerra entre el cielo y el abismo estalla en un santuario carmesí.',
+    theme: 'shrine', minions: ['demon', 'gargoyle'], elite: ['gargoyle', 'demon'], scenes: ['shrine', 'abyss'],
+    stageTitles: ['Guerra Celestial'], boss: SAMIL_EVENT.boss, palette: '#ff5a4d'
   };
   const PRESTIGE_MAX = 10;
   const PRESTIGE_BONUS = 0.03;
@@ -594,7 +681,7 @@
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 280); }, 2700);
   }
 
-  function openModal(html, className = '') {
+  function openModal(html, className = '', _opts = {}) {
     const modal = $('#modal');
     modal.className = `modal ${className}`.trim();
     modal.innerHTML = html;
@@ -603,6 +690,8 @@
     $('#modal-backdrop').setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
   }
+
+
   function closeModal() {
     $('#modal-backdrop').classList.remove('open');
     $('#modal-backdrop').setAttribute('aria-hidden', 'true');
@@ -684,7 +773,8 @@
     if (dot) dot.classList.toggle('show', hasClaimableMission());
     const corner = $('#samil-event-corner');
     const cornerStatus = $('#event-corner-status');
-    if (corner && cornerStatus) {
+    const cornerDot = $('#event-corner-status-dot');
+    if (corner) {
       const ev = state.samilEvent || {};
       const ownedSamil = state.owned.samil;
       const hasFicha = (state.inventory.ficha || 0) > 0;
@@ -692,9 +782,11 @@
       if (ownedSamil && ownedSamil.awakened) status = 'Dios Demoníaco despierto';
       else if (hasFicha) status = 'Ficha lista · Despertar';
       else if (ev.bossDefeated) status = 'Jefe vencido · Gacha exclusiva';
-      cornerStatus.textContent = status;
+      if (cornerStatus) cornerStatus.textContent = status;
       corner.classList.toggle('done', !!(ownedSamil && ownedSamil.awakened));
       corner.classList.toggle('ready', hasFicha && !(ownedSamil && ownedSamil.awakened));
+      if (cornerDot) cornerDot.classList.toggle('ready', hasFicha || !!ev.bossDefeated);
+      corner.title = 'Evento: Demonios vs Ángeles · ' + status;
     }
     const sound = $('#sound-toggle');
     if (sound) {
@@ -848,6 +940,7 @@
 
   function navigate(view) {
     if (!VIEW_RENDERERS[view]) return;
+    closeModal();
     // La batalla continua en segundo plano mientras se navega por el juego.
     if (currentView === 'adventure' && view !== 'adventure') stopAdventureLoop();
     currentView = view;
@@ -1073,7 +1166,7 @@
         <div>
           <span class="eyebrow">CENTRO DE INVOCACIÓN</span>
           <h1>Invoca a los elegidos</h1>
-          <p>Dos portales, dos destinos. El festival estelar garantiza un SSR+ en cada décimo intento; Samil solo puede aparecer en la Gacha Divina y en la gacha exclusiva del evento El Dios Samil.</p>
+          <p>Dos portales, dos destinos. El festival estelar garantiza un SSR+ en cada décimo intento; Samil solo puede aparecer en la Gacha Divina y en la gacha exclusiva del evento Demonios vs Ángeles.</p>
         </div>
         <div class="gem-wallet"><span class="gem-icon">◆</span><span><small>TUS GEMAS</small><b>${fmt(state.gems)}</b></span></div>
       </div>
@@ -1145,7 +1238,7 @@
             <div><h4>Estelar</h4>${rateRows(STANDARD_RATES)}</div>
             <div><h4>Divina</h4>${rateRows(DIVINE_RATES, true)}</div>
           </div>
-          <p class="fine-print">La garantía estelar entrega un SSR o UR como máximo en la décima tirada sin alta rareza. Samil no aparece en el banner estelar: solo en la Gacha Divina y en la gacha exclusiva del evento El Dios Samil.</p>
+          <p class="fine-print">La garantía estelar entrega un SSR o UR como máximo en la décima tirada sin alta rareza. Samil no aparece en el banner estelar: solo en la Gacha Divina y en la gacha exclusiva del evento Demonios vs Ángeles.</p>
         </aside>
       </div>
     `;
@@ -1206,7 +1299,7 @@
     finishPulls(results, 'divine');
   }
 
-  /* ---------- gacha exclusiva del evento El Dios Samil ---------- */
+  /* ---------- gacha exclusiva del evento Demonios vs Ángeles ---------- */
   function rollEvent() {
     const roll = Math.random() * 100;
     if (roll < EVENT_SAMI_RATE) return HERO_BY_ID.samil;
@@ -1216,7 +1309,7 @@
     if (r < EVENT_RATES.UR) rarity = 'UR';
     else if (r < EVENT_RATES.UR + EVENT_RATES.SSR) rarity = 'SSR';
     else if (r < EVENT_RATES.UR + EVENT_RATES.SSR + EVENT_RATES.SR) rarity = 'SR';
-    return HERO_BY_ID[randomFrom(POOLS[rarity])];
+    return HERO_BY_ID[randomFrom(EVENT_POOLS[rarity] || POOLS[rarity])];
   }
 
   function pullEvent(count) {
@@ -1248,9 +1341,9 @@
         <div class="event-hero">
           <div class="event-banner">
             <span class="event-ribbon">☠ EVENTO ESPECIAL · JEFE + GACHA EXCLUSIVA</span>
-            <h2>EL DIOS SAMIL</h2>
-            <p class="event-sub">El Dios Demoníaco</p>
-            <p class="event-desc">El primer héroe divino ha caído en una forma demoníaca carmesí. Desafía a su jefe para obtener la <b>Ficha del Dios Samil ❖</b> e invoca a los elegidos en la colección <b>Cielo vs Infierno</b>, con Samil al <b>1%</b> y Ter al <b>3%</b>.</p>
+            <h2>DEMONIOS VS ÁNGELES</h2>
+            <p class="event-sub">Cielo vs Infierno</p>
+            <p class="event-desc">La guerra celestial estalla. Derrota al jefe para obtener la <b>Ficha del Dios Samil ❖</b> e invoca a los campeones de la colección <b>Cielo vs Infierno</b>: Samil al <b>1%</b>, Ter al <b>3%</b> y 10 héroes exclusivos del evento.</p>
             <div class="event-stats">
               <span><small>JEFE</small><b>${ev.bossDefeated ? 'DERROTADO' : 'PENDIENTE'}</b></span>
               <span><small>VICTORIAS</small><b>${fmt(ev.clears || 0)}</b></span>
@@ -1289,7 +1382,7 @@
               <button class="gold-btn${cheap(cost)}" id="event-pull1">INVOCAR ×1 <small>${fmt(cost)} ◆</small></button>
               <button class="secondary-gold${cheap(cost * 10)}" id="event-pull10">INVOCAR ×10 <small>${fmt(cost * 10)} ◆</small></button>
             </div>
-            <p class="event-gacha-note">Solo en este portal y en la Gacha Divina puede aparecer Samil. Obtenerlo activa su aparición especial con angelitos descendiendo.</p>
+            <p class="event-gacha-note">En este portal aparecen Samil, Ter y los 10 héroes exclusivos de Demonios vs Ángeles. Samil también puede salir en la Gacha Divina.</p>
           </section>
         </div>
 
@@ -1322,7 +1415,7 @@
       : banner === 'event'
         ? 'El santuario carmesí responde a tu ofrenda.'
         : 'Las estrellas han elegido a tus nuevos aliados.';
-    const portalLabel = banner === 'divine' ? '☀ PORTAL DIVINO' : banner === 'event' ? '☠ EVENTO · PORTAL DEL DIOS SAMIL' : '✦ PORTAL ESTELAR';
+    const portalLabel = banner === 'divine' ? '☀ PORTAL DIVINO' : banner === 'event' ? '☠ EVENTO · DEMONIOS VS ÁNGELES' : '✦ PORTAL ESTELAR';
     const hasSamil = results.some(r => r.hero.id === 'samil');
     const cards = results.map((r, i) => {
       const cls = r.hero.id === 'samil' ? ' samil-result' : '';
@@ -1669,7 +1762,7 @@
           <span class="eyebrow">☠ HÉROE DIVINO</span>
           <p>Samil puede obtenerse en la <b>Gacha Divina</b> o en la colección especial <b>Cielo vs Infierno</b>, ambas con una probabilidad de <b>1%</b>. Derrota al jefe del evento para conseguir la ficha de su despertar demoníaco.</p>
           <div class="unowned-actions">
-            <button class="gold-btn" id="go-event">EVENTO EL DIOS SAMIL <b>↗</b></button>
+            <button class="gold-btn" id="go-event">EVENTO DEMONIOS VS ÁNGELES <b>↗</b></button>
             <button class="secondary-btn" id="go-divine">GACHA DIVINA <b>↗</b></button>
           </div>
         </div>`;
@@ -1907,7 +2000,7 @@
             <li><b>◆ Esencia elemental</b><span>Cada unidad puede convertirse en 60 de oro desde esta pantalla.</span></li>
             <li><b>▤ Pergamino épico</b><span>Reliquia que un mercader compra por 40 gemas.</span></li>
             <li><b>☀ Llama divina</b><span>Reliquia exclusiva del despertar de Samil: reduce el coste de cristales de su despertar.</span></li>
-            <li><b>❖ Ficha del Dios Samil</b><span>La concede el jefe del evento El Dios Samil. Es imprescindible para despertar su forma demoníaca roja.</span></li>
+            <li><b>❖ Ficha del Dios Samil</b><span>La concede el jefe del evento Demonios vs Ángeles. Es imprescindible para despertar la forma demoníaca roja de Samil.</span></li>
           </ul>
         </aside>
       </div>
@@ -2195,31 +2288,31 @@
 
   function buildBattleWaves(worldIdx, stage) {
     const w = WORLDS[worldIdx];
-    const hpScale = 4.4 + worldIdx * 0.58 + stage * 0.15;
-    const atkScale = 7.8 + worldIdx * 1.2 + stage * 0.33;
-    const defScale = 1.15 + worldIdx * 0.2 + stage * 0.03;
+    const hpScale = 5.2 + worldIdx * 0.75 + stage * 0.2;
+    const atkScale = 9.2 + worldIdx * 1.45 + stage * 0.42;
+    const defScale = 1.3 + worldIdx * 0.24 + stage * 0.04;
     const m0 = w.minions[0], m1 = w.minions[1] || w.minions[0];
     const e0 = w.elite[0] || m0;
     return [
       {
         label: 'Oleada 1', boss: false,
         spawn: [
-          { type: m0, hpScale: hpScale * 0.9, atkScale, defScale, firstCd: 1.6 },
-          { type: stage % 3 === 0 ? m1 : m0, hpScale: hpScale * 0.9, atkScale, defScale, firstCd: 2.2 }
+          { type: m0, hpScale: hpScale * 0.95, atkScale, defScale, firstCd: 1.4 },
+          { type: stage % 3 === 0 ? m1 : m0, hpScale: hpScale * 0.95, atkScale, defScale, firstCd: 2.0 }
         ]
       },
       {
         label: 'Oleada 2', boss: false,
         spawn: [
-          { type: m0, hpScale: hpScale * 1.02, atkScale: atkScale * 1.04, defScale, firstCd: 1.7 },
-          { type: e0, hpScale: hpScale * 1.1, atkScale: atkScale * 1.08, defScale, firstCd: 2.3 },
-          { type: m1, hpScale: hpScale * 1.02, atkScale: atkScale * 1.04, defScale, firstCd: 2.9 }
+          { type: m0, hpScale: hpScale * 1.08, atkScale: atkScale * 1.06, defScale, firstCd: 1.5 },
+          { type: e0, hpScale: hpScale * 1.2, atkScale: atkScale * 1.12, defScale, firstCd: 2.1 },
+          { type: m1, hpScale: hpScale * 1.08, atkScale: atkScale * 1.06, defScale, firstCd: 2.7 }
         ]
       },
       {
         label: 'Jefe final', boss: true,
         spawn: [
-          { type: w.boss.type, boss: true, hpScale: hpScale * 1.22, atkScale: atkScale * 1.1, defScale: defScale * 1.2, firstCd: 2.1 }
+          { type: w.boss.type, boss: true, hpScale: hpScale * 1.55, atkScale: atkScale * 1.25, defScale: defScale * 1.35, firstCd: 1.7 }
         ]
       }
     ];
@@ -2229,11 +2322,11 @@
     const base = ENEMY_STATS[cfg.type] || ENEMY_STATS.crab;
     const visual = ART.ENEMY_ART[cfg.type] || ART.ENEMY_ART.crab;
     const boss = !!cfg.boss;
-    const hp = Math.round(base.hp * cfg.hpScale * (boss ? 1.75 : 1));
-    const atk = Math.round(base.atk * cfg.atkScale * (boss ? 0.92 : 1));
+    const hp = Math.round(base.hp * cfg.hpScale * (boss ? 2.25 : 1));
+    const atk = Math.round(base.atk * cfg.atkScale * (boss ? 1.05 : 1));
     return {
       type: cfg.type, name: visual.name, boss, maxHp: hp, hp, barH: ENEMY_BAR_H[cfg.type] || 175,
-      atk, def: base.def * cfg.defScale,
+      atk, def: base.def * cfg.defScale * (boss ? 1.15 : 1),
       cd: cfg.firstCd, act: 0, anim: 0, dead: false, phase: idx * 1.3, spawnT: 0
     };
   }
@@ -2253,7 +2346,7 @@
   }
 
   function startBattle() {
-    if (battle && battle.active) return;
+    if (battle && battle.active) closeBrowserBattle({ keepOpen: true });
     ensureDaily();
     stopAdventureLoop();
     const worldIdx = state.world;
@@ -2291,14 +2384,14 @@
     return [{
       label: 'Jefe del evento', boss: true,
       spawn: [{
-        type: SAMIL_EVENT.boss.type, boss: true,
-        hpScale: 4.5, atkScale: 4.2, defScale: 0.8, firstCd: 1.9
+        type: 'abyss', boss: true,
+        hpScale: 9.5, atkScale: 11.5, defScale: 2.2, firstCd: 1.4
       }]
     }];
   }
 
   function startEventBattle() {
-    if (battle && battle.active) return;
+    if (battle && battle.active) closeBrowserBattle({ keepOpen: true });
     ensureDaily();
     stopAdventureLoop();
     const heroes = state.team.slice(0, 4).map((id, i) => makeBattleHero(id, i));
@@ -2328,18 +2421,23 @@
     battle.raf = requestAnimationFrame(battleLoop);
   }
 
-  function closeBrowserBattle() {
+  function closeBrowserBattle(options = {}) {
     if (!battle) return;
     cancelAnimationFrame(battle.raf);
     window.removeEventListener('resize', resizeBattle);
     battle.active = false;
     battle = null;
+    const keepOpen = !!options.keepOpen;
     const screen = $('#battle-screen');
-    if (screen) { screen.classList.remove('open', 'event-battle'); screen.setAttribute('aria-hidden', 'true'); }
+    if (screen) {
+      screen.classList.toggle('open', keepOpen);
+      screen.classList.remove('event-battle');
+      screen.setAttribute('aria-hidden', keepOpen ? 'false' : 'true');
+    }
     document.body.classList.remove('battle-open');
     const ui = $('#battle-ui');
-    if (ui) ui.innerHTML = '';
-    if (currentView === 'adventure') startAdventureLoop();
+    if (ui && !keepOpen) ui.innerHTML = '';
+    // No detener la aventura: la batalla es la pantalla principal.
     updateChrome();
   }
 
@@ -2936,8 +3034,8 @@
     const w = b.world;
     $('#battle-ui').innerHTML = `
       <div class="b-top">
-        <div class="b-wave-chip"><small>${b.event ? 'EVENTO ESPECIAL · COMBATE AUTOMÁTICO' : 'COMBATE AUTOMÁTICO'}</small><b id="b-wave-text">${b.event ? 'JEFE DEL EVENTO' : 'OLEADA 1 / 3'}</b></div>
-        <div class="b-scene-chip"><span class="b-auto-tag">AUTO</span><div><small>${w.name} · ${b.event ? 'EVENTO' : 'FASE ' + b.stage}</small><b>${ART.SCENE_LABELS[b.theme] || b.theme}</b></div></div>
+        <div class="b-wave-chip"><small>${b.event ? 'DEMONIOS VS ÁNGELES · COMBATE AUTOMÁTICO' : 'COMBATE AUTOMÁTICO'}</small><b id="b-wave-text">${b.event ? 'JEFE DEL EVENTO' : 'OLEADA 1 / 3'}</b></div>
+        <div class="b-scene-chip"><span class="b-auto-tag">AUTO</span><div><small>${w.name} · ${b.event ? 'GUERRA CELESTIAL' : 'FASE ' + b.stage}</small><b>${b.event ? 'Cielo vs Infierno' : (ART.SCENE_LABELS[b.theme] || b.theme)}</b></div></div>
         <div class="b-controls">
           <button class="b-ctrl" id="b-speed" aria-label="Cambiar velocidad">×1</button>
           <button class="b-ctrl" id="b-pause" aria-label="Pausar">❚❚</button>
@@ -2949,11 +3047,11 @@
         <div class="b-boss-track"><i id="b-boss-hp"></i></div>
       </div>
       <div class="b-team" id="b-team">
-        ${b.heroes.map((h, i) => `<div class="b-hero-card ${rarityClass(h.rarity)}" data-bh="${i}">
+        ${b.heroes.map((h, i) => `<button type="button" class="b-hero-card ${rarityClass(h.rarity)}" data-bh="${i}" data-hero-id="${h.id}" aria-label="Abrir mejoras de ${h.name}">
           <div class="b-hero-top"><b>${h.name.split(' ')[0]}</b><span>${RARITY_LABEL[h.rarity]}</span></div>
           <div class="b-hp-track"><i data-bh-hp="${i}"></i></div>
           <div class="b-en-track"><i data-bh-en="${i}"></i></div>
-        </div>`).join('')}
+        </button>`).join('')}
       </div>
       <div class="b-bottom">
         <div class="b-log" id="b-log"></div>
@@ -2962,6 +3060,16 @@
       <div class="b-pause-veil" id="b-pause-veil"><span>❚❚ PAUSA</span><small>Pulsa ▶ para continuar la batalla automática</small></div>
       <div class="b-result" id="b-result"></div>
     `;
+    $$('[data-hero-id]', $('#battle-ui')).forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.dataset.heroId;
+        if (!id) return;
+        AudioEngine.sfx('click');
+        openHeroModal(id);
+      });
+    });
     $('#b-speed').onclick = () => {
       if (!battle || battle.over) return;
       battle.speed = battle.speed === 1 ? 2 : battle.speed === 2 ? 3 : 1;
@@ -2980,9 +3088,9 @@
       const wasEvent = !!battle.event;
       AudioEngine.sfx('click');
       closeBrowserBattle();
-      toast('Has abandonado la batalla', 'warn');
+      toast('Batalla reiniciada', 'warn');
       if (wasEvent) openSamilEvent();
-      else if (currentView !== 'adventure') navigate('adventure');
+      if (!battle?.active) startBattle();
     };
   }
 
@@ -2991,7 +3099,7 @@
     if (!b) return;
     const waveEl = $('#b-wave-text');
     if (waveEl) {
-      const txt = b.over ? (b.victory ? '¡VICTORIA!' : 'DERROTA') : (b.event ? 'JEFE DEL EVENTO' : (b.waveIndex === 2 ? 'JEFE FINAL' : `OLEADA ${b.waveIndex + 1} / 3`));
+      const txt = b.over ? (b.victory ? '¡VICTORIA!' : 'DERROTA') : (b.event ? 'GUARDIÁN DEL ABISMO' : (b.waveIndex === 2 ? 'JEFE FINAL' : `OLEADA ${b.waveIndex + 1} / 3`));
       if (waveEl.textContent !== txt) waveEl.textContent = txt;
     }
     const bossWrap = $('#b-boss');
@@ -3063,7 +3171,7 @@
       const o = state.owned[h.id];
       if (!o) return;
       if (o.level < 100) {
-        o.xp = (o.xp || 0) + (stage === 10 ? 65 : 42);
+        o.xp = (o.xp || 0) + (stage === 10 ? 28 : 16);
         while (o.xp >= 100 && o.level < 100) { o.xp -= 100; o.level++; }
         if (o.level >= 100) o.xp = 0;
       }
@@ -3113,7 +3221,7 @@
       const o = state.owned[h.id];
       if (!o) return;
       if (o.level < 100) {
-        o.xp = (o.xp || 0) + 80;
+        o.xp = (o.xp || 0) + 35;
         while (o.xp >= 100 && o.level < 100) { o.xp -= 100; o.level++; }
         if (o.level >= 100) o.xp = 0;
       }
@@ -3170,12 +3278,13 @@
         </div>
       </div>`;
       box.className = 'b-result show victory event';
-      $('#res-event').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); openSamilEvent(); };
+      $('#res-event').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); openSamilEvent(); if (!battle?.active) startBattle(); };
       $('#res-event-awaken').onclick = () => {
         AudioEngine.sfx('click');
         closeBrowserBattle();
         if (state.owned.samil) { navigate('collection'); setTimeout(() => openHeroModal('samil', {}), 80); }
         else openSamilEvent();
+        if (!battle?.active) startBattle();
       };
       AudioEngine.sfx('win');
     } else if (victory) {
@@ -3205,15 +3314,15 @@
         </div>
       </div>`;
       box.className = 'b-result show victory';
-      $('#res-continue').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('adventure'); };
-      $('#res-worlds').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('worlds'); };
+      $('#res-continue').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('adventure'); if (!battle?.active) startBattle(); };
+      $('#res-worlds').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('worlds'); if (!battle?.active) startBattle(); };
       AudioEngine.sfx('win');
     } else {
       const eventDefeat = !!b.event;
       box.innerHTML = `<div class="res-card defeat">
         <span class="res-ribbon">✖ DERROTA ✖</span>
         <h2>El escuadrón ha caído</h2>
-        <p class="res-sub">${eventDefeat ? 'El Dios Samil · Jefe del evento' : `${b.world.name} · Fase ${b.stage} de 10`}</p>
+        <p class="res-sub">${eventDefeat ? 'Demonios vs Ángeles · Jefe del evento' : `${b.world.name} · Fase ${b.stage} de 10`}</p>
         <p class="res-tip">Las batallas son automáticas: el poder de tu escuadrón marca la diferencia. Sube niveles en la colección, asciende estrellas, mejora tu equipo o invoca nuevos héroes.</p>
         <div class="res-stats">
           <span>Daño infligido <b>${fmt(b.dmgDealt)}</b></span>
@@ -3246,6 +3355,41 @@
 
   /* ================================ INICIO Y EVENTOS ================================ */
   let appBooted = false;
+
+  function openSettings() {
+    const s = state;
+    openModal(`
+      <div class="panel-modal settings-modal">
+        <div class="panel-modal-head">
+          <div><span class="eyebrow">AJUSTES</span><h2>Control del juego</h2></div>
+          <button class="modal-close" data-close-modal aria-label="Cerrar">✕</button>
+        </div>
+        <div class="panel-modal-body" style="padding:18px;display:grid;gap:12px;">
+          <div class="settings-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
+            <div><b style="display:block;color:#fff;">Sonido</b><small style="color:#9fb1d4;">Activa o desactiva efectos y música.</small></div>
+            <button class="secondary-gold" id="settings-sound" type="button">${s.sound ? '♪ Activado' : '× Silenciado'}</button>
+          </div>
+          <div class="settings-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
+            <div><b style="display:block;color:#fff;">Tienda</b><small style="color:#9fb1d4;">Compras y recursos ocasionales.</small></div>
+            <button class="primary-btn" id="settings-shop" type="button">Abrir tienda</button>
+          </div>
+          <div class="settings-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
+            <div><b style="display:block;color:#fff;">Prestigio</b><small style="color:#9fb1d4;">Renace para ganar bonificación permanente.</small></div>
+            <button class="ghost-btn" id="settings-prestige" type="button">Ver prestigio</button>
+          </div>
+          <div class="settings-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
+            <div><b style="display:block;color:#fff;">Mundos</b><small style="color:#9fb1d4;">Consulta progreso y regiones.</small></div>
+            <button class="ghost-btn" id="settings-worlds" type="button">Ver mundos</button>
+          </div>
+          <div style="padding:12px 4px;color:#8ea3c9;font-size:11px;line-height:1.6;">La batalla es automática e infinita. Usa los iconos laterales para mejorar héroes, abrir mochila, invocar o entrar al evento.</div>
+        </div>
+      </div>
+    `);
+    $('#settings-sound').onclick = () => { state.sound = !state.sound; save(); updateChrome(); openSettings(); if (state.sound) AudioEngine.sfx('click'); };
+    $('#settings-shop').onclick = () => { closeModal(); navigate('shop'); AudioEngine.sfx('click'); };
+    $('#settings-prestige').onclick = () => { closeModal(); openPrestigeModal(); AudioEngine.sfx('click'); };
+    $('#settings-worlds').onclick = () => { closeModal(); navigate('worlds'); AudioEngine.sfx('click'); };
+  }
 
   function initApp() {
     if (appBooted) return;
@@ -3344,6 +3488,13 @@
     const cornerArt = $('.corner-event-art');
     if (cornerArt) ART.paintPortrait(cornerArt, 'samil', { awakened: true });
 
+    const bindDock = (id, view) => { const el = $(id); if (el) el.addEventListener('click', () => { AudioEngine.sfx('click'); navigate(view); }); };
+    bindDock('#dock-heroes', 'collection');
+    bindDock('#dock-inventory', 'inventory');
+    bindDock('#dock-summon', 'summon');
+    const dockSettings = $('#dock-settings');
+    if (dockSettings) dockSettings.addEventListener('click', () => { AudioEngine.sfx('click'); openSettings(); });
+
     renderAdventure();
     updateChrome();
     // Prioridad: entrar inmediatamente en batalla infinita automática.
@@ -3357,6 +3508,6 @@
     get state() { return state; },
     navigate, startBattle, startEventBattle, closeBrowserBattle,
     pullStandard, pullDivine, pullEvent, rollEvent, openSamilEvent, awakenSamil,
-    openHeroModal, initApp, openPrestigeModal, doPrestige, canPrestige, prestigeBonusPct
+    openHeroModal, openSettings, initApp, openPrestigeModal, doPrestige, canPrestige, prestigeBonusPct
   };
 })();
