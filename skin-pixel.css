@@ -922,6 +922,22 @@ body {
 @keyframes eventGlow { 0%, 100% { opacity: .62; transform: translateX(-50%) scale(.94); } 50% { opacity: .95; transform: translateX(-50%) scale(1.06); } }
 @keyframes eventDemonFloat { 0%, 100% { transform: translate(-50%, -50%) translateY(-2px); } 50% { transform: translate(-50%, -50%) translateY(3px); } }
 
+.event-roster {
+  margin-top: 12px; padding: 12px; border: 1px solid #493147; border-radius: 10px;
+  background: linear-gradient(110deg, rgba(28, 29, 55, .88), rgba(38, 19, 30, .88));
+}
+.event-roster-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; margin-bottom: 9px; }
+.event-roster-heading .eyebrow { color: #ffe0a8; }
+.event-roster-heading small { font-size: 9px; color: #bdaebc; }
+.event-roster-list { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.event-roster-card {
+  min-width: 0; overflow: hidden; text-align: center; padding: 5px 3px 6px; border-radius: 7px;
+  background: rgba(8, 13, 27, .7); border: 1px solid #414968;
+}
+.event-roster-card.angel { border-color: rgba(143, 216, 255, .34); }
+.event-roster-card.demon { border-color: rgba(255, 90, 77, .34); }
+.event-roster-card canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.event-roster-card span { display: block; overflow: hidden; color: #e7e8f4; font-family: var(--display); font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .event-panel {
   display: flex; flex-direction: column; padding: 17px; min-width: 0; border-radius: 11px;
@@ -1152,6 +1168,8 @@ body {
   .corner-event { width: 174px; }
   .corner-event-copy small { display: none; }
   .event-banner h2 { font-size: 31px; }
+  .event-roster { padding: 9px; }
+  .event-roster-list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
   .event-panel { padding: 14px; }
 }
 

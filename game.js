@@ -1423,6 +1423,25 @@
           </div>
         </div>
 
+        <section class="event-roster" aria-label="Héroes exclusivos del evento, decoración">
+          <div class="event-roster-heading">
+            <span class="eyebrow">✦ CAMPEONES DEL CONFLICTO</span>
+            <small>Presentes en el santuario · solo decoración</small>
+          </div>
+          <div class="event-roster-list" aria-hidden="true">
+            <div class="event-roster-card angel"><canvas data-portrait="micael"></canvas><span>Micael</span></div>
+            <div class="event-roster-card angel"><canvas data-portrait="uriel"></canvas><span>Uriel</span></div>
+            <div class="event-roster-card angel"><canvas data-portrait="gabriela"></canvas><span>Gabriela</span></div>
+            <div class="event-roster-card angel"><canvas data-portrait="rafaela"></canvas><span>Rafaela</span></div>
+            <div class="event-roster-card angel"><canvas data-portrait="cael"></canvas><span>Cael</span></div>
+            <div class="event-roster-card demon"><canvas data-portrait="belzeth"></canvas><span>Belzeth</span></div>
+            <div class="event-roster-card demon"><canvas data-portrait="lilith"></canvas><span>Lilith</span></div>
+            <div class="event-roster-card demon"><canvas data-portrait="asmodeo"></canvas><span>Asmodeo</span></div>
+            <div class="event-roster-card demon"><canvas data-portrait="mammon"></canvas><span>Mammon</span></div>
+            <div class="event-roster-card demon"><canvas data-portrait="onyx"></canvas><span>Onyx</span></div>
+          </div>
+        </section>
+
         <div class="event-grid">
           <section class="event-panel event-boss-panel">
             <span class="eyebrow">♛ JEFE DEL EVENTO</span>
