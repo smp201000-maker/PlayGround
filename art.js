@@ -68,10 +68,10 @@
       scars: [], quote: 'La aurora también puede congelar el miedo.'
     },
     samil: {
-      name: 'Samil', element: 'Luz', aura: '#ffd86b', aura2: '#fff5c4',
-      skin: '#f4d7c0', skinShade: '#d6a888', hair: '#fff4d6', hairHi: '#ffffff',
-      eye: '#ffcf4d', outfit: '#fff8e6', outfitDark: '#d8b76a', outfit2: '#c9972e',
-      trim: '#ffdf8a', hairStyle: 'divineLong', outfitStyle: 'divineArmor', accessory: 'halo', weapon: 'divineSpear',
+      name: 'Samil', element: 'Luz', aura: '#ffb347', aura2: '#ffe58a',
+      skin: '#f2c6a2', skinShade: '#bd8161', hair: '#fff1c9', hairHi: '#fffbe8',
+      eye: '#e99a22', outfit: '#fff3d1', outfitDark: '#9c6f27', outfit2: '#c8922c',
+      trim: '#ffcf5c', hairStyle: 'divineLong', outfitStyle: 'divineArmor', accessory: 'halo', weapon: 'divineSpear',
       scars: [], quote: 'La luz no juzga: solo recuerda a los valientes.',
       divine: true
     },
@@ -1312,8 +1312,8 @@
     }
   }
 
-  /* ---------- retrato HD-2D ---------- */
-  function drawPortrait(ctx, w, h, id, opts) {
+  /* ---------- retrato HD-2D (legado) ---------- */
+  function drawLegacyPortrait(ctx, w, h, id, opts) {
     opts = opts || {};
     const cfg = HERO_ART[id] || HERO_ART.goku;
     const awakened = !!opts.awakened && !!cfg.divine;
@@ -1429,6 +1429,16 @@
     ctx.fillStyle = '#ffffff';
     for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
     ctx.restore();
+  }
+
+  function drawPortrait(ctx, w, h, id, opts) {
+    if (window.NeonPixel && window.NeonPixel.drawPortrait) return window.NeonPixel.drawPortrait(ctx, w, h, id, opts || {});
+    return drawLegacyPortrait(ctx, w, h, id, opts || {});
+  }
+
+  function drawChibi(ctx, id, x, y, scale, t, facing, opts) {
+    if (window.NeonPixel && window.NeonPixel.drawChibi) return window.NeonPixel.drawChibi(ctx, id, x, y, scale, t, facing, opts || {});
+    return drawLegacyChibi(ctx, id, x, y, scale, t, facing, opts || {});
   }
 
   function paintPortrait(canvas, id, opts) {
@@ -1736,7 +1746,7 @@
     }
   }
 
-  function drawChibi(ctx, id, x, y, scale, t, facing, opts) {
+  function drawLegacyChibi(ctx, id, x, y, scale, t, facing, opts) {
     opts = opts || {};
     const cfg = HERO_ART[id] || HERO_ART.goku;
     const awakened = !!opts.awakened && !!cfg.divine;
@@ -2912,29 +2922,34 @@
   function drawAdventure(canvas, theme, team, opts) {
     if (!canvas) return;
     opts = opts || {};
-    const w = 1200, h = 460;
+    const w = 1200;
+    const cssW = canvas.clientWidth || 1200;
+    const cssH = canvas.clientHeight || 460;
+    const h = Math.max(380, Math.min(1700, Math.round(w * cssH / cssW)));
+    const tall = h / w > 0.6;
     const ctx = fitCanvas(canvas, w, h);
     if (!ctx) return;
     const t = opts.time || 0;
     drawScene(ctx, w, h, theme, t, opts);
+    const groundY = tall ? h * 0.62 : h * 0.88;
     // suelo
-    const fl = ctx.createLinearGradient(0, h * 0.78, 0, h);
-    fl.addColorStop(0, 'transparent'); fl.addColorStop(1, 'rgba(7,10,20,.72)');
-    ctx.fillStyle = fl; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    const fl = ctx.createLinearGradient(0, groundY - h * 0.16, 0, h);
+    fl.addColorStop(0, 'transparent'); fl.addColorStop(1, 'rgba(7,10,20,.78)');
+    ctx.fillStyle = fl; ctx.fillRect(0, groundY - h * 0.16, w, h - groundY + h * 0.16);
     // equipo
-    const scale = opts.teamScale || 1.12;
+    const scale = opts.teamScale || (tall ? 1 : 1.12);
     const aw = opts.awakenedMap || {};
     const safeTeam = (team || []).slice(0, 4);
     safeTeam.forEach((id, i) => {
-      const x = w * (0.105 + i * 0.135);
-      drawChibi(ctx, id, x, h * 0.9, scale, t, 1, { phase: i * 0.9, aura: true, awakened: !!aw[id] });
+      const x = w * (tall ? 0.135 + i * 0.175 : 0.105 + i * 0.135);
+      drawChibi(ctx, id, x, groundY, scale, t, 1, { phase: i * 0.9, aura: true, awakened: !!aw[id] });
     });
     if (opts.enemy) {
-      drawEnemy(ctx, opts.enemy, w * 0.83, h * 0.9, 1.78, t, -1, { boss: true, phase: 0.4 });
+      drawEnemy(ctx, opts.enemy, w * (tall ? 0.9 : 0.83), groundY, tall ? 1.55 : 1.78, t, -1, { boss: true, phase: 0.4 });
     }
     // viñeta
     const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.2, w * 0.5, h * 0.5, w * 0.68);
-    vig.addColorStop(0, 'transparent'); vig.addColorStop(1, 'rgba(5,8,16,.55)');
+    vig.addColorStop(0, 'transparent'); vig.addColorStop(1, 'rgba(5,8,16,.42)');
     ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
   }
 

@@ -565,6 +565,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-art { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #0c1324; }
 .hero-art .portrait-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover;
+  image-rendering: pixelated; image-rendering: crisp-edges;
   transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .3s;
 }
 .hero-card:hover .hero-art .portrait-canvas { transform: scale(1.045); }
@@ -954,7 +955,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     linear-gradient(180deg, #2a1e12, #110f1d 72%);
   filter: none;
 }
-.detail-portrait { display: block; width: 100%; aspect-ratio: 4 / 5; height: auto; position: static; object-fit: cover; }
+.detail-portrait { display: block; width: 100%; aspect-ratio: 4 / 5; height: auto; position: static; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
 .detail-art-overlay { position: absolute; inset: 13px; z-index: 2; pointer-events: none; }
 .detail-art-overlay .rarity-tag { position: absolute; left: 0; top: 0; }
 .detail-art-overlay .element-chip { position: absolute; right: 0; top: 0; }

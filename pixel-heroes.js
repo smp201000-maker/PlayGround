@@ -1,0 +1,1576 @@
+/* NEON LEGENDS — héroes pixel-art chibi de perfil.
+   Sprites de cuerpo completo, grid lógico 48x54, contorno de 1 px y escalado nítido. */
+(function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const PIX_W = 48;
+  const PIX_H = 54;
+  const OUTLINE = '#0b0f1c';
+  const BG_W = 80;
+  const BG_H = 100;
+
+  const hexCache = new Map();
+  function hexToRgb(hex) {
+    if (hexCache.has(hex)) return hexCache.get(hex);
+    let h = String(hex || '#000000').trim();
+    if (h[0] === '#') h = h.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h.slice(0, 6), 16);
+    const rgb = Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [0, 0, 0];
+    hexCache.set(hex, rgb);
+    return rgb;
+  }
+
+  function rgbToHex(r, g, b) {
+    const c = (v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+
+  function mixHex(a, b, t) {
+    const A = hexToRgb(a), B = hexToRgb(b);
+    return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function seeded(key) {
+    let h = 2166136261;
+    const s = String(key);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function () {
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      return ((h >>> 0) % 10000) / 10000;
+    };
+  }
+
+  function getCfg(id) {
+    const art = window.NeonArt && window.NeonArt.HERO_ART;
+    return (art && (art[id] || art.goku)) || {
+      name: id, aura: '#8ce8ff', aura2: '#ffffff', skin: '#f2c4a0', skinShade: '#c99472',
+      hair: '#2b2f42', hairHi: '#5b6584', eye: '#3c5a80', outfit: '#34415e', outfitDark: '#1d263c',
+      outfit2: '#e6ecf5', trim: '#ffd66b', hairStyle: 'messy', outfitStyle: 'uniform',
+      accessory: 'none', weapon: 'fists', scars: []
+    };
+  }
+
+  /* ---------- pixel buffer ---------- */
+  function makeBuf(w, h) {
+    const data = new Array(w * h).fill(null);
+    const b = {
+      w, h, data,
+      clipX0: 0, clipX1: w - 1, clipY0: 0, clipY1: h - 1,
+      set(x, y, c) {
+        x = Math.round(x); y = Math.round(y);
+        if (!c) return;
+        if (x < b.clipX0 || x > b.clipX1 || y < b.clipY0 || y > b.clipY1) return;
+        if (x < 0 || y < 0 || x >= w || y >= h) return;
+        data[y * w + x] = c;
+      },
+      get(x, y) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return null;
+        return data[y * w + x];
+      },
+      rect(x, y, ww, hh, c) {
+        for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) b.set(x + i, y + j, c);
+      },
+      ellipse(cx, cy, rx, ry, c) {
+        const x0 = Math.floor(cx - rx), x1 = Math.ceil(cx + rx);
+        const y0 = Math.floor(cy - ry), y1 = Math.ceil(cy + ry);
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+            if (dx * dx + dy * dy <= 1) b.set(x, y, c);
+          }
+        }
+      },
+      poly(pts, c) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const [x, y] of pts) {
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        }
+        const inside = (px, py) => {
+          let hit = false;
+          for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+            if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) hit = !hit;
+          }
+          return hit;
+        };
+        for (let y = Math.floor(minY); y <= Math.ceil(maxY); y++) {
+          for (let x = Math.floor(minX); x <= Math.ceil(maxX); x++) {
+            if (inside(x + 0.5, y + 0.5)) b.set(x, y, c);
+          }
+        }
+      },
+      line(x1, y1, x2, y2, c, thick) {
+        const t = thick || 1;
+        let x = Math.round(x1), y = Math.round(y1);
+        const dx = Math.abs(Math.round(x2) - x), dy = Math.abs(Math.round(y2) - y);
+        const sx = x < Math.round(x2) ? 1 : -1, sy = y < Math.round(y2) ? 1 : -1;
+        let err = dx - dy;
+        let guard = 0;
+        while (guard++ < 200) {
+          b.rect(x, y, t, t, c);
+          if (x === Math.round(x2) && y === Math.round(y2)) break;
+          const e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; x += sx; }
+          if (e2 < dx) { err += dx; y += sy; }
+        }
+      },
+      clip(x0, x1, fn) {
+        const s = [b.clipX0, b.clipX1, b.clipY0, b.clipY1];
+        if (x0 != null) b.clipX0 = x0;
+        if (x1 != null) b.clipX1 = x1;
+        fn();
+        [b.clipX0, b.clipX1, b.clipY0, b.clipY1] = s;
+      }
+    };
+    return b;
+  }
+
+  function outlineBuffer(src) {
+    const w = src.w, h = src.h;
+    const out = src.data.slice();
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (src.data[i]) continue;
+        const n = (x > 0 && src.data[i - 1]) || (x < w - 1 && src.data[i + 1]) ||
+          (y > 0 && src.data[i - w]) || (y < h - 1 && src.data[i + w]);
+        if (n) out[i] = OUTLINE;
+      }
+    }
+    return out;
+  }
+
+  /* ---------- cabello posterior / silueta ---------- */
+  function hairBack(p, cfg, awakened) {
+    const h = cfg.hair, hi = cfg.hairHi, style = cfg.hairStyle;
+    const sh = mixHex(h, '#000000', 0.28);
+    switch (style) {
+      case 'spiky':
+        p.poly([[13, 9], [5, 6], [11, 12]], h);
+        p.poly([[12, 13], [4, 14], [11, 18]], sh);
+        p.poly([[13, 17], [7, 21], [14, 21]], h);
+        break;
+      case 'blondSpiky':
+        p.poly([[13, 8], [5, 4], [11, 11]], h);
+        p.poly([[12, 12], [3, 12], [10, 17]], h);
+        p.poly([[13, 17], [6, 21], [14, 21]], sh);
+        break;
+      case 'whiteSpiky':
+        p.poly([[14, 7], [10, 1], [17, 6]], h);
+        p.poly([[18, 5], [21, 0], [23, 7]], h);
+        p.poly([[13, 11], [5, 7], [11, 14]], h);
+        p.poly([[12, 15], [5, 17], [12, 20]], sh);
+        break;
+      case 'burgundy':
+        p.poly([[13, 7], [6, 4], [11, 11]], h);
+        p.poly([[12, 12], [5, 13], [11, 18]], h);
+        p.poly([[13, 18], [8, 22], [15, 21]], sh);
+        break;
+      case 'undercut':
+        p.rect(11, 13, 3, 6, sh);
+        break;
+      case 'strawhat':
+        p.poly([[13, 10], [6, 8], [11, 14]], h);
+        p.poly([[12, 14], [6, 17], [13, 19]], sh);
+        p.poly([[14, 18], [9, 22], [15, 22]], h);
+        break;
+      case 'buns':
+        p.ellipse(10.5, 6, 4.2, 4.2, h);
+        p.ellipse(9, 5, 1.6, 1.4, hi);
+        p.rect(10, 10, 4, 8, h);
+        p.rect(9, 16, 5, 4, sh);
+        break;
+      case 'silverSlick':
+        p.poly([[13, 8], [7, 10], [10, 14], [12, 19], [16, 18], [16, 9]], h);
+        p.rect(10, 12, 2, 1, hi);
+        break;
+      case 'longStraight':
+      case 'iceLong':
+      case 'divineLong':
+      case 'pinkLong':
+      case 'nezukoLong': {
+        const len = style === 'nezukoLong' ? 47 : style === 'divineLong' ? 43 : style === 'iceLong' ? 42 : style === 'longStraight' ? 39 : 38;
+        p.poly([[15, 6], [21, 7], [23, 18], [21, 28], [20, len - 5], [17, len + 1], [12, len - 2], [8, len - 9], [10, 25], [7, 17], [10, 9]], h);
+        p.poly([[12, len - 10], [16, len - 4], [14, len - 1], [10, len - 7]], sh);
+        p.rect(9, 15, 2, len - 24, hi);
+        p.rect(13, 19, 1, len - 30, hi);
+        if (style === 'divineLong') {
+          p.rect(8, len - 9, 2, 8, cfg.trim);
+          p.rect(18, len - 11, 2, 8, cfg.trim);
+          p.rect(11, len - 2, 3, 1, awakened ? '#ffcf5c' : cfg.aura2);
+          p.rect(6, 22, 1, 3, cfg.aura2);
+        } else if (style === 'iceLong') {
+          p.rect(8, len - 8, 2, 7, cfg.trim);
+          p.rect(17, len - 9, 2, 6, cfg.trim);
+          p.rect(12, len - 2, 4, 1, '#e8fbff');
+          p.rect(7, 27, 1, 2, cfg.aura2);
+        } else if (style === 'nezukoLong') {
+          p.rect(9, len - 9, 3, 8, cfg.trim);
+          p.rect(15, len - 7, 2, 6, mixHex(cfg.trim, cfg.aura, 0.5));
+          p.rect(10, len - 1, 4, 1, cfg.hairHi);
+        } else if (style === 'pinkLong') {
+          p.rect(8, len - 6, 2, 5, cfg.trim);
+          p.rect(16, len - 7, 2, 5, cfg.trim);
+        } else {
+          p.rect(8, len - 5, 2, 4, cfg.trim);
+          p.rect(16, len - 6, 2, 5, cfg.trim);
+        }
+        break;
+      }
+      case 'blackBob':
+        p.poly([[13, 7], [9, 10], [7, 17], [9, 24], [15, 26], [19, 22], [19, 11]], h);
+        p.rect(9, 12, 2, 9, hi);
+        break;
+      case 'ponytail':
+        p.poly([[12, 5], [15, 8], [12, 15], [8, 19], [6, 28], [8, 37], [5, 39], [2, 33], [2, 23], [6, 14], [9, 8]], h);
+        p.poly([[5, 24], [7, 21], [7, 31], [5, 35]], sh);
+        p.rect(7, 15, 2, 9, hi);
+        p.rect(10, 6, 4, 3, cfg.outfit2);
+        p.rect(11, 6, 2, 1, cfg.trim);
+        break;
+      case 'twintails':
+        p.poly([[13, 6], [16, 10], [12, 18], [8, 23], [6, 33], [3, 37], [2, 30], [5, 21], [8, 12]], h);
+        p.poly([[11, 13], [13, 18], [10, 27], [7, 38], [4, 43], [2, 39], [2, 32], [5, 24], [8, 17]], h);
+        p.poly([[4, 26], [6, 23], [6, 33], [4, 36]], hi);
+        p.poly([[3, 34], [5, 29], [5, 38], [3, 40]], hi);
+        p.rect(9, 8, 4, 3, cfg.outfit2);
+        p.rect(8, 15, 4, 3, cfg.outfit2);
+        p.rect(10, 8, 2, 1, cfg.trim);
+        p.rect(9, 15, 2, 1, cfg.trim);
+        break;
+      case 'curly': {
+        const blobs = [[12, 6, 5.5, 5.5], [8, 11, 5.5, 5.5], [11, 17, 5, 5], [7, 20, 4, 4], [16, 5, 4, 4], [15, 11, 4, 4], [9, 25, 3.5, 3.5]];
+        for (const [cx, cy, rx, ry] of blobs) p.ellipse(cx, cy, rx, ry, h);
+        p.rect(9, 6, 2, 2, hi); p.rect(6, 12, 2, 2, hi); p.rect(12, 16, 2, 1, hi); p.rect(14, 4, 2, 1, hi);
+        break;
+      }
+      case 'messy':
+        p.poly([[13, 8], [5, 5], [11, 12]], h);
+        p.poly([[12, 12], [3, 13], [10, 18]], sh);
+        p.poly([[13, 17], [5, 21], [14, 21]], h);
+        p.poly([[14, 21], [10, 25], [16, 23]], sh);
+        break;
+      default:
+        p.poly([[13, 8], [6, 6], [11, 13]], h);
+        p.poly([[12, 14], [6, 17], [13, 19]], sh);
+    }
+  }
+
+  /* ---------- piernas y botas ---------- */
+  function drawLegs(p, cfg, id) {
+    const style = cfg.outfitStyle;
+    const bare = style === 'dress' || style === 'battleDress' || style === 'mage' || style === 'kimono';
+    const luffy = id === 'luffy';
+    const leg = luffy ? cfg.outfit2 : (bare ? cfg.skin : cfg.outfitDark);
+    const legShade = luffy ? mixHex(cfg.outfit2, '#000000', 0.28) : (bare ? cfg.skinShade : mixHex(cfg.outfitDark, '#000000', 0.25));
+    let boot = style === 'heroSuit' ? cfg.trim : (style === 'divineArmor' ? '#e8c879' : '#1a1e2c');
+    if (luffy) boot = '#b8874c';
+    if (style === 'iceCoat') boot = '#bfe8f7';
+    if (style === 'mage') boot = cfg.outfit2;
+    const bootDark = mixHex(boot, '#000000', 0.35);
+    const bootHi = mixHex(boot, '#ffffff', 0.28);
+    const shoeStyle = luffy || bare || style === 'mage';
+    if (luffy) {
+      // pantalón corto azul y sandalias
+      p.rect(18, 37, 5, 5, legShade);
+      p.rect(18, 37, 3, 4, leg);
+      p.rect(24, 37, 5, 5, leg);
+      p.rect(25, 37, 3, 4, leg);
+      p.rect(18, 42, 4, 5, cfg.skinShade);
+      p.rect(19, 42, 2, 5, cfg.skin);
+      p.rect(24, 42, 4, 5, cfg.skin);
+      p.rect(25, 42, 2, 5, cfg.skinShade);
+      p.rect(17, 48, 6, 2, boot); p.rect(24, 48, 8, 2, boot);
+      p.rect(17, 47, 6, 1, bootHi); p.rect(24, 47, 8, 1, bootHi);
+      p.rect(22, 46, 1, 4, bootDark);
+      return;
+    }
+    // pierna trasera
+    p.rect(18, 37, 5, 9, legShade);
+    p.rect(19, 38, 3, 7, leg);
+    // pierna delantera
+    p.rect(24, 37, 5, 9, leg);
+    p.rect(24, 37, 1, 9, legShade);
+    p.rect(26, 38, 2, 6, mixHex(leg, '#ffffff', 0.12));
+    // botas
+    p.rect(17, 46, 7, 4, bootDark);
+    p.rect(17, 45, 6, 4, boot);
+    p.rect(18, 45, 3, 1, bootHi);
+    p.rect(24, 46, 9, 4, bootDark);
+    p.rect(24, 45, 8, 4, boot);
+    p.rect(25, 45, 4, 1, bootHi);
+    if (style === 'ninja' || style === 'divineArmor') {
+      p.rect(19, 44, 4, 2, cfg.trim);
+      p.rect(25, 44, 4, 2, cfg.trim);
+    }
+    if (style === 'kimono' || style === 'mage') {
+      p.rect(25, 45, 2, 1, cfg.trim);
+      p.rect(18, 45, 2, 1, cfg.trim);
+    }
+    if (style === 'suit') {
+      p.rect(25, 47, 2, 1, bootHi);
+      p.rect(31, 47, 1, 1, bootHi);
+    }
+    if (!shoeStyle && style === 'heroSuit') {
+      p.rect(28, 46, 4, 1, cfg.aura);
+    }
+  }
+
+  /* ---------- torso y ropa ---------- */
+  function drawTorso(p, cfg, awakened, id) {
+    const o = cfg.outfit, od = cfg.outfitDark, o2 = cfg.outfit2, tr = cfg.trim, aura = cfg.aura;
+    const style = cfg.outfitStyle;
+
+    // cuello
+    p.rect(21, 24, 6, 3, cfg.skinShade);
+    p.rect(22, 24, 4, 2, cfg.skin);
+    // brazo lejano insinuado
+    p.rect(15, 28, 4, 9, od);
+    p.rect(15, 28, 1, 8, mixHex(od, '#000000', 0.2));
+    p.rect(15, 36, 3, 3, cfg.skinShade);
+
+    // base del torso
+    p.rect(18, 26, 12, 12, o);
+    p.rect(17, 27, 2, 10, od);
+    p.rect(18, 37, 12, 1, od);
+    p.rect(27, 28, 2, 8, mixHex(o, '#ffffff', 0.12));
+
+    if (style === 'gi') {
+      p.rect(19, 26, 2, 5, o2);
+      p.rect(26, 26, 2, 5, o2);
+      p.poly([[22, 27], [26, 27], [24, 33]], o2);
+      p.rect(18, 33, 12, 3, o2);
+      p.rect(18, 34, 12, 1, mixHex(o2, '#ffffff', 0.25));
+      p.rect(23, 34, 3, 2, tr);
+    } else if (style === 'jacket') {
+      p.rect(18, 27, 3, 5, o2);
+      p.rect(27, 27, 2, 5, o2);
+      p.rect(21, 26, 6, 2, od);
+      p.rect(22, 26, 4, 1, o2);
+      p.rect(24, 28, 1, 9, od);
+      p.rect(18, 35, 12, 2, o2);
+      p.rect(23, 35, 3, 2, tr);
+    } else if (style === 'uniform') {
+      p.rect(21, 26, 7, 3, od);
+      p.rect(22, 26, 5, 1, tr);
+      p.rect(25, 29, 1, 8, od);
+      p.rect(26, 30, 1, 1, tr); p.rect(26, 32, 1, 1, tr); p.rect(26, 34, 1, 1, tr);
+      p.rect(18, 35, 12, 2, od);
+      p.rect(23, 35, 3, 2, tr);
+    } else if (style === 'haori') {
+      const hc = o2, hd = cfg.haoriDark || od;
+      p.rect(17, 26, 5, 12, hc);
+      p.rect(27, 26, 3, 12, hc);
+      p.rect(22, 26, 5, 12, o);
+      p.rect(21, 26, 7, 2, tr);
+      p.rect(24, 29, 2, 7, od);
+      p.rect(18, 36, 11, 2, od);
+      if (id === 'tanjiro') {
+        for (let yy = 27; yy < 37; yy += 4) {
+          for (let xx = 17; xx < 22; xx += 2) {
+            if (((xx - 17) / 2 + Math.floor((yy - 27) / 4)) % 2 === 0) p.rect(xx, yy, 2, 2, hd);
+          }
+        }
+        p.rect(27, 29, 2, 2, hd); p.rect(28, 33, 2, 2, hd);
+      } else if (id === 'zenitsu') {
+        p.rect(18, 28, 2, 2, tr); p.rect(19, 32, 2, 2, tr); p.rect(28, 30, 1, 1, '#fff3d0'); p.rect(28, 34, 1, 2, '#fff3d0');
+      } else if (id === 'kanao') {
+        p.rect(18, 29, 2, 2, cfg.trim); p.rect(20, 33, 2, 2, '#ff9ecb'); p.rect(28, 31, 2, 2, '#ff9ecb'); p.rect(28, 35, 1, 1, cfg.trim);
+      }
+    } else if (style === 'survey') {
+      p.rect(21, 26, 7, 2, '#f0efe8');
+      p.rect(19, 28, 2, 8, od); p.rect(27, 28, 2, 8, od);
+      p.rect(21, 30, 2, 3, '#f0efe8'); p.rect(26, 30, 2, 3, '#f0efe8');
+      p.rect(18, 34, 12, 2, od);
+      p.rect(22, 34, 4, 2, tr);
+      p.rect(20, 29, 1, 5, mixHex(o, '#ffffff', 0.25));
+    } else if (style === 'vest') {
+      p.rect(18, 26, 4, 12, o);
+      p.rect(27, 26, 2, 10, o);
+      p.rect(22, 26, 5, 10, cfg.skin);
+      p.rect(22, 26, 1, 10, cfg.skinShade);
+      p.rect(23, 28, 4, 1, cfg.skinShade);
+      p.rect(24, 31, 3, 1, cfg.skinShade);
+      p.rect(24, 34, 3, 1, cfg.skinShade);
+      p.rect(18, 35, 11, 2, o2);
+      if (id === 'luffy') {
+        p.rect(18, 34, 12, 3, tr);
+        p.rect(24, 35, 2, 1, mixHex(tr, '#000000', 0.25));
+      } else if (id === 'inosuke') {
+        p.rect(17, 26, 2, 11, '#e8dcc0'); p.rect(27, 26, 2, 11, '#e8dcc0');
+        p.rect(18, 36, 12, 2, '#c9b58e');
+        p.rect(21, 27, 1, 7, cfg.skinShade);
+      } else if (id === 'usopp') {
+        p.rect(20, 27, 2, 9, o2); p.rect(26, 27, 2, 9, o2);
+        p.rect(23, 27, 4, 4, o);
+        p.rect(24, 31, 2, 2, tr);
+      }
+    } else if (style === 'dress') {
+      p.rect(18, 26, 12, 9, o);
+      p.rect(21, 26, 7, 1, tr);
+      p.rect(19, 27, 2, 7, od);
+      p.rect(23, 34, 3, 4, tr); p.rect(22, 34, 5, 1, tr);
+      p.poly([[17, 34], [30, 34], [34, 44], [13, 44]], o);
+      p.rect(16, 41, 16, 1, od);
+      p.rect(13, 43, 22, 1, tr);
+      if (id === 'anya') {
+        p.rect(20, 36, 8, 6, o2);
+        p.rect(23, 35, 2, 7, tr);
+        p.rect(13, 44, 22, 1, '#f4e9df');
+      } else {
+        p.rect(18, 38, 2, 4, tr); p.rect(28, 39, 2, 3, tr);
+      }
+    } else if (style === 'coat') {
+      p.poly([[18, 27], [22, 27], [19, 46], [10, 48], [8, 43], [13, 35], [16, 29]], od);
+      p.poly([[18, 28], [20, 29], [16, 44], [11, 45], [14, 36]], o);
+      p.rect(11, 45, 7, 1, tr);
+      p.rect(18, 26, 12, 12, o);
+      p.rect(22, 27, 5, 8, o2);
+      p.rect(24, 28, 2, 7, od);
+      p.rect(18, 26, 3, 12, od);
+      p.rect(27, 27, 1, 9, tr);
+      p.rect(18, 34, 12, 2, od);
+      p.rect(24, 34, 2, 2, tr);
+      p.rect(20, 29, 2, 1, tr);
+    } else if (style === 'iceCoat') {
+      p.poly([[18, 27], [22, 27], [20, 47], [11, 49], [7, 44], [13, 35]], od);
+      p.poly([[18, 29], [20, 30], [17, 45], [11, 46], [13, 38]], o);
+      p.rect(11, 46, 7, 1, tr);
+      p.rect(18, 26, 12, 12, o);
+      p.rect(22, 27, 5, 8, o2);
+      p.rect(27, 27, 1, 10, tr);
+      p.rect(18, 26, 3, 6, od);
+      p.rect(18, 34, 12, 2, tr);
+      p.rect(24, 34, 2, 2, cfg.aura2);
+      p.rect(23, 30, 1, 3, tr); p.rect(22, 31, 3, 1, tr);
+      p.rect(20, 38, 2, 1, tr); p.rect(15, 42, 2, 2, tr);
+    } else if (style === 'divineArmor') {
+      const gold = awakened ? '#ffd76b' : '#f4dc9a';
+      const dark = awakened ? '#c06a2c' : '#9c6f27';
+      p.rect(20, 27, 9, 8, awakened ? '#ffe6a3' : '#f9e9b6');
+      p.rect(22, 28, 6, 6, gold);
+      p.rect(24, 29, 3, 4, aura);
+      p.rect(25, 30, 1, 2, awakened ? '#ff6b4a' : '#8a4a20');
+      p.rect(18, 27, 2, 9, od);
+      p.rect(19, 25, 3, 4, gold);
+      p.rect(28, 26, 2, 4, gold);
+      p.rect(18, 35, 12, 2, gold);
+      p.rect(24, 35, 2, 2, dark);
+      p.rect(17, 38, 5, 5, gold);
+      p.rect(23, 38, 5, 5, gold);
+      p.rect(29, 38, 3, 4, gold);
+      p.rect(18, 40, 3, 1, od);
+      p.rect(24, 40, 3, 1, od);
+      p.rect(17, 42, 5, 1, dark);
+      p.rect(23, 42, 5, 1, dark);
+      p.rect(29, 41, 3, 1, dark);
+      if (awakened) {
+        p.rect(20, 28, 1, 2, '#fff0c2');
+        p.rect(27, 36, 2, 1, '#ff8b4a');
+        p.rect(19, 39, 2, 1, '#ff8b4a');
+      }
+    } else if (style === 'scarf') {
+      p.rect(21, 26, 7, 2, '#f0efe8');
+      p.rect(19, 28, 2, 9, od); p.rect(27, 28, 2, 8, od);
+      p.rect(18, 34, 12, 2, od);
+      p.rect(23, 34, 2, 2, tr);
+      p.rect(21, 30, 2, 3, tr);
+      p.rect(26, 30, 2, 3, tr);
+    } else if (style === 'hoodie') {
+      p.rect(18, 26, 12, 12, o);
+      p.rect(16, 25, 7, 3, od);
+      p.rect(21, 26, 7, 2, od);
+      p.rect(23, 29, 5, 2, o2);
+      p.rect(22, 29, 1, 9, o2);
+      p.rect(26, 29, 1, 9, o2);
+      p.rect(18, 36, 12, 2, od);
+      p.rect(24, 35, 2, 2, tr);
+      p.rect(27, 27, 2, 2, tr);
+    } else if (style === 'ninja') {
+      p.rect(18, 26, 12, 11, o);
+      p.rect(22, 26, 6, 2, o2);
+      p.rect(27, 27, 2, 9, o2);
+      p.rect(18, 31, 12, 3, o2);
+      p.rect(23, 31, 3, 3, tr);
+      p.rect(18, 35, 12, 2, od);
+      p.poly([[17, 36], [30, 36], [29, 41], [25, 39], [23, 42], [20, 39], [17, 41]], od);
+      p.rect(21, 37, 5, 3, o);
+      p.rect(20, 28, 2, 1, tr);
+    } else if (style === 'kimono') {
+      p.rect(18, 26, 12, 11, o);
+      p.poly([[21, 26], [24, 26], [29, 33], [27, 35], [21, 29]], o2);
+      p.poly([[27, 26], [29, 26], [24, 35], [22, 34], [26, 29]], od);
+      p.rect(18, 32, 12, 4, od);
+      p.rect(18, 34, 12, 1, tr);
+      p.rect(24, 31, 2, 5, tr);
+      p.poly([[17, 36], [30, 36], [33, 44], [14, 44]], o);
+      p.rect(14, 43, 19, 1, od);
+      p.rect(24, 36, 1, 8, od);
+      if (id === 'kitsune') {
+        p.rect(18, 38, 2, 2, o2); p.rect(28, 39, 2, 2, o2); p.rect(21, 40, 1, 2, tr); p.rect(26, 37, 1, 2, tr);
+      } else if (id === 'nezuko') {
+        p.rect(19, 38, 2, 2, tr); p.rect(27, 40, 2, 2, tr); p.rect(22, 41, 1, 1, cfg.aura);
+      } else {
+        p.rect(18, 38, 2, 2, tr); p.rect(27, 37, 1, 3, o2);
+      }
+    } else if (style === 'armor') {
+      p.rect(18, 26, 12, 12, o);
+      p.rect(18, 27, 2, 10, od);
+      p.rect(20, 27, 9, 7, o2);
+      p.rect(22, 28, 6, 2, tr);
+      p.rect(24, 29, 3, 4, tr);
+      p.rect(25, 30, 1, 2, aura);
+      p.rect(27, 27, 2, 9, tr);
+      p.rect(18, 34, 12, 2, od);
+      p.rect(24, 34, 2, 2, tr);
+      p.rect(16, 25, 5, 4, o2);
+      p.rect(17, 26, 3, 1, tr);
+      p.rect(28, 26, 3, 4, tr);
+      p.rect(16, 37, 5, 6, o2);
+      p.rect(22, 37, 5, 7, o2);
+      p.rect(28, 37, 3, 5, o2);
+      p.rect(16, 42, 5, 1, tr);
+      p.rect(22, 43, 5, 1, tr);
+      p.rect(28, 41, 3, 1, tr);
+      p.rect(18, 38, 1, 4, tr);
+      p.rect(24, 38, 1, 5, tr);
+    } else if (style === 'robe') {
+      p.rect(18, 26, 12, 12, o);
+      p.rect(18, 27, 2, 10, od);
+      if (id === 'zoro') {
+        p.rect(22, 26, 6, 7, cfg.skin);
+        p.rect(22, 26, 1, 7, cfg.skinShade);
+        p.rect(24, 29, 3, 1, cfg.skinShade);
+        p.rect(21, 26, 2, 8, o);
+        p.rect(28, 26, 2, 8, o);
+        p.rect(18, 33, 12, 4, o2);
+        p.rect(18, 35, 12, 1, tr);
+        p.rect(24, 33, 2, 4, tr);
+      } else {
+        p.poly([[21, 26], [25, 26], [28, 33], [26, 35], [20, 28]], o2);
+        p.rect(21, 26, 7, 2, o2);
+        p.rect(18, 34, 12, 2, o2);
+        p.rect(24, 34, 2, 2, tr);
+      }
+      p.poly([[17, 36], [30, 36], [32, 43], [16, 43]], o);
+      p.rect(16, 42, 17, 1, od);
+      p.rect(23, 37, 1, 6, od);
+    } else if (style === 'suit') {
+      p.poly([[22, 26], [26, 26], [25, 33], [23, 33]], '#f1f4f8');
+      p.rect(24, 27, 1, 6, tr);
+      p.rect(21, 26, 2, 2, od);
+      p.rect(27, 26, 2, 2, od);
+      p.rect(18, 34, 12, 2, od);
+      p.rect(24, 34, 2, 2, tr);
+      p.rect(20, 29, 1, 1, tr);
+    } else if (style === 'heroSuit') {
+      p.rect(20, 27, 9, 7, o2);
+      p.rect(22, 28, 6, 2, tr);
+      p.rect(24, 30, 3, 3, tr);
+      p.rect(25, 31, 1, 1, aura);
+      p.rect(18, 34, 12, 2, od);
+      p.rect(24, 34, 2, 2, tr);
+      if (id === 'shoto') {
+        p.rect(20, 27, 4, 7, cfg.hair2 || '#c93f3f');
+        p.rect(20, 28, 2, 2, tr);
+      } else if (id === 'deku') {
+        p.rect(26, 27, 3, 7, o2);
+        p.rect(20, 30, 5, 1, tr);
+      } else if (id === 'bakugo') {
+        p.poly([[21, 27], [28, 35], [27, 37], [20, 29]], od);
+        p.rect(21, 27, 4, 1, tr);
+      } else if (id === 'momo') {
+        p.rect(18, 35, 12, 2, tr);
+        p.rect(20, 26, 2, 5, o2); p.rect(27, 26, 2, 5, o2);
+      } else if (id === 'ochaco') {
+        p.rect(19, 30, 2, 2, tr); p.rect(26, 30, 2, 2, tr);
+        p.rect(18, 35, 12, 2, tr);
+      }
+    } else if (style === 'mage') {
+      p.rect(22, 26, 6, 2, o2);
+      p.rect(23, 28, 4, 2, tr);
+      p.rect(24, 28, 2, 2, cfg.aura2);
+      p.rect(18, 33, 12, 2, tr);
+      p.rect(24, 33, 2, 3, aura);
+      p.poly([[17, 35], [30, 35], [35, 45], [11, 45]], o);
+      p.rect(11, 44, 25, 1, tr);
+      p.rect(16, 39, 1, 5, od); p.rect(27, 38, 1, 6, od);
+      p.rect(18, 38, 1, 1, aura); p.rect(25, 41, 1, 1, cfg.aura2); p.rect(30, 37, 1, 1, tr);
+    } else if (style === 'battleDress') {
+      p.rect(18, 26, 12, 9, o);
+      p.rect(21, 26, 7, 1, tr);
+      p.rect(19, 27, 2, 6, od);
+      p.rect(23, 27, 4, 3, o2);
+      p.rect(24, 28, 2, 1, tr);
+      p.rect(18, 32, 12, 2, o2);
+      p.rect(24, 32, 2, 2, tr);
+      p.poly([[17, 34], [30, 34], [35, 43], [12, 43]], o);
+      p.poly([[17, 35], [30, 35], [32, 40], [15, 40]], o2);
+      p.rect(12, 42, 23, 1, tr);
+      p.rect(16, 39, 19, 1, od);
+      p.rect(23, 35, 2, 7, tr);
+    } else {
+      p.rect(18, 34, 12, 2, od);
+      p.rect(23, 34, 3, 2, tr);
+    }
+  }
+
+  function drawArm(p, cfg) {
+    const o = cfg.outfit, od = cfg.outfitDark, o2 = cfg.outfit2, tr = cfg.trim;
+    const style = cfg.outfitStyle;
+    const skinArm = style === 'vest' && cfg.name !== 'Usopp';
+    const armC = skinArm ? cfg.skin : o;
+    const armD = skinArm ? cfg.skinShade : od;
+    // brazo superior y antebrazo
+    p.rect(24, 28, 4, 6, armC);
+    p.rect(24, 28, 1, 6, armD);
+    p.rect(26, 32, 5, 4, armC);
+    p.rect(26, 35, 5, 1, armD);
+    if (style === 'ninja' || style === 'hoodie') {
+      p.rect(27, 32, 4, 3, o2);
+      p.rect(28, 33, 2, 1, tr);
+    } else if (style === 'suit') {
+      p.rect(28, 34, 3, 2, '#f1f4f8');
+    } else if (style === 'gi') {
+      p.rect(27, 33, 4, 2, o2);
+    } else if (style === 'armor' || style === 'heroSuit' || style === 'divineArmor') {
+      const metal = style === 'divineArmor' ? (cfg.divine && cfg.name === 'Samil' ? '#ffe6a3' : tr) : (style === 'heroSuit' ? o2 : tr);
+      p.rect(26, 32, 5, 3, metal);
+      p.rect(27, 33, 2, 1, cfg.aura);
+    } else if (style === 'haori' || style === 'kimono' || style === 'robe' || style === 'mage') {
+      p.rect(26, 32, 5, 3, o2);
+    } else if (style === 'battleDress' || style === 'dress') {
+      if (cfg.accessory === 'none') p.rect(27, 33, 4, 2, tr);
+    }
+    // mano
+    const glove = style === 'heroSuit' ? tr : (style === 'divineArmor' ? '#ffe6a3' : (style === 'ninja' || style === 'hoodie' ? o2 : cfg.skin));
+    const gloveShade = style === 'heroSuit' || style === 'divineArmor' ? mixHex(glove, '#000000', 0.22) : cfg.skinShade;
+    p.rect(29, 35, 4, 4, glove);
+    p.rect(29, 38, 4, 1, gloveShade);
+    p.rect(32, 36, 1, 2, gloveShade);
+  }
+
+  /* ---------- cabeza y rostro ---------- */
+  function drawHead(p, cfg, id) {
+    const skin = cfg.skin, shade = cfg.skinShade;
+    // cráneo y perfil
+    p.rect(17, 9, 14, 3, skin);
+    p.rect(14, 12, 18, 8, skin);
+    p.rect(31, 16, 2, 4, skin);
+    p.rect(33, 18, 1, 2, skin); // nariz
+    p.rect(16, 20, 15, 3, skin);
+    p.rect(18, 23, 11, 2, skin);
+    p.rect(20, 25, 8, 1, skin);
+    p.rect(32, 20, 1, 1, shade);
+    // sombra de mandíbula y oreja
+    p.rect(17, 24, 3, 1, shade);
+    p.rect(19, 23, 9, 1, mixHex(skin, shade, 0.45));
+    p.rect(14, 16, 2, 4, shade);
+    p.rect(15, 17, 1, 2, skin);
+    // mejilla cálida
+    p.rect(23, 20, 2, 1, mixHex(skin, '#ef8c8c', 0.35));
+    p.rect(29, 20, 1, 1, mixHex(skin, '#ef8c8c', 0.3));
+
+    const covered = cfg.accessory === 'blindfold' || cfg.accessory === 'boarMask';
+    if (!covered) {
+      const angry = ['zoro', 'levi', 'bakugo', 'inosuke', 'sanji', 'rowan'].includes(id);
+      if (angry) {
+        p.rect(24, 13, 2, 1, cfg.hair);
+        p.rect(26, 12, 4, 1, cfg.hair);
+      } else {
+        p.rect(25, 12, 5, 1, mixHex(cfg.hair, '#000000', 0.08));
+      }
+      p.rect(25, 14, 5, 1, '#171a28');
+      p.rect(29, 15, 1, 2, '#171a28');
+      p.rect(25, 15, 4, 4, '#fbf6ee');
+      p.rect(26, 15, 3, 4, cfg.eye);
+      p.rect(27, 16, 2, 2, '#121522');
+      p.rect(26, 16, 1, 1, '#ffffff');
+      p.rect(28, 18, 1, 1, mixHex(cfg.eye, '#ffffff', 0.45));
+      p.rect(25, 19, 4, 1, shade);
+    }
+    // boca y hoyuelo
+    p.rect(29, 21, 2, 1, '#8a4a55');
+    p.rect(31, 20, 1, 1, '#a35a62');
+    p.rect(28, 22, 1, 1, mixHex(skin, shade, 0.5));
+
+    // marcas
+    if ((cfg.scars || []).includes('cheek')) {
+      p.rect(24, 20, 1, 2, '#b3685a');
+      p.rect(23, 20, 2, 1, '#b3685a');
+    }
+    if ((cfg.scars || []).includes('whiskers')) {
+      for (let i = 0; i < 3; i++) p.rect(22, 18 + i * 2, 3, 1, mixHex(shade, '#6a3a2a', 0.5));
+    }
+    if ((cfg.scars || []).includes('forehead')) {
+      p.rect(29, 11, 2, 3, '#a33a32');
+      p.rect(28, 12, 1, 2, '#c05a48');
+    }
+  }
+
+  /* ---------- cabello frontal ---------- */
+  function hairCapBase(p, cfg) {
+    const h = cfg.hair, hi = cfg.hairHi;
+    p.rect(16, 6, 13, 3, h);
+    p.rect(13, 8, 17, 4, h);
+    p.rect(11, 11, 8, 6, h);
+    p.rect(16, 11, 10, 2, h);
+    p.rect(26, 10, 4, 2, h);
+    p.rect(28, 11, 2, 2, h);
+    p.rect(17, 7, 7, 1, hi);
+    p.rect(14, 9, 4, 1, hi);
+    p.rect(12, 12, 2, 3, hi);
+  }
+
+  function drawHairFront(p, cfg, awakened, id) {
+    const h = cfg.hair, hi = cfg.hairHi, style = cfg.hairStyle;
+    const sh = mixHex(h, '#000000', 0.24);
+
+    if (style === 'twoTone') {
+      const h2 = cfg.hair2 || '#c93f3f';
+      hairCapBase(p, cfg);
+      // mitad delantera roja
+      p.clip(24, 47, () => {
+        p.rect(16, 6, 13, 3, h2);
+        p.rect(13, 8, 17, 4, h2);
+        p.rect(26, 10, 4, 2, h2);
+        p.rect(28, 11, 2, 2, h2);
+      });
+      p.poly([[20, 6], [24, 1], [25, 8]], h);
+      p.poly([[25, 6], [29, 2], [30, 9]], h2);
+      p.poly([[13, 8], [8, 5], [13, 12]], h);
+      p.poly([[28, 9], [33, 7], [31, 12]], h2);
+      p.rect(22, 7, 2, 1, hi);
+      p.rect(27, 8, 2, 1, mixHex(h2, '#ffffff', 0.3));
+      p.rect(12, 12, 3, 4, h);
+      return;
+    }
+
+    hairCapBase(p, cfg);
+    switch (style) {
+      case 'spiky':
+        p.poly([[15, 8], [18, 2], [21, 9]], h);
+        p.poly([[20, 7], [24, 2], [27, 9]], h);
+        p.poly([[26, 8], [32, 4], [30, 11]], h);
+        p.poly([[13, 9], [7, 4], [12, 13]], h);
+        p.poly([[28, 11], [33, 9], [31, 14]], h);
+        p.rect(19, 5, 2, 1, hi); p.rect(25, 6, 2, 1, hi); p.rect(10, 9, 2, 2, hi);
+        p.rect(29, 12, 2, 3, h); p.rect(15, 13, 2, 4, h);
+        break;
+      case 'blondSpiky':
+        p.poly([[14, 9], [16, 3], [20, 9]], h);
+        p.poly([[19, 8], [22, 2], [26, 8]], h);
+        p.poly([[25, 8], [30, 2], [31, 10]], h);
+        p.poly([[13, 10], [6, 5], [12, 13]], h);
+        p.poly([[29, 10], [34, 8], [32, 14]], h);
+        p.rect(18, 5, 2, 1, hi); p.rect(24, 5, 2, 1, hi); p.rect(9, 9, 2, 2, hi);
+        p.rect(30, 12, 2, 4, h); p.rect(15, 13, 2, 4, h);
+        break;
+      case 'whiteSpiky':
+        p.poly([[14, 9], [12, 2], [19, 8]], h);
+        p.poly([[19, 7], [23, 1], [26, 8]], h);
+        p.poly([[25, 8], [31, 2], [31, 10]], h);
+        p.poly([[13, 10], [7, 6], [12, 13]], h);
+        p.poly([[30, 10], [35, 9], [32, 14]], h);
+        p.rect(16, 5, 2, 2, hi); p.rect(23, 4, 2, 2, hi); p.rect(28, 6, 2, 2, hi);
+        p.rect(30, 12, 2, 3, h);
+        break;
+      case 'burgundy':
+        p.poly([[15, 8], [18, 3], [21, 9]], h);
+        p.poly([[21, 7], [25, 3], [27, 9]], h);
+        p.poly([[13, 9], [7, 5], [12, 13]], h);
+        p.poly([[27, 10], [32, 7], [31, 13]], h);
+        p.rect(18, 5, 2, 1, hi); p.rect(24, 6, 2, 1, hi); p.rect(10, 9, 2, 2, hi);
+        p.rect(29, 12, 2, 4, h); p.rect(14, 13, 2, 5, h);
+        break;
+      case 'undercut':
+        p.rect(12, 12, 5, 4, cfg.skinShade);
+        p.rect(13, 14, 3, 2, mixHex(cfg.skinShade, h, 0.3));
+        p.poly([[17, 7], [22, 2], [24, 8]], h);
+        p.poly([[24, 7], [30, 3], [30, 10]], h);
+        p.poly([[27, 10], [33, 8], [31, 13]], h);
+        p.rect(19, 5, 2, 1, hi); p.rect(26, 6, 2, 1, hi);
+        break;
+      case 'strawhat':
+        p.poly([[13, 10], [7, 6], [12, 14]], h);
+        p.poly([[27, 11], [32, 9], [31, 14]], h);
+        p.rect(14, 13, 3, 4, h); p.rect(16, 15, 2, 2, sh);
+        break;
+      case 'buns':
+        p.ellipse(28, 5, 4, 4, h);
+        p.ellipse(27, 4, 1.4, 1.2, hi);
+        p.rect(15, 7, 12, 2, h);
+        p.rect(13, 9, 14, 2, h);
+        p.rect(27, 11, 3, 3, h);
+        p.rect(29, 13, 2, 4, h);
+        break;
+      case 'silverSlick':
+        p.poly([[14, 8], [19, 5], [27, 4], [32, 8], [29, 9], [21, 8], [16, 11]], h);
+        p.poly([[27, 9], [33, 10], [30, 14]], h);
+        p.rect(19, 6, 8, 1, hi);
+        p.rect(12, 12, 3, 3, h);
+        p.rect(15, 12, 2, 4, h);
+        break;
+      case 'blackBob':
+        p.rect(13, 8, 16, 3, h);
+        p.rect(14, 11, 15, 3, h);
+        p.rect(27, 12, 3, 3, h);
+        p.rect(12, 13, 5, 8, h);
+        p.rect(15, 14, 2, 6, sh);
+        p.rect(17, 8, 8, 1, hi);
+        break;
+      case 'longStraight':
+      case 'iceLong':
+      case 'divineLong':
+      case 'pinkLong':
+      case 'nezukoLong':
+        p.poly([[15, 8], [20, 3], [25, 8]], h);
+        p.poly([[26, 8], [31, 4], [31, 11]], h);
+        p.poly([[12, 9], [6, 6], [12, 13]], h);
+        p.rect(30, 12, 2, 9, h);
+        p.rect(31, 14, 1, 3, hi);
+        p.rect(18, 5, 2, 1, hi); p.rect(25, 6, 2, 1, hi); p.rect(10, 9, 2, 2, hi);
+        p.rect(28, 11, 2, 4, h);
+        if (style === 'divineLong') {
+          p.rect(30, 20, 2, 3, cfg.trim);
+          p.rect(26, 8, 3, 1, awakened ? '#ffcf5c' : cfg.aura2);
+        } else if (style === 'iceLong') {
+          p.rect(31, 19, 1, 4, cfg.trim);
+          p.rect(25, 7, 2, 1, '#e8fbff');
+        } else if (style === 'nezukoLong') {
+          p.rect(30, 19, 2, 4, cfg.trim);
+        } else if (style === 'pinkLong') {
+          p.rect(31, 20, 1, 3, cfg.trim);
+        }
+        break;
+      case 'ponytail':
+        p.poly([[15, 8], [19, 4], [23, 8]], h);
+        p.poly([[24, 8], [31, 5], [30, 11]], h);
+        p.poly([[13, 9], [8, 6], [12, 13]], h);
+        p.rect(29, 11, 2, 4, h);
+        p.rect(18, 5, 2, 1, hi); p.rect(26, 7, 2, 1, hi);
+        break;
+      case 'twintails':
+        p.poly([[15, 8], [19, 3], [24, 8]], h);
+        p.poly([[25, 8], [31, 5], [30, 11]], h);
+        p.poly([[13, 9], [8, 5], [12, 13]], h);
+        p.rect(30, 11, 2, 5, h);
+        p.rect(18, 5, 2, 1, hi); p.rect(26, 7, 2, 1, hi); p.rect(10, 8, 2, 2, hi);
+        break;
+      case 'curly': {
+        const curls = [[18, 5, 5, 4], [25, 6, 5, 4], [29, 9, 3, 3], [13, 9, 4, 4], [16, 11, 4, 2], [26, 11, 4, 2]];
+        for (const [cx, cy, rx, ry] of curls) p.ellipse(cx, cy, rx, ry, h);
+        p.rect(17, 4, 2, 2, hi); p.rect(24, 5, 2, 2, hi); p.rect(11, 8, 2, 1, hi);
+        p.rect(10, 13, 3, 4, h);
+        break;
+      }
+      case 'messy':
+        p.poly([[14, 8], [16, 2], [20, 8]], h);
+        p.poly([[20, 7], [22, 3], [25, 8]], h);
+        p.poly([[25, 8], [31, 3], [31, 11]], h);
+        p.poly([[13, 9], [6, 6], [12, 13]], h);
+        p.poly([[29, 11], [34, 9], [31, 14]], h);
+        p.rect(17, 5, 2, 1, hi); p.rect(24, 5, 2, 1, hi); p.rect(29, 7, 2, 1, hi);
+        p.rect(31, 12, 2, 3, h); p.rect(14, 13, 2, 4, h);
+        break;
+      default:
+        p.rect(28, 11, 2, 4, h);
+    }
+  }
+
+  /* ---------- accesorios ---------- */
+  function drawAccessory(p, cfg, awakened, id) {
+    const acc = cfg.accessory, tr = cfg.trim, o2 = cfg.outfit2, o = cfg.outfit;
+    switch (acc) {
+      case 'blindfold': {
+        p.rect(14, 13, 20, 5, '#1b2137');
+        p.rect(14, 14, 20, 1, '#3a4564');
+        p.rect(15, 16, 17, 1, '#111524');
+        p.poly([[14, 14], [8, 16], [9, 19], [14, 17]], '#1b2137');
+        p.rect(31, 14, 2, 3, '#111524');
+        break;
+      }
+      case 'headband': {
+        p.rect(14, 10, 18, 3, o2);
+        p.rect(14, 11, 18, 1, mixHex(o2, '#ffffff', 0.25));
+        p.rect(22, 10, 7, 3, '#cfd6e2');
+        p.rect(23, 11, 5, 1, '#7f8da3');
+        p.rect(25, 10, 1, 3, '#aeb8c8');
+        p.poly([[14, 12], [8, 14], [7, 18], [10, 16], [13, 15]], o2);
+        p.rect(10, 15, 2, 1, tr);
+        break;
+      }
+      case 'earrings': {
+        p.rect(14, 19, 2, 4, '#f4efe2');
+        p.rect(14, 20, 2, 2, '#d94b45');
+        p.rect(14, 19, 2, 1, '#b9a67c');
+        p.rect(11, 21, 2, 2, '#f4efe2');
+        break;
+      }
+      case 'cravat': {
+        p.rect(21, 25, 7, 3, '#f0efe8');
+        p.rect(22, 28, 5, 2, '#e4e2da');
+        p.rect(24, 26, 1, 3, '#c9c6bc');
+        p.rect(21, 25, 7, 1, '#ffffff');
+        break;
+      }
+      case 'strawhat': {
+        p.poly([[4, 10], [11, 8], [24, 7], [36, 8], [38, 10], [34, 12], [24, 11], [10, 12]], '#e8c15a');
+        p.rect(15, 3, 16, 6, '#e8c15a');
+        p.rect(17, 2, 12, 2, '#f3d677');
+        p.rect(16, 7, 15, 2, '#b83232');
+        p.rect(15, 8, 17, 1, '#8e241d');
+        p.rect(6, 10, 8, 1, '#f3d677');
+        p.rect(24, 9, 8, 1, '#c99a3a');
+        break;
+      }
+      case 'horns': {
+        p.poly([[20, 5], [19, 1], [23, 5]], '#2c2538');
+        p.poly([[27, 5], [29, 1], [31, 6]], '#2c2538');
+        p.rect(21, 2, 1, 2, '#63507a');
+        p.rect(28, 2, 1, 2, '#63507a');
+        break;
+      }
+      case 'visor': {
+        p.rect(23, 13, 12, 4, '#182033');
+        p.rect(24, 14, 10, 2, tr);
+        p.rect(27, 14, 5, 1, '#e6fbff');
+        p.rect(35, 14, 2, 2, '#5c6b8a');
+        p.rect(19, 14, 4, 1, '#3b4661');
+        break;
+      }
+      case 'snowflake': {
+        p.rect(27, 6, 1, 5, '#d8fbff');
+        p.rect(25, 8, 5, 1, '#d8fbff');
+        p.rect(26, 7, 1, 1, tr); p.rect(28, 9, 1, 1, tr);
+        p.rect(26, 9, 1, 1, tr); p.rect(28, 7, 1, 1, tr);
+        break;
+      }
+      case 'halo': {
+        const c1 = awakened ? '#ffc94f' : '#ffcf5c';
+        const c2 = awakened ? '#ff9a4d' : '#fff0b8';
+        // anillo dorado pixelado flotando sobre la cabeza
+        p.rect(17, 2, 14, 1, c1);
+        p.rect(19, 1, 10, 1, c2);
+        p.rect(19, 4, 10, 1, mixHex(c1, '#c9972e', 0.45));
+        p.rect(16, 3, 1, 1, c1); p.rect(31, 3, 1, 1, c1);
+        p.rect(18, 5, 2, 1, c1); p.rect(28, 5, 2, 1, c1);
+        if (awakened) { p.rect(14, 3, 2, 1, '#ff8b4a'); p.rect(32, 3, 2, 1, '#ff8b4a'); }
+        break;
+      }
+      case 'scarf': {
+        p.rect(17, 21, 16, 4, '#c93b4b');
+        p.rect(18, 22, 14, 1, '#e86575');
+        p.rect(17, 24, 13, 2, '#9e2b38');
+        p.poly([[17, 25], [10, 27], [7, 32], [11, 33], [15, 29], [20, 27]], '#c93b4b');
+        p.rect(9, 29, 3, 1, '#e86575');
+        break;
+      }
+      case 'diamond': {
+        p.poly([[25, 7], [28, 10], [25, 13], [22, 10]], '#ff9ecb');
+        p.poly([[25, 8], [27, 10], [25, 11], [23, 10]], '#ffd0e4');
+        break;
+      }
+      case 'bamboo': {
+        p.rect(27, 19, 9, 4, '#7fc98a');
+        p.rect(28, 19, 6, 1, '#a8e3ae');
+        p.rect(29, 22, 6, 1, '#4f8f5c');
+        p.rect(30, 19, 1, 4, '#3f7a4a');
+        p.rect(33, 19, 1, 4, '#3f7a4a');
+        p.rect(35, 20, 1, 2, '#2f5f3a');
+        break;
+      }
+      case 'crown': {
+        p.poly([[18, 9], [19, 3], [23, 7], [25, 2], [27, 7], [31, 3], [32, 9]], '#ffd66b');
+        p.rect(18, 8, 15, 2, '#e8ae3f');
+        p.rect(22, 6, 1, 2, '#ff7d7d'); p.rect(25, 5, 1, 2, '#8ce8ff'); p.rect(29, 6, 1, 2, '#8ce8ff');
+        p.rect(24, 2, 2, 2, '#fff5c4');
+        break;
+      }
+      case 'ribbon': {
+        p.poly([[22, 7], [16, 3], [15, 8], [21, 10]], tr);
+        p.poly([[27, 7], [33, 3], [34, 8], [28, 10]], tr);
+        p.rect(23, 7, 4, 3, mixHex(tr, '#ffffff', 0.25));
+        p.rect(24, 8, 2, 1, '#ff8fb0');
+        p.rect(16, 7, 3, 1, mixHex(tr, '#000000', 0.18));
+        p.rect(29, 7, 3, 1, mixHex(tr, '#000000', 0.18));
+        break;
+      }
+      case 'foxEars': {
+        p.poly([[13, 9], [14, 1], [21, 7]], cfg.hair);
+        p.poly([[27, 7], [34, 1], [35, 9]], cfg.hair);
+        p.poly([[15, 8], [15, 3], [19, 7]], tr);
+        p.poly([[30, 7], [33, 3], [33, 8]], tr);
+        p.rect(15, 3, 1, 2, cfg.aura2); p.rect(32, 3, 1, 2, cfg.aura2);
+        break;
+      }
+      case 'glasses': {
+        p.rect(24, 14, 8, 1, '#dfe8f5'); p.rect(24, 18, 8, 1, '#dfe8f5');
+        p.rect(24, 14, 1, 5, '#dfe8f5'); p.rect(31, 14, 1, 5, '#dfe8f5');
+        p.rect(25, 15, 6, 3, '#bfe9ff44');
+        break;
+      }
+      case 'eyepatch': {
+        p.rect(24, 13, 8, 6, '#14161f');
+        p.rect(26, 14, 3, 3, '#232838');
+        p.rect(14, 13, 18, 1, '#14161f');
+        break;
+      }
+      case 'bandana': {
+        p.rect(12, 5, 20, 6, cfg.trim);
+        p.rect(13, 6, 17, 1, mixHex(cfg.trim, '#ffffff', 0.25));
+        p.poly([[12, 8], [6, 9], [4, 13], [9, 11], [13, 12]], cfg.trim);
+        p.rect(5, 12, 3, 1, mixHex(cfg.trim, '#000000', 0.25));
+        break;
+      }
+      case 'boarMask': {
+        p.poly([[12, 9], [16, 5], [22, 8], [27, 8], [33, 5], [36, 10], [37, 19], [34, 26], [29, 29], [20, 29], [15, 26], [11, 19]], '#6f7d90');
+        p.poly([[12, 9], [6, 5], [14, 13]], '#8d9bb0');
+        p.poly([[36, 9], [41, 5], [34, 13]], '#8d9bb0');
+        p.rect(15, 14, 5, 4, '#3b4454'); p.rect(26, 14, 5, 4, '#3b4454');
+        p.rect(16, 15, 2, 2, '#ffd66b'); p.rect(27, 15, 2, 2, '#ffd66b');
+        p.rect(18, 21, 13, 6, '#c98c7d');
+        p.rect(20, 22, 2, 2, '#5b3330'); p.rect(27, 22, 2, 2, '#5b3330');
+        p.rect(22, 25, 5, 1, '#7b4a45');
+        p.poly([[14, 26], [16, 26], [18, 32], [13, 29]], '#f4ecd8');
+        p.poly([[33, 26], [31, 26], [30, 32], [35, 29]], '#f4ecd8');
+        p.rect(21, 9, 2, 16, '#8d9bb0');
+        p.rect(22, 10, 3, 3, '#aab8cc');
+        break;
+      }
+      case 'butterfly': {
+        p.poly([[29, 7], [35, 4], [36, 9], [31, 10]], '#ff9ecb');
+        p.poly([[29, 9], [35, 12], [32, 15], [28, 12]], '#b8f3ff');
+        p.rect(28, 6, 2, 7, '#f3e8ff');
+        p.rect(30, 4, 2, 1, '#ffd0e8'); p.rect(35, 5, 1, 1, '#ffd0e8');
+        break;
+      }
+      case 'cap': {
+        p.poly([[13, 10], [15, 4], [24, 2], [31, 5], [32, 10]], '#3f5a3a');
+        p.poly([[16, 6], [24, 4], [29, 6], [24, 8], [18, 9]], '#567a4e');
+        p.poly([[31, 9], [39, 10], [38, 12], [30, 12]], '#263a25');
+        p.rect(22, 4, 3, 2, '#f0d08a');
+        break;
+      }
+      case 'goggles': {
+        p.rect(14, 5, 18, 4, '#3b2c21');
+        p.ellipse(20, 7, 3.2, 3.2, '#ffcf5c');
+        p.ellipse(28, 7, 3.2, 3.2, '#ffcf5c');
+        p.ellipse(20, 7, 2, 2, '#8ce8ff');
+        p.ellipse(28, 7, 2, 2, '#8ce8ff');
+        p.rect(19, 5, 1, 1, '#ffffff'); p.rect(27, 5, 1, 1, '#ffffff');
+        p.rect(23, 6, 2, 2, '#3b2c21');
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  /* ---------- capa, alas y cabello trasero ---------- */
+  function drawBack(p, cfg, awakened, id) {
+    const tr = cfg.trim;
+    if (cfg.divine) {
+      const wing = awakened ? '#fff0c2' : '#f4f8ff';
+      const shade = awakened ? '#ffd88a' : '#d8e4f4';
+      const lineC = awakened ? '#ff8b4a' : '#e7d7a6';
+      // ala superior
+      p.poly([[18, 27], [14, 17], [10, 8], [6, 10], [8, 16], [3, 19], [8, 23], [4, 28], [11, 28], [15, 33]], wing);
+      p.poly([[15, 33], [11, 28], [4, 28], [8, 23], [3, 19], [7, 15], [10, 22], [14, 29]], shade);
+      p.line(9, 13, 13, 23, lineC, 1);
+      p.line(6, 21, 12, 27, lineC, 1);
+      p.line(10, 10, 14, 16, lineC, 1);
+      // ala inferior
+      p.poly([[18, 31], [12, 25], [8, 28], [10, 33], [6, 36], [12, 36], [16, 40], [20, 35]], wing);
+      p.line(10, 29, 14, 35, lineC, 1);
+      p.line(8, 34, 13, 36, lineC, 1);
+      if (awakened) {
+        p.poly([[7, 10], [5, 3], [10, 8]], '#ffcf5c');
+        p.poly([[3, 21], [2, 14], [6, 18]], '#ff8b4a');
+        p.poly([[6, 36], [3, 42], [9, 37]], '#ffcf5c');
+        p.rect(11, 24, 2, 2, '#ff8b4a');
+      }
+    }
+    if (cfg.cape) {
+      const c = cfg.cape, cd = cfg.capeDark || cfg.outfitDark;
+      p.poly([[17, 26], [23, 27], [20, 38], [15, 47], [8, 50], [4, 47], [8, 38], [12, 30]], cd);
+      p.poly([[17, 27], [21, 28], [18, 38], [14, 45], [9, 47], [6, 45], [10, 38], [13, 31]], c);
+      p.line(7, 46, 14, 44, tr, 1);
+      p.rect(11, 32, 1, 7, mixHex(c, '#ffffff', 0.25));
+    }
+    hairBack(p, cfg, awakened);
+  }
+
+  /* ---------- armas ---------- */
+  function drawWeapon(p, cfg, awakened, id) {
+    const steel = '#e8f0fa', steelHi = '#ffffff', steelLo = '#9fb0c8';
+    const handle = '#2b2f45', gold = cfg.trim, aura = cfg.aura, aura2 = cfg.aura2;
+    switch (cfg.weapon) {
+      case 'claws': {
+        p.line(31, 34, 36, 28, steel, 1);
+        p.line(30, 35, 36, 30, steelHi, 1);
+        p.line(31, 37, 37, 32, steel, 1);
+        p.rect(29, 35, 4, 2, '#c9d4df');
+        p.rect(33, 25, 1, 1, aura2); p.rect(36, 23, 1, 1, aura2); p.rect(34, 21, 1, 1, aura);
+        break;
+      }
+      case 'sword': {
+        p.line(33, 32, 43, 8, steel, 3);
+        p.line(34, 31, 43, 9, steelHi, 1);
+        p.line(32, 33, 41, 10, steelLo, 1);
+        p.rect(44, 6, 1, 2, steelHi);
+        p.rect(30, 32, 6, 2, gold);
+        p.rect(32, 34, 2, 2, gold);
+        p.line(29, 39, 32, 34, handle, 2);
+        p.rect(28, 39, 2, 2, gold);
+        break;
+      }
+      case 'katana': {
+        p.line(33, 33, 41, 12, steel, 2);
+        p.line(34, 33, 42, 12, steelHi, 1);
+        p.line(39, 17, 44, 9, steel, 1);
+        p.line(40, 16, 44, 9, steelHi, 1);
+        p.rect(30, 33, 6, 2, gold);
+        p.line(29, 39, 32, 34, handle, 2);
+        p.rect(30, 36, 1, 1, gold); p.rect(31, 37, 1, 1, gold);
+        p.rect(28, 39, 2, 2, gold);
+        break;
+      }
+      case 'dualBlades': {
+        const jag = id === 'inosuke';
+        p.line(33, 31, 43, 7, steel, 2);
+        p.line(34, 31, 44, 8, steelHi, 1);
+        p.line(33, 35, 44, 15, steel, 2);
+        p.line(34, 35, 45, 16, steelHi, 1);
+        if (jag) {
+          p.rect(38, 21, 2, 1, cfg.outfit2); p.rect(36, 27, 2, 1, cfg.outfit2);
+          p.rect(39, 25, 2, 1, cfg.outfit2); p.rect(37, 31, 2, 1, cfg.outfit2);
+          p.rect(40, 23, 2, 1, cfg.trim); p.rect(38, 29, 2, 1, cfg.trim);
+        }
+        p.rect(30, 31, 5, 2, gold);
+        p.rect(31, 35, 5, 2, gold);
+        p.line(29, 39, 32, 34, handle, 2);
+        p.rect(28, 39, 2, 2, gold);
+        break;
+      }
+      case 'voidBlade': {
+        p.line(32, 33, 43, 7, '#342c55', 3);
+        p.line(33, 33, 44, 7, cfg.trim, 1);
+        p.line(34, 34, 43, 10, aura, 1);
+        p.rect(44, 5, 1, 3, cfg.trim);
+        p.line(30, 33, 35, 34, '#241c3d', 2);
+        p.line(29, 39, 32, 34, handle, 2);
+        p.rect(28, 39, 2, 2, cfg.trim);
+        p.rect(40, 15, 1, 2, aura2); p.rect(45, 18, 1, 1, aura2); p.rect(38, 22, 1, 1, aura);
+        break;
+      }
+      case 'greatBlade': {
+        p.poly([[31, 33], [35, 32], [45, 4], [41, 2], [36, 8], [30, 28]], '#2b2f3d');
+        p.poly([[32, 32], [35, 31], [43, 5], [40, 4], [34, 12], [31, 28]], '#e4ecf5');
+        p.poly([[34, 30], [36, 29], [41, 10], [39, 10], [34, 17]], '#ffffff');
+        p.rect(41, 3, 2, 3, '#ff9a4d');
+        p.rect(30, 26, 2, 3, '#ff9a4d');
+        p.rect(27, 32, 8, 3, '#2a2f3d');
+        p.rect(29, 33, 4, 1, '#ff9a4d');
+        p.line(26, 38, 31, 33, '#e5e9f0', 2);
+        p.rect(25, 39, 2, 2, '#ff9a4d');
+        break;
+      }
+      case 'staff': {
+        p.line(27, 49, 35, 10, gold, 2);
+        p.line(28, 48, 35, 12, mixHex(gold, '#ffffff', 0.45), 1);
+        p.rect(26, 48, 3, 2, bounceSafe(cfg.outfitDark));
+        p.ellipse(36, 7, 4.5, 4.5, cfg.outfit2);
+        p.ellipse(36, 7, 3.2, 3.2, aura);
+        p.ellipse(35, 6, 1.3, 1.3, '#ffffff');
+        p.rect(31, 4, 1, 1, aura2); p.rect(40, 10, 1, 1, gold);
+        if (id === 'yuki') {
+          p.rect(35, 2, 1, 4, '#e8fbff'); p.rect(33, 4, 5, 1, '#e8fbff');
+          p.rect(38, 11, 1, 3, '#e8fbff'); p.rect(37, 12, 3, 1, '#e8fbff');
+        } else if (id === 'astraea') {
+          p.rect(35, 1, 2, 1, '#fff5c4'); p.rect(30, 7, 1, 1, '#ffe08a'); p.rect(41, 6, 1, 1, '#ffe08a');
+          p.rect(36, 12, 1, 1, '#fff5c4');
+        }
+        break;
+      }
+      case 'divineSpear': {
+        const g = cfg.trim, warm = awakened ? '#ff8b4a' : '#ffe8a3';
+        p.line(27, 48, 36, 12, g, 2);
+        p.line(28, 48, 36, 14, '#fff7dc', 1);
+        p.poly([[36, 1], [40, 8], [36, 14], [32, 8]], g);
+        p.poly([[36, 3], [38, 8], [36, 12], [34, 8]], '#fff7dc');
+        p.poly([[30, 12], [35, 9], [33, 16], [29, 15]], g);
+        p.poly([[41, 10], [37, 8], [39, 15], [42, 14]], g);
+        p.rect(36, 6, 1, 3, awakened ? '#ffcf5c' : aura);
+        p.rect(26, 48, 3, 2, cfg.outfitDark);
+        if (awakened) {
+          p.rect(39, 2, 1, 2, '#ffcf5c'); p.rect(32, 4, 1, 2, '#ff8b4a');
+          p.rect(31, 20, 1, 1, '#ff8b4a'); p.rect(37, 24, 1, 1, '#ffcf5c');
+        }
+        p.rect(30, 18, 1, 1, aura2); p.rect(38, 30, 1, 1, aura2);
+        break;
+      }
+      case 'fan': {
+        p.rect(29, 37, 2, 6, '#4d3525');
+        p.rect(30, 37, 1, 5, gold);
+        p.poly([[30, 38], [34, 23], [41, 19], [45, 26], [43, 34], [37, 37]], cfg.outfit2);
+        p.poly([[31, 36], [35, 25], [41, 22], [43, 27], [42, 32], [37, 35]], cfg.outfit);
+        p.line(31, 37, 36, 24, gold, 1);
+        p.line(32, 37, 40, 21, gold, 1);
+        p.line(33, 37, 43, 25, gold, 1);
+        p.line(34, 37, 44, 29, gold, 1);
+        p.rect(37, 28, 2, 2, '#ffe08a'); p.rect(38, 29, 1, 1, '#d94f5f');
+        p.rect(40, 15, 1, 2, aura2); p.rect(39, 16, 3, 1, aura2);
+        break;
+      }
+      case 'hammer': {
+        p.rect(32, 14, 2, 30, '#8a5a3d');
+        p.rect(32, 14, 1, 28, '#b48a5e');
+        p.rect(26, 6, 17, 9, '#8794a6');
+        p.rect(27, 4, 15, 10, '#c9d4df');
+        p.rect(28, 6, 12, 3, '#f1f6ff');
+        p.rect(29, 11, 10, 2, gold);
+        p.rect(33, 12, 3, 2, aura);
+        p.rect(26, 10, 2, 5, '#5b6678'); p.rect(41, 10, 2, 5, '#5b6678');
+        if (id === 'nobara') {
+          p.rect(30, 5, 1, 4, '#3a4254'); p.rect(37, 4, 1, 5, '#3a4254');
+          p.rect(40, 3, 1, 2, '#3a4254');
+        } else {
+          p.rect(25, 3, 1, 1, aura); p.rect(42, 8, 2, 1, aura2); p.rect(36, 16, 1, 2, aura);
+          p.rect(31, 13, 1, 1, aura2);
+        }
+        break;
+      }
+      case 'bow': {
+        p.line(31, 20, 36, 25, gold, 2);
+        p.line(36, 25, 37, 32, gold, 2);
+        p.line(37, 32, 34, 40, gold, 2);
+        p.line(34, 40, 30, 43, gold, 2);
+        p.line(31, 21, 30, 42, '#f4f7ff', 1);
+        p.rect(31, 21, 2, 1, cfg.outfit2); p.rect(30, 42, 2, 2, cfg.outfit2);
+        p.line(29, 30, 43, 30, '#d9c37a', 1);
+        p.poly([[43, 28], [45, 30], [43, 32], [41, 30]], steel);
+        p.rect(29, 29, 2, 3, gold);
+        p.rect(36, 27, 1, 1, cfg.aura2); p.rect(33, 34, 1, 1, cfg.aura);
+        break;
+      }
+      case 'shield': {
+        p.poly([[28, 25], [41, 23], [43, 31], [41, 41], [35, 47], [28, 43], [25, 34]], '#3e4758');
+        p.poly([[29, 27], [39, 25], [41, 31], [39, 39], [35, 43], [29, 40], [27, 34]], cfg.outfit2);
+        p.rect(31, 28, 8, 4, gold);
+        p.rect(34, 30, 2, 9, '#fff3c4');
+        p.rect(30, 33, 10, 2, '#fff3c4');
+        p.rect(34, 32, 2, 2, aura);
+        p.rect(29, 39, 3, 1, gold); p.rect(38, 37, 2, 2, gold);
+        break;
+      }
+      case 'gauntlets': {
+        p.rect(23, 27, 5, 3, cfg.outfit2);
+        p.rect(24, 27, 3, 1, cfg.trim);
+        p.rect(26, 29, 8, 9, '#2a313c');
+        p.rect(28, 30, 6, 7, cfg.outfit2);
+        p.rect(29, 31, 4, 2, cfg.trim);
+        p.rect(30, 34, 2, 2, '#1a1f28');
+        p.rect(33, 29, 8, 8, '#1a1f28');
+        p.rect(34, 30, 6, 6, '#3b4554');
+        p.rect(36, 31, 4, 4, '#ffcf5c');
+        p.rect(37, 32, 2, 2, '#ff8b4a');
+        p.rect(41, 27, 2, 1, '#ffcf5c'); p.rect(42, 30, 2, 1, cfg.trim); p.rect(40, 37, 2, 1, '#ff8b4a');
+        break;
+      }
+      case 'orb': {
+        p.ellipse(38, 25, 7, 7, cfg.outfit2);
+        p.ellipse(38, 25, 5.2, 5.2, aura);
+        p.ellipse(38, 25, 2.6, 2.6, '#ffe0ff');
+        p.rect(36, 22, 2, 2, '#ffffff');
+        p.rect(31, 23, 1, 2, gold); p.rect(44, 26, 1, 2, gold);
+        p.rect(35, 17, 2, 1, gold); p.rect(40, 33, 2, 1, gold);
+        p.rect(45, 19, 1, 1, aura2); p.rect(31, 31, 1, 1, aura2); p.rect(43, 15, 1, 1, '#ffffff');
+        p.rect(33, 31, 1, 1, aura); p.rect(35, 29, 1, 1, aura2);
+        break;
+      }
+      case 'kunai': {
+        p.poly([[32, 33], [43, 27], [45, 29], [35, 37], [31, 36]], '#dce7f2');
+        p.poly([[33, 34], [42, 29], [43, 30], [35, 36]], '#ffffff');
+        p.rect(30, 37, 4, 3, '#2b3146');
+        p.rect(29, 39, 4, 4, '#2b3146');
+        p.rect(32, 36, 2, 3, cfg.trim);
+        p.rect(36, 32, 1, 1, aura);
+        break;
+      }
+      case 'fists':
+      default: {
+        p.rect(30, 36, 2, 1, mixHex(cfg.skin, '#ffffff', 0.35));
+        if (cfg.outfitStyle === 'gi') p.rect(29, 35, 3, 1, cfg.outfit2);
+        p.rect(34, 34, 1, 1, aura2);
+        break;
+      }
+    }
+  }
+
+  function bounceSafe(c) { return c || '#20263a'; }
+
+  /* ---------- construcción y caché ---------- */
+  function buildSprite(id, awakenedOpt) {
+    const cfg = getCfg(id);
+    const awakened = !!awakenedOpt && !!cfg.divine;
+    const p = makeBuf(PIX_W, PIX_H);
+    drawBack(p, cfg, awakened, id);
+    drawLegs(p, cfg, id);
+    drawTorso(p, cfg, awakened, id);
+    drawHead(p, cfg, id);
+    drawHairFront(p, cfg, awakened, id);
+    drawAccessory(p, cfg, awakened, id);
+    drawArm(p, cfg);
+    drawWeapon(p, cfg, awakened, id);
+    return { pixels: outlineBuffer(p), cfg, awakened };
+  }
+
+  function pixelsToCanvas(pixels, w, h) {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext && c.getContext('2d');
+    if (!g) return null;
+    const img = g.createImageData(w, h);
+    const d = img.data;
+    for (let i = 0; i < pixels.length; i++) {
+      const col = pixels[i];
+      if (!col) continue;
+      const [r, gg, b] = hexToRgb(col);
+      d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function drawPixels(ctx, pixels, w, h, ox, oy, size) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const col = pixels[y * w + x];
+        if (!col) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + x * size, oy + y * size, size, size);
+      }
+    }
+  }
+
+  const spriteCache = new Map();
+  function getSprite(id, awakened) {
+    const key = id + (awakened ? '|aw' : '');
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    const built = buildSprite(id, awakened);
+    const canvas = pixelsToCanvas(built.pixels, PIX_W, PIX_H);
+    const entry = { canvas, pixels: built.pixels, cfg: built.cfg, awakened: built.awakened };
+    spriteCache.set(key, entry);
+    return entry;
+  }
+
+  function hexToRgba(hex, a) {
+    const [r, g, b] = hexToRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  /* ---------- fondos de retrato pixel-art ---------- */
+  const bgCache = new Map();
+  function getPortraitBg(id, awakened) {
+    const key = id + (awakened ? '|aw' : '');
+    if (bgCache.has(key)) return bgCache.get(key);
+    const cfg = getCfg(id);
+    const w = BG_W, h = BG_H;
+    const data = new Array(w * h);
+    const top = '#0a1022', mid = '#16203f', bot = '#070a15';
+    const aura = cfg.aura, aura2 = cfg.aura2, trim = cfg.trim;
+    const rnd = seeded('bg-' + key);
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let c;
+        if (y < 34) c = mixHex(top, mid, (y / 34) * 0.72);
+        else if (y < 78) c = mixHex(mixHex(top, mid, 0.72), mid, ((y - 34) / 44) * 0.42);
+        else c = mixHex(mid, bot, (y - 78) / 22);
+        // bandas suaves con dithering ordenado
+        const fy = y % 8;
+        if (fy === 0) c = mixHex(c, '#000000', 0.08);
+        if (fy === 1 && (x + y) % 2 === 0) c = mixHex(c, '#ffffff', 0.025);
+        data[y * w + x] = c;
+      }
+    }
+
+    const cx = 40, cy = 47;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+        const d = Math.sqrt(dx * dx + dy * dy * 1.02) / 43;
+        let c = data[y * w + x];
+        if (d < 1) {
+          let a = (1 - d); a = a * a * 0.42;
+          if (d > 0.58 && ((x + y) & 1)) a *= 0.68;
+          c = mixHex(c, aura, a);
+        }
+        const d2 = Math.sqrt(dx * dx + (dy - 2) * (dy - 2)) / 25;
+        if (d2 < 1) {
+          let a2 = (1 - d2); a2 = a2 * a2 * 0.3;
+          if (((x * 3 + y * 5) & 7) < 2) a2 *= 0.6;
+          c = mixHex(c, aura2, a2);
+        }
+        data[y * w + x] = c;
+      }
+    }
+    // anillo
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+        const dr = Math.sqrt(dx * dx + dy * dy);
+        if (dr > 26.2 && dr < 27.2 && ((x + y * 2) % 7 < 3)) {
+          data[y * w + x] = mixHex(data[y * w + x], trim, 0.42);
+        }
+      }
+    }
+    // estrellas y motas de luz
+    for (let i = 0; i < 30; i++) {
+      const sx = Math.floor(rnd() * w), sy = Math.floor(rnd() * (h - 14));
+      const bright = 0.28 + rnd() * 0.58;
+      const col = i % 4 === 0 ? trim : (i % 3 === 0 ? '#ffffff' : aura2);
+      data[sy * w + sx] = mixHex(data[sy * w + sx], col, bright);
+      if (i % 7 === 0 && sx > 1 && sx < w - 2 && sy > 1) {
+        const col2 = mixHex(data[sy * w + sx], col, 0.4);
+        data[(sy - 1) * w + sx] = col2;
+        data[(sy + 1) * w + sx] = col2;
+        data[sy * w + sx - 1] = col2;
+        data[sy * w + sx + 1] = col2;
+      }
+    }
+    // plataforma / suelo
+    for (let y = 82; y < 94; y++) {
+      for (let x = 8; x < 72; x++) {
+        const dx = (x + 0.5 - 40) / 27;
+        const dy = (y + 0.5 - 88) / 7;
+        if (dx * dx + dy * dy <= 1) {
+          let c = mixHex(data[y * w + x], '#0a0e1c', 0.45);
+          c = mixHex(c, aura, 0.18);
+          if (y === 83 && Math.abs(x - 40) < 20) c = mixHex(c, trim, 0.42);
+          else if (y === 88 && ((x + y) & 1)) c = mixHex(c, '#000000', 0.25);
+          else if (y === 90 && Math.abs(x - 40) < 12) c = mixHex(c, aura, 0.24);
+          data[y * w + x] = c;
+        }
+      }
+    }
+    const canvas = pixelsToCanvas(data, w, h);
+    bgCache.set(key, canvas);
+    return canvas;
+  }
+
+  /* ---------- retrato completo ---------- */
+  function drawPortrait(ctx, w, h, id, opts) {
+    opts = opts || {};
+    const cfg = getCfg(id);
+    const awakened = !!opts.awakened && !!cfg.divine;
+    const entry = getSprite(id, awakened);
+    ctx.imageSmoothingEnabled = false;
+    const bg = getPortraitBg(id, awakened);
+    if (bg) ctx.drawImage(bg, 0, 0, BG_W, BG_H, 0, 0, w, h);
+    else {
+      ctx.fillStyle = '#0d1426';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    const psize = Math.max(1, Math.floor(Math.min((w * 0.9) / PIX_W, (h * 0.86) / PIX_H)));
+    const sw = PIX_W * psize, sh = PIX_H * psize;
+    const hx = Math.round((w - sw) / 2);
+    const hy = Math.round(h * 0.905 - sh);
+
+    // sombra pixelada bajo las botas
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,7,14,0.5)';
+    ctx.fillRect(hx + 14 * psize, hy + 51 * psize, 20 * psize, psize);
+    ctx.fillRect(hx + 10 * psize, hy + 52 * psize, 28 * psize, psize);
+    ctx.fillRect(hx + 15 * psize, hy + 53 * psize, 18 * psize, psize);
+    ctx.restore();
+
+    if (entry.canvas) ctx.drawImage(entry.canvas, hx, hy, sw, sh);
+    else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, hx, hy, psize);
+
+    // destellos delante del héroe
+    const rnd = seeded('fg-' + id + (awakened ? '-aw' : ''));
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      const fx = hx + Math.floor(rnd() * PIX_W) * psize;
+      const fy = hy + Math.floor(8 + rnd() * 38) * psize;
+      if (fx < 0 || fx > w - psize || fy < 0 || fy > h - psize) continue;
+      ctx.globalAlpha = 0.45 + rnd() * 0.4;
+      ctx.fillStyle = i % 2 ? cfg.aura2 : cfg.trim;
+      ctx.fillRect(fx, fy, psize, psize);
+    }
+    ctx.restore();
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  /* ---------- sprite de combate / aventura ---------- */
+  function drawChibi(ctx, id, x, y, scale, t, facing, opts) {
+    opts = opts || {};
+    const cfg = getCfg(id);
+    const awakened = !!opts.awakened && !!cfg.divine;
+    const entry = getSprite(id, awakened);
+    const sc = scale || 1;
+    const psize = Math.max(1, Math.round(3.6 * sc));
+    const flip = facing || 1;
+    const bob = Math.sin(t * 3.2 + (opts.phase || 0)) * 1.0;
+
+    ctx.save();
+    // sombra en el suelo
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = '#04070e';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 2 * sc, 20 * sc, 4.6 * sc, 0, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // aura suave detrás
+    if (opts.aura) {
+      const cy = y - 28 * sc;
+      const g = ctx.createRadialGradient(x, cy, 0, x, cy, 42 * sc);
+      g.addColorStop(0, hexToRgba(cfg.aura, 0.34));
+      g.addColorStop(0.55, hexToRgba(cfg.aura, 0.12));
+      g.addColorStop(1, hexToRgba(cfg.aura, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(x, cy, 34 * sc, 40 * sc, 0, 0, TAU);
+      ctx.fill();
+    }
+
+    ctx.translate(Math.round(x), Math.round(y + bob * sc));
+    ctx.scale(flip, 1);
+    ctx.imageSmoothingEnabled = false;
+    if (entry.canvas) ctx.drawImage(entry.canvas, -24 * psize, -52 * psize, 48 * psize, 54 * psize);
+    else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, -24 * psize, -52 * psize, psize);
+
+    if (awakened) {
+      for (let i = 0; i < 7; i++) {
+        const ang = t * 1.4 + i * 0.9;
+        const ex = Math.round(Math.cos(ang) * (17 + (i % 3) * 3) * sc / 4 * 4);
+        const ey = Math.round((-27 + Math.sin(ang * 1.3) * (15 + (i % 2) * 4)) * sc);
+        const sz = Math.max(2, Math.round(psize * 0.75));
+        ctx.fillStyle = i % 2 ? '#ffcf5c' : '#ff8b4a';
+        ctx.globalAlpha = 0.65 + 0.25 * Math.sin(t * 4 + i);
+        ctx.fillRect(ex, ey, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  window.NeonPixel = {
+    drawPortrait, drawChibi,
+    buildSprite, getSprite,
+    _internal: { makeBuf, outlineBuffer, mixHex, getCfg }
+  };
+})();

@@ -2169,8 +2169,8 @@
   function heroScreenPos(h) {
     const layout = getBattleLayout();
     const idx = battle.heroes.indexOf(h);
-    const spread = layout.w * (layout.compact ? 0.105 : 0.082);
-    return { x: layout.w * (layout.compact ? 0.105 : 0.155) + idx * spread, y: layout.groundY + (idx % 2) * layout.h * 0.014, scale: layout.hscale };
+    const spread = layout.w * (layout.compact ? 0.125 : 0.098);
+    return { x: layout.w * (layout.compact ? 0.105 : 0.15) + idx * spread, y: layout.groundY + (idx % 2) * layout.h * 0.014, scale: layout.hscale };
   }
 
   function enemyScreenPos(e) {
