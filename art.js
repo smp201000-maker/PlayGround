@@ -406,7 +406,8 @@
     mushroom: { name: 'Micelio Neón', type: 'mushroom', color: '#5f4a9b', color2: '#c77dff', eye: '#ffe28a' },
     treant: { name: 'Árbol Ancestral', type: 'treant', color: '#4a3b2e', color2: '#79d68a', eye: '#ffcf69' },
     shark: { name: 'Tiburón de Marea', type: 'shark', color: '#3b5b7a', color2: '#8ad6e8', eye: '#ff5f6b' },
-    diosSamil: { name: 'Dios Samil', type: 'diosSamil', color: '#7a1120', color2: '#ff4d3d', eye: '#ffd166' }
+    diosSamil: { name: 'Dios Samil', type: 'diosSamil', color: '#7a1120', color2: '#ff4d3d', eye: '#ffd166' },
+    nubesBoss: { name: 'Nube del Juicio', type: 'nubesBoss', color: '#5b83a4', color2: '#d9efff', eye: '#fff4a8' }
   };
 
   const SCENE_LABELS = {
