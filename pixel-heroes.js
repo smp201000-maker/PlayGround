@@ -10,6 +10,13 @@
   const BG_W = 80;
   const BG_H = 100;
 
+  // Paleta de la forma demoníaca roja de Samil (se activa con awakened).
+  const DEMON = {
+    wing: '#ff5347', wingHi: '#ffb199', wingShade: '#a51729', wingDark: '#5d0b19', wingLine: '#ffdfc4',
+    armor: '#ff6a55', armorLight: '#ffd2b8', armorMid: '#c42030', armorDark: '#4d0a17', gem: '#ff3b30',
+    trim: '#ff5a3c', aura: '#ff3b30', aura2: '#ffb37a', hairTip: '#ff5a4a', hairTipDark: '#7c1222'
+  };
+
   const hexCache = new Map();
   function hexToRgb(hex) {
     if (hexCache.has(hex)) return hexCache.get(hex);
@@ -30,6 +37,23 @@
   function mixHex(a, b, t) {
     const A = hexToRgb(a), B = hexToRgb(b);
     return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+  }
+
+  // Admite #rgb, #rrggbb, #rrggbbaa, rgb() y rgba().
+  function parseColor(c) {
+    if (!c) return [0, 0, 0, 0];
+    const s = String(c).trim();
+    const m = s.match(/^rgba?\(([^)]+)\)$/i);
+    if (m) {
+      const p = m[1].split(',').map(v => parseFloat(v));
+      return [clamp(p[0] || 0, 0, 255), clamp(p[1] || 0, 0, 255), clamp(p[2] || 0, 0, 255), p.length > 3 ? clamp(p[3], 0, 1) : 1];
+    }
+    if (s[0] === '#' && s.length === 9) {
+      const [r, g, b] = hexToRgb(s.slice(0, 7));
+      return [r, g, b, parseInt(s.slice(7, 9), 16) / 255];
+    }
+    const [r, g, b] = hexToRgb(s);
+    return [r, g, b, 1];
   }
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -133,18 +157,86 @@
     return b;
   }
 
-  function outlineBuffer(src) {
+  /* Bordes suavizados: contorno teñido según el color vecino, luz de borde
+     interior y un halo translúcido de 1 px que actúa como antialiasing. */
+  function outlineBuffer(src, cfg, awakened) {
     const w = src.w, h = src.h;
     const out = src.data.slice();
+    const demon = !!awakened && !!(cfg && cfg.divine);
+    const rim = demon ? DEMON.aura2 : ((cfg && cfg.aura2) || '#ffffff');
+    const shade = demon ? '#2b060c' : OUTLINE;
+
+    // 1. Contorno teñido con el color medio de los vecinos (contorno más suave).
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = y * w + x;
         if (src.data[i]) continue;
-        const n = (x > 0 && src.data[i - 1]) || (x < w - 1 && src.data[i + 1]) ||
-          (y > 0 && src.data[i - w]) || (y < h - 1 && src.data[i + w]);
-        if (n) out[i] = OUTLINE;
+        let r = 0, g = 0, b = 0, n = 0;
+        const neigh = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dx, dy] of neigh) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const c = src.data[ny * w + nx];
+          if (!c) continue;
+          const rgb = parseColor(c);
+          r += rgb[0]; g += rgb[1]; b += rgb[2]; n++;
+        }
+        if (n) out[i] = mixHex(shade, rgbToHex(r / n, g / n, b / n), demon ? 0.34 : 0.24);
       }
     }
+
+    // 2. Luz de borde interior en la silueta (arriba/izquierda) para dar volumen.
+    for (let y = 1; y < h; y++) {
+      for (let x = 1; x < w; x++) {
+        const i = y * w + x;
+        const c = src.data[i];
+        if (!c) continue;
+        const topOpen = !src.data[i - w];
+        const leftOpen = !src.data[i - 1];
+        if (!(topOpen || leftOpen)) continue;
+        const rgb = parseColor(c);
+        if (rgb[3] < 0.5) continue;
+        const edge = (topOpen && leftOpen) ? 0.2 : 0.12;
+        out[i] = mixHex(c, rim, edge);
+      }
+    }
+
+    // 3. Halo exterior translúcido (antialiasing) alrededor del contorno.
+    const halo = new Array(w * h).fill(null);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (out[i]) continue;
+        let r = 0, g = 0, b = 0, n = 0, diag = 0;
+        const neigh = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dx, dy] of neigh) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const c = out[ny * w + nx];
+          if (!c) continue;
+          const rgb = parseColor(c);
+          r += rgb[0]; g += rgb[1]; b += rgb[2]; n++;
+        }
+        if (!n) {
+          // esquinas: refuerzo sutil solo si hay dos diagonales
+          for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            const c = out[ny * w + nx];
+            if (!c) continue;
+            const rgb = parseColor(c);
+            r += rgb[0]; g += rgb[1]; b += rgb[2]; diag++;
+          }
+          if (diag < 2) continue;
+        }
+        const base = n ? rgbToHex(r / n, g / n, b / n) : rgbToHex(r / (diag || 1), g / (diag || 1), b / (diag || 1));
+        const soft = mixHex(shade, base, demon ? 0.42 : 0.3);
+        const rgb = parseColor(soft);
+        const alpha = n ? Math.min(0.5, 0.24 + n * 0.08) : 0.16;
+        halo[i] = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(2)})`;
+      }
+    }
+    for (let i = 0; i < out.length; i++) if (!out[i] && halo[i]) out[i] = halo[i];
     return out;
   }
 
@@ -203,10 +295,18 @@
         p.rect(9, 15, 2, len - 24, hi);
         p.rect(13, 19, 1, len - 30, hi);
         if (style === 'divineLong') {
-          p.rect(8, len - 9, 2, 8, cfg.trim);
-          p.rect(18, len - 11, 2, 8, cfg.trim);
-          p.rect(11, len - 2, 3, 1, awakened ? '#ffcf5c' : cfg.aura2);
-          p.rect(6, 22, 1, 3, cfg.aura2);
+          const trimC = awakened ? DEMON.trim : cfg.trim;
+          p.rect(8, len - 9, 2, 8, trimC);
+          p.rect(18, len - 11, 2, 8, trimC);
+          p.rect(11, len - 2, 3, 1, awakened ? DEMON.wingHi : cfg.aura2);
+          p.rect(6, 22, 1, 3, awakened ? DEMON.aura : cfg.aura2);
+          if (awakened) {
+            // mechones teñidos de carmesí en la forma demoníaca
+            p.rect(9, len - 20, 1, 10, DEMON.hairTipDark);
+            p.rect(13, len - 17, 1, 8, DEMON.hairTip);
+            p.rect(16, len - 14, 1, 5, DEMON.wingShade);
+            p.rect(11, len - 4, 2, 1, '#ffe0c2');
+          }
         } else if (style === 'iceLong') {
           p.rect(8, len - 8, 2, 7, cfg.trim);
           p.rect(17, len - 9, 2, 6, cfg.trim);
@@ -265,13 +365,13 @@
   }
 
   /* ---------- piernas y botas ---------- */
-  function drawLegs(p, cfg, id) {
+  function drawLegs(p, cfg, id, awakened) {
     const style = cfg.outfitStyle;
     const bare = style === 'dress' || style === 'battleDress' || style === 'mage' || style === 'kimono';
     const luffy = id === 'luffy';
-    const leg = luffy ? cfg.outfit2 : (bare ? cfg.skin : cfg.outfitDark);
-    const legShade = luffy ? mixHex(cfg.outfit2, '#000000', 0.28) : (bare ? cfg.skinShade : mixHex(cfg.outfitDark, '#000000', 0.25));
-    let boot = style === 'heroSuit' ? cfg.trim : (style === 'divineArmor' ? '#e8c879' : '#1a1e2c');
+    const leg = luffy ? cfg.outfit2 : (bare ? cfg.skin : (awakened && style === 'divineArmor' ? '#4d0a17' : cfg.outfitDark));
+    const legShade = luffy ? mixHex(cfg.outfit2, '#000000', 0.28) : (bare ? cfg.skinShade : mixHex(leg, '#000000', 0.25));
+    let boot = style === 'heroSuit' ? cfg.trim : (style === 'divineArmor' ? (awakened ? '#8a1423' : '#e8c879') : '#1a1e2c');
     if (luffy) boot = '#b8874c';
     if (style === 'iceCoat') boot = '#bfe8f7';
     if (style === 'mage') boot = cfg.outfit2;
@@ -308,8 +408,9 @@
     p.rect(24, 45, 8, 4, boot);
     p.rect(25, 45, 4, 1, bootHi);
     if (style === 'ninja' || style === 'divineArmor') {
-      p.rect(19, 44, 4, 2, cfg.trim);
-      p.rect(25, 44, 4, 2, cfg.trim);
+      const stripe = awakened ? '#ff8a6a' : cfg.trim;
+      p.rect(19, 44, 4, 2, stripe);
+      p.rect(25, 44, 4, 2, stripe);
     }
     if (style === 'kimono' || style === 'mage') {
       p.rect(25, 45, 2, 1, cfg.trim);
@@ -453,13 +554,15 @@
       p.rect(23, 30, 1, 3, tr); p.rect(22, 31, 3, 1, tr);
       p.rect(20, 38, 2, 1, tr); p.rect(15, 42, 2, 2, tr);
     } else if (style === 'divineArmor') {
-      const gold = awakened ? '#ffd76b' : '#f4dc9a';
-      const dark = awakened ? '#c06a2c' : '#9c6f27';
-      p.rect(20, 27, 9, 8, awakened ? '#ffe6a3' : '#f9e9b6');
+      // Forma base: armadura celestial dorada. Forma despierta: armadura demoníaca carmesí.
+      const gold = awakened ? DEMON.armor : '#f4dc9a';
+      const dark = awakened ? DEMON.armorDark : '#9c6f27';
+      const core = awakened ? DEMON.gem : aura;
+      p.rect(20, 27, 9, 8, awakened ? '#7a1120' : '#f9e9b6');
       p.rect(22, 28, 6, 6, gold);
-      p.rect(24, 29, 3, 4, aura);
-      p.rect(25, 30, 1, 2, awakened ? '#ff6b4a' : '#8a4a20');
-      p.rect(18, 27, 2, 9, od);
+      p.rect(24, 29, 3, 4, core);
+      p.rect(25, 30, 1, 2, awakened ? '#ffe0b0' : '#8a4a20');
+      p.rect(18, 27, 2, 9, awakened ? '#2a0710' : od);
       p.rect(19, 25, 3, 4, gold);
       p.rect(28, 26, 2, 4, gold);
       p.rect(18, 35, 12, 2, gold);
@@ -467,15 +570,18 @@
       p.rect(17, 38, 5, 5, gold);
       p.rect(23, 38, 5, 5, gold);
       p.rect(29, 38, 3, 4, gold);
-      p.rect(18, 40, 3, 1, od);
-      p.rect(24, 40, 3, 1, od);
+      p.rect(18, 40, 3, 1, dark);
+      p.rect(24, 40, 3, 1, dark);
       p.rect(17, 42, 5, 1, dark);
       p.rect(23, 42, 5, 1, dark);
       p.rect(29, 41, 3, 1, dark);
       if (awakened) {
-        p.rect(20, 28, 1, 2, '#fff0c2');
-        p.rect(27, 36, 2, 1, '#ff8b4a');
-        p.rect(19, 39, 2, 1, '#ff8b4a');
+        p.rect(20, 28, 1, 2, DEMON.armorLight);
+        p.rect(27, 36, 2, 1, '#ffb347');
+        p.rect(19, 39, 2, 1, DEMON.gem);
+        p.rect(29, 25, 2, 2, '#ff8a6a');
+        p.rect(17, 24, 2, 2, '#ff8a6a');
+        p.rect(22, 26, 2, 1, '#ffd2b8');
       }
     } else if (style === 'scarf') {
       p.rect(21, 26, 7, 2, '#f0efe8');
@@ -623,7 +729,7 @@
     }
   }
 
-  function drawArm(p, cfg) {
+  function drawArm(p, cfg, awakened) {
     const o = cfg.outfit, od = cfg.outfitDark, o2 = cfg.outfit2, tr = cfg.trim;
     const style = cfg.outfitStyle;
     const skinArm = style === 'vest' && cfg.name !== 'Usopp';
@@ -642,16 +748,18 @@
     } else if (style === 'gi') {
       p.rect(27, 33, 4, 2, o2);
     } else if (style === 'armor' || style === 'heroSuit' || style === 'divineArmor') {
-      const metal = style === 'divineArmor' ? (cfg.divine && cfg.name === 'Samil' ? '#ffe6a3' : tr) : (style === 'heroSuit' ? o2 : tr);
+      const metal = style === 'divineArmor'
+        ? (awakened ? DEMON.armorMid : (cfg.divine && cfg.name === 'Samil' ? '#ffe6a3' : tr))
+        : (style === 'heroSuit' ? o2 : tr);
       p.rect(26, 32, 5, 3, metal);
-      p.rect(27, 33, 2, 1, cfg.aura);
+      p.rect(27, 33, 2, 1, awakened ? '#ffd0b5' : cfg.aura);
     } else if (style === 'haori' || style === 'kimono' || style === 'robe' || style === 'mage') {
       p.rect(26, 32, 5, 3, o2);
     } else if (style === 'battleDress' || style === 'dress') {
       if (cfg.accessory === 'none') p.rect(27, 33, 4, 2, tr);
     }
     // mano
-    const glove = style === 'heroSuit' ? tr : (style === 'divineArmor' ? '#ffe6a3' : (style === 'ninja' || style === 'hoodie' ? o2 : cfg.skin));
+    const glove = style === 'heroSuit' ? tr : (style === 'divineArmor' ? (awakened ? '#d93a3a' : '#ffe6a3') : (style === 'ninja' || style === 'hoodie' ? o2 : cfg.skin));
     const gloveShade = style === 'heroSuit' || style === 'divineArmor' ? mixHex(glove, '#000000', 0.22) : cfg.skinShade;
     p.rect(29, 35, 4, 4, glove);
     p.rect(29, 38, 4, 1, gloveShade);
@@ -659,7 +767,8 @@
   }
 
   /* ---------- cabeza y rostro ---------- */
-  function drawHead(p, cfg, id) {
+  function drawHead(p, cfg, id, awakened) {
+    const demon = !!awakened && !!cfg.divine;
     const skin = cfg.skin, shade = cfg.skinShade;
     // cráneo y perfil
     p.rect(17, 9, 14, 3, skin);
@@ -682,19 +791,20 @@
     const covered = cfg.accessory === 'blindfold' || cfg.accessory === 'boarMask';
     if (!covered) {
       const angry = ['zoro', 'levi', 'bakugo', 'inosuke', 'sanji', 'rowan'].includes(id);
-      if (angry) {
-        p.rect(24, 13, 2, 1, cfg.hair);
-        p.rect(26, 12, 4, 1, cfg.hair);
+      if (angry || demon) {
+        p.rect(24, 13, 2, 1, demon ? '#3a1a1e' : cfg.hair);
+        p.rect(26, 12, 4, 1, demon ? '#4a2024' : cfg.hair);
       } else {
         p.rect(25, 12, 5, 1, mixHex(cfg.hair, '#000000', 0.08));
       }
+      const eyeC = demon ? DEMON.gem : cfg.eye;
       p.rect(25, 14, 5, 1, '#171a28');
       p.rect(29, 15, 1, 2, '#171a28');
       p.rect(25, 15, 4, 4, '#fbf6ee');
-      p.rect(26, 15, 3, 4, cfg.eye);
-      p.rect(27, 16, 2, 2, '#121522');
-      p.rect(26, 16, 1, 1, '#ffffff');
-      p.rect(28, 18, 1, 1, mixHex(cfg.eye, '#ffffff', 0.45));
+      p.rect(26, 15, 3, 4, eyeC);
+      p.rect(27, 16, 2, 2, demon ? '#3a0508' : '#121522');
+      p.rect(26, 16, 1, 1, demon ? '#ffe0b0' : '#ffffff');
+      p.rect(28, 18, 1, 1, demon ? '#ffb36b' : mixHex(cfg.eye, '#ffffff', 0.45));
       p.rect(25, 19, 4, 1, shade);
     }
     // boca y hoyuelo
@@ -840,8 +950,13 @@
         p.rect(18, 5, 2, 1, hi); p.rect(25, 6, 2, 1, hi); p.rect(10, 9, 2, 2, hi);
         p.rect(28, 11, 2, 4, h);
         if (style === 'divineLong') {
-          p.rect(30, 20, 2, 3, cfg.trim);
-          p.rect(26, 8, 3, 1, awakened ? '#ffcf5c' : cfg.aura2);
+          p.rect(30, 20, 2, 3, awakened ? DEMON.trim : cfg.trim);
+          p.rect(26, 8, 3, 1, awakened ? DEMON.wingHi : cfg.aura2);
+          if (awakened) {
+            p.rect(18, 5, 2, 1, '#ffe0c2');
+            p.rect(30, 12, 2, 3, DEMON.hairTipDark);
+            p.rect(31, 14, 1, 3, DEMON.hairTip);
+          }
         } else if (style === 'iceLong') {
           p.rect(31, 19, 1, 4, cfg.trim);
           p.rect(25, 7, 2, 1, '#e8fbff');
@@ -955,15 +1070,26 @@
         break;
       }
       case 'halo': {
-        const c1 = awakened ? '#ffc94f' : '#ffcf5c';
-        const c2 = awakened ? '#ff9a4d' : '#fff0b8';
-        // anillo dorado pixelado flotando sobre la cabeza
+        const c1 = awakened ? DEMON.trim : '#ffcf5c';
+        const c2 = awakened ? DEMON.wingHi : '#fff0b8';
+        // anillo pixelado flotando sobre la cabeza (dorado o carmesí)
         p.rect(17, 2, 14, 1, c1);
         p.rect(19, 1, 10, 1, c2);
         p.rect(19, 4, 10, 1, mixHex(c1, '#c9972e', 0.45));
         p.rect(16, 3, 1, 1, c1); p.rect(31, 3, 1, 1, c1);
         p.rect(18, 5, 2, 1, c1); p.rect(28, 5, 2, 1, c1);
-        if (awakened) { p.rect(14, 3, 2, 1, '#ff8b4a'); p.rect(32, 3, 2, 1, '#ff8b4a'); }
+        if (awakened) {
+          // Cuernos demoníacos y ascuas flotantes del halo rojo
+          p.poly([[15, 8], [11, 0], [19, 7]], '#2a0810');
+          p.poly([[32, 8], [36, 0], [28, 7]], '#2a0810');
+          p.rect(13, 2, 1, 5, '#8a1c2b');
+          p.rect(34, 2, 1, 5, '#8a1c2b');
+          p.rect(14, 3, 2, 1, '#ff8a6a');
+          p.rect(32, 3, 2, 1, '#ff8a6a');
+          p.rect(14, 3, 2, 1, DEMON.wingHi);
+          p.rect(32, 3, 2, 1, DEMON.wingHi);
+          p.rect(16, 1, 1, 1, DEMON.gem); p.rect(31, 1, 1, 1, DEMON.gem);
+        }
         break;
       }
       case 'scarf': {
@@ -1079,24 +1205,35 @@
   function drawBack(p, cfg, awakened, id) {
     const tr = cfg.trim;
     if (cfg.divine) {
-      const wing = awakened ? '#fff0c2' : '#f4f8ff';
-      const shade = awakened ? '#ffd88a' : '#d8e4f4';
-      const lineC = awakened ? '#ff8b4a' : '#e7d7a6';
+      // Forma base: alas blancas de ángel. Forma despierta: alas demoníacas rojas.
+      const wing = awakened ? DEMON.wing : '#f4f8ff';
+      const shade = awakened ? DEMON.wingShade : '#d8e4f4';
+      const lineC = awakened ? DEMON.wingLine : '#e7d7a6';
       // ala superior
       p.poly([[18, 27], [14, 17], [10, 8], [6, 10], [8, 16], [3, 19], [8, 23], [4, 28], [11, 28], [15, 33]], wing);
       p.poly([[15, 33], [11, 28], [4, 28], [8, 23], [3, 19], [7, 15], [10, 22], [14, 29]], shade);
+      if (awakened) {
+        p.poly([[11, 22], [7, 16], [8, 13], [13, 21], [14, 26]], DEMON.wingHi);
+        p.poly([[7, 23], [4, 20], [6, 18], [10, 24]], '#ff8a6a');
+        p.poly([[10, 29], [6, 26], [11, 27]], DEMON.wingDark);
+      }
       p.line(9, 13, 13, 23, lineC, 1);
       p.line(6, 21, 12, 27, lineC, 1);
       p.line(10, 10, 14, 16, lineC, 1);
       // ala inferior
       p.poly([[18, 31], [12, 25], [8, 28], [10, 33], [6, 36], [12, 36], [16, 40], [20, 35]], wing);
+      if (awakened) p.poly([[12, 29], [9, 28], [11, 32], [15, 36], [13, 32]], DEMON.wingHi);
       p.line(10, 29, 14, 35, lineC, 1);
       p.line(8, 34, 13, 36, lineC, 1);
       if (awakened) {
-        p.poly([[7, 10], [5, 3], [10, 8]], '#ffcf5c');
-        p.poly([[3, 21], [2, 14], [6, 18]], '#ff8b4a');
-        p.poly([[6, 36], [3, 42], [9, 37]], '#ffcf5c');
-        p.rect(11, 24, 2, 2, '#ff8b4a');
+        // llamas carmesí en las puntas de las alas
+        p.poly([[7, 10], [5, 2], [10, 8]], '#ffcf69');
+        p.poly([[3, 21], [1, 13], [6, 18]], DEMON.gem);
+        p.poly([[6, 36], [2, 43], [9, 37]], '#ff8a5a');
+        p.rect(11, 24, 2, 2, DEMON.armorLight);
+        p.rect(5, 14, 1, 2, '#ffd0a0');
+        p.rect(8, 40, 1, 2, DEMON.gem);
+        p.rect(9, 6, 1, 2, '#ffe0b0');
       }
     }
     if (cfg.cape) {
@@ -1202,20 +1339,30 @@
         break;
       }
       case 'divineSpear': {
-        const g = cfg.trim, warm = awakened ? '#ff8b4a' : '#ffe8a3';
+        const g = awakened ? DEMON.trim : cfg.trim;
         p.line(27, 48, 36, 12, g, 2);
-        p.line(28, 48, 36, 14, '#fff7dc', 1);
-        p.poly([[36, 1], [40, 8], [36, 14], [32, 8]], g);
-        p.poly([[36, 3], [38, 8], [36, 12], [34, 8]], '#fff7dc');
-        p.poly([[30, 12], [35, 9], [33, 16], [29, 15]], g);
-        p.poly([[41, 10], [37, 8], [39, 15], [42, 14]], g);
-        p.rect(36, 6, 1, 3, awakened ? '#ffcf5c' : aura);
-        p.rect(26, 48, 3, 2, cfg.outfitDark);
+        p.line(28, 48, 36, 14, awakened ? DEMON.armorLight : '#fff7dc', 1);
         if (awakened) {
-          p.rect(39, 2, 1, 2, '#ffcf5c'); p.rect(32, 4, 1, 2, '#ff8b4a');
-          p.rect(31, 20, 1, 1, '#ff8b4a'); p.rect(37, 24, 1, 1, '#ffcf5c');
+          // Lanza infernal: hoja carmesí, guarda oscura y ascuas rojas.
+          p.poly([[36, 1], [40, 8], [36, 14], [32, 8]], DEMON.gem);
+          p.poly([[36, 3], [38, 8], [36, 12], [34, 8]], '#ffd0a0');
+          p.poly([[30, 12], [35, 9], [33, 16], [29, 15]], DEMON.wingDark);
+          p.poly([[41, 10], [37, 8], [39, 15], [42, 14]], DEMON.wingDark);
+          p.rect(36, 6, 1, 3, '#fff0d0');
+          p.rect(36, 11, 1, 2, '#ffb347');
+          p.rect(26, 48, 3, 2, DEMON.armorDark);
+          p.rect(39, 2, 1, 2, '#ffcf69'); p.rect(32, 4, 1, 2, '#ff3b30');
+          p.rect(31, 20, 1, 1, DEMON.gem); p.rect(37, 24, 1, 1, '#ffcf69');
+          p.rect(30, 14, 1, 2, '#ff8a6a');
+        } else {
+          p.poly([[36, 1], [40, 8], [36, 14], [32, 8]], g);
+          p.poly([[36, 3], [38, 8], [36, 12], [34, 8]], '#fff7dc');
+          p.poly([[30, 12], [35, 9], [33, 16], [29, 15]], g);
+          p.poly([[41, 10], [37, 8], [39, 15], [42, 14]], g);
+          p.rect(36, 6, 1, 3, aura);
+          p.rect(26, 48, 3, 2, cfg.outfitDark);
         }
-        p.rect(30, 18, 1, 1, aura2); p.rect(38, 30, 1, 1, aura2);
+        p.rect(30, 18, 1, 1, awakened ? DEMON.aura2 : aura2); p.rect(38, 30, 1, 1, awakened ? DEMON.aura2 : aura2);
         break;
       }
       case 'fan': {
@@ -1324,14 +1471,14 @@
     const awakened = !!awakenedOpt && !!cfg.divine;
     const p = makeBuf(PIX_W, PIX_H);
     drawBack(p, cfg, awakened, id);
-    drawLegs(p, cfg, id);
+    drawLegs(p, cfg, id, awakened);
     drawTorso(p, cfg, awakened, id);
-    drawHead(p, cfg, id);
+    drawHead(p, cfg, id, awakened);
     drawHairFront(p, cfg, awakened, id);
     drawAccessory(p, cfg, awakened, id);
-    drawArm(p, cfg);
+    drawArm(p, cfg, awakened);
     drawWeapon(p, cfg, awakened, id);
-    return { pixels: outlineBuffer(p), cfg, awakened };
+    return { pixels: outlineBuffer(p, cfg, awakened), cfg, awakened };
   }
 
   function pixelsToCanvas(pixels, w, h) {
@@ -1345,8 +1492,8 @@
     for (let i = 0; i < pixels.length; i++) {
       const col = pixels[i];
       if (!col) continue;
-      const [r, gg, b] = hexToRgb(col);
-      d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = 255;
+      const [r, gg, b, a] = parseColor(col);
+      d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = Math.round(a * 255);
     }
     g.putImageData(img, 0, 0);
     return c;
@@ -1385,10 +1532,15 @@
     const key = id + (awakened ? '|aw' : '');
     if (bgCache.has(key)) return bgCache.get(key);
     const cfg = getCfg(id);
+    const demon = !!awakened && !!cfg.divine;
     const w = BG_W, h = BG_H;
     const data = new Array(w * h);
-    const top = '#0a1022', mid = '#16203f', bot = '#070a15';
-    const aura = cfg.aura, aura2 = cfg.aura2, trim = cfg.trim;
+    const top = demon ? '#1c0810' : '#0a1022';
+    const mid = demon ? '#3d101f' : '#16203f';
+    const bot = demon ? '#090409' : '#070a15';
+    const aura = demon ? DEMON.aura : cfg.aura;
+    const aura2 = demon ? DEMON.aura2 : cfg.aura2;
+    const trim = demon ? DEMON.trim : cfg.trim;
     const rnd = seeded('bg-' + key);
 
     for (let y = 0; y < h; y++) {
@@ -1475,11 +1627,14 @@
     const cfg = getCfg(id);
     const awakened = !!opts.awakened && !!cfg.divine;
     const entry = getSprite(id, awakened);
+    const aura = awakened ? DEMON.aura : cfg.aura;
+    const aura2 = awakened ? DEMON.aura2 : cfg.aura2;
+    const trim = awakened ? DEMON.trim : cfg.trim;
     ctx.imageSmoothingEnabled = false;
     const bg = getPortraitBg(id, awakened);
     if (bg) ctx.drawImage(bg, 0, 0, BG_W, BG_H, 0, 0, w, h);
     else {
-      ctx.fillStyle = '#0d1426';
+      ctx.fillStyle = awakened ? '#1c0810' : '#0d1426';
       ctx.fillRect(0, 0, w, h);
     }
 
@@ -1487,6 +1642,16 @@
     const sw = PIX_W * psize, sh = PIX_H * psize;
     const hx = Math.round((w - sw) / 2);
     const hy = Math.round(h * 0.905 - sh);
+
+    // halo suave detrás del héroe (resplandor divino o carmesí)
+    ctx.save();
+    const haloG = ctx.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.42);
+    haloG.addColorStop(0, hexToRgba(aura, awakened ? 0.34 : 0.22));
+    haloG.addColorStop(0.55, hexToRgba(aura, 0.1));
+    haloG.addColorStop(1, hexToRgba(aura, 0));
+    ctx.fillStyle = haloG;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
 
     // sombra pixelada bajo las botas
     ctx.save();
@@ -1496,18 +1661,24 @@
     ctx.fillRect(hx + 15 * psize, hy + 53 * psize, 18 * psize, psize);
     ctx.restore();
 
+    // borde suavizado: pequeño resplandor que difumina la silueta sin perder el pixel-art
+    ctx.save();
+    ctx.shadowColor = hexToRgba(aura, awakened ? 0.68 : 0.5);
+    ctx.shadowBlur = Math.max(8, Math.round(psize * 2.2));
     if (entry.canvas) ctx.drawImage(entry.canvas, hx, hy, sw, sh);
     else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, hx, hy, psize);
+    ctx.restore();
 
     // destellos delante del héroe
     const rnd = seeded('fg-' + id + (awakened ? '-aw' : ''));
     ctx.save();
-    for (let i = 0; i < 8; i++) {
+    const sparkCount = awakened ? 12 : 8;
+    for (let i = 0; i < sparkCount; i++) {
       const fx = hx + Math.floor(rnd() * PIX_W) * psize;
       const fy = hy + Math.floor(8 + rnd() * 38) * psize;
       if (fx < 0 || fx > w - psize || fy < 0 || fy > h - psize) continue;
       ctx.globalAlpha = 0.45 + rnd() * 0.4;
-      ctx.fillStyle = i % 2 ? cfg.aura2 : cfg.trim;
+      ctx.fillStyle = i % 2 ? aura2 : trim;
       ctx.fillRect(fx, fy, psize, psize);
     }
     ctx.restore();
@@ -1524,10 +1695,15 @@
     const psize = Math.max(1, Math.round(3.6 * sc));
     const flip = facing || 1;
     const bob = Math.sin(t * 3.2 + (opts.phase || 0)) * 1.0;
+    const phase = opts.phase || 0;
+    const aura = awakened ? DEMON.aura : cfg.aura;
+    const aura2 = awakened ? DEMON.aura2 : cfg.aura2;
+    const attack = opts.attack != null ? clamp(opts.attack, 0, 1) : 0;
+    const action = opts.action || 'basic';
 
     ctx.save();
     // sombra en el suelo
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = 0.34;
     ctx.fillStyle = '#04070e';
     ctx.beginPath();
     ctx.ellipse(x, y - 2 * sc, 20 * sc, 4.6 * sc, 0, 0, TAU);
@@ -1535,32 +1711,99 @@
     ctx.globalAlpha = 1;
 
     // aura suave detrás
-    if (opts.aura) {
+    if (opts.aura || awakened) {
       const cy = y - 28 * sc;
-      const g = ctx.createRadialGradient(x, cy, 0, x, cy, 42 * sc);
-      g.addColorStop(0, hexToRgba(cfg.aura, 0.34));
-      g.addColorStop(0.55, hexToRgba(cfg.aura, 0.12));
-      g.addColorStop(1, hexToRgba(cfg.aura, 0));
+      const g = ctx.createRadialGradient(x, cy, 0, x, cy, (awakened ? 50 : 42) * sc);
+      g.addColorStop(0, hexToRgba(aura, awakened ? 0.42 : 0.34));
+      g.addColorStop(0.55, hexToRgba(aura, awakened ? 0.16 : 0.12));
+      g.addColorStop(1, hexToRgba(aura, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(x, cy, 34 * sc, 40 * sc, 0, 0, TAU);
+      ctx.ellipse(x, cy, (awakened ? 40 : 34) * sc, 42 * sc, 0, 0, TAU);
       ctx.fill();
     }
 
     ctx.translate(Math.round(x), Math.round(y + bob * sc));
     ctx.scale(flip, 1);
     ctx.imageSmoothingEnabled = false;
+
+    // Alas demoníacas animadas detrás del sprite (forma despierta de Samil).
+    if (awakened) {
+      const beat = Math.sin(t * 5.4 + phase) * 0.16;
+      const flare = attack > 0 ? Math.sin(attack * Math.PI) * 0.32 : 0;
+      const spread = 1 + beat + flare;
+      const wingY = -27 * sc;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.55 + 0.18 * Math.sin(t * 4.2 + phase);
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.scale(dir, 1);
+        const wg = ctx.createLinearGradient(0, wingY, 44 * sc * spread, wingY - 26 * sc);
+        wg.addColorStop(0, 'rgba(255,59,48,.62)');
+        wg.addColorStop(0.5, 'rgba(255,110,80,.36)');
+        wg.addColorStop(1, 'rgba(120,0,20,0)');
+        ctx.fillStyle = wg;
+        const tipY = wingY - (30 - 4 * Math.sin(t * 5 + phase)) * sc;
+        ctx.beginPath();
+        ctx.moveTo(6 * sc, wingY + 2 * sc);
+        ctx.quadraticCurveTo(24 * sc * spread, wingY - 22 * sc, 43 * sc * spread, tipY);
+        ctx.quadraticCurveTo(36 * sc * spread, wingY - 8 * sc, 34 * sc * spread, wingY + 4 * sc);
+        ctx.quadraticCurveTo(26 * sc, wingY + 14 * sc, 6 * sc, wingY + 10 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,205,165,.5)';
+        ctx.lineWidth = Math.max(1, 1.2 * sc);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // borde suavizado del sprite en combate
+    ctx.save();
+    ctx.shadowColor = hexToRgba(aura, awakened ? 0.75 : 0.55);
+    ctx.shadowBlur = Math.max(3, psize * (awakened ? 2.1 : 1.5));
     if (entry.canvas) ctx.drawImage(entry.canvas, -24 * psize, -52 * psize, 48 * psize, 54 * psize);
     else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, -24 * psize, -52 * psize, psize);
+    ctx.restore();
 
     if (awakened) {
-      for (let i = 0; i < 7; i++) {
-        const ang = t * 1.4 + i * 0.9;
-        const ex = Math.round(Math.cos(ang) * (17 + (i % 3) * 3) * sc / 4 * 4);
+      // Golpes animados: zarpazos carmesí y alas que se abren al atacar.
+      if (attack > 0) {
+        const ap = attack;
+        const ease = Math.sin(ap * Math.PI);
+        const isUlt = action === 'ult';
+        const isSkill = action === 'skill';
+        const reach = (isUlt ? 78 : isSkill ? 62 : 44) * sc;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(3 * sc, -25 * sc);
+        ctx.rotate(-0.65 + ap * 1.75);
+        const slashes = isUlt ? 5 : isSkill ? 4 : 3;
+        for (let i = 0; i < slashes; i++) {
+          const r = reach * (0.55 + i * 0.11);
+          const alpha = clamp((1 - ap * 0.55) * (1 - i * 0.12), 0, 1);
+          ctx.strokeStyle = i % 2 ? `rgba(255,205,165,${alpha})` : `rgba(255,66,52,${alpha})`;
+          ctx.lineWidth = Math.max(1.5, (isUlt ? 6 : isSkill ? 5 : 4) * sc * (1 - i * 0.12));
+          ctx.beginPath();
+          ctx.arc(0, 0, r, -0.95, 0.15 + (isSkill || isUlt ? 0.5 : 0));
+          ctx.stroke();
+        }
+        // destello de lanza / garra
+        ctx.fillStyle = `rgba(255,220,180,${0.6 * ease})`;
+        ctx.fillRect(reach * 0.55, -1.5 * sc, reach * 0.5, Math.max(2, 2.4 * sc));
+        ctx.restore();
+      }
+      // ascuas y plumas carmesí girando alrededor
+      const embers = attack > 0 ? 12 : 8;
+      for (let i = 0; i < embers; i++) {
+        const ang = t * (1.5 + (opts.attack ? 2.2 : 0)) + phase + i * 0.85;
+        const ex = Math.round(Math.cos(ang) * (18 + (i % 3) * 3) * sc / 4 * 4);
         const ey = Math.round((-27 + Math.sin(ang * 1.3) * (15 + (i % 2) * 4)) * sc);
-        const sz = Math.max(2, Math.round(psize * 0.75));
-        ctx.fillStyle = i % 2 ? '#ffcf5c' : '#ff8b4a';
-        ctx.globalAlpha = 0.65 + 0.25 * Math.sin(t * 4 + i);
+        const sz = Math.max(2, Math.round(psize * 0.72));
+        ctx.fillStyle = i % 3 === 0 ? '#ffcf69' : (i % 2 ? DEMON.gem : '#ff8a5a');
+        ctx.globalAlpha = (0.62 + 0.28 * Math.sin(t * 4 + i)) * (1 - attack * 0.25);
         ctx.fillRect(ex, ey, sz, sz);
       }
       ctx.globalAlpha = 1;
