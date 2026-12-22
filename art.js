@@ -3,6 +3,12 @@
 (function () {
   'use strict';
 
+  let ACTIVE_ART_STYLE = '25d';
+
+  function setArtStyle(style) {
+    ACTIVE_ART_STYLE = ['25d', 'side-gacha', 'big-head', 'small-head'].includes(style) ? style : '25d';
+  }
+
   const HERO_ART = {
     goku: {
       name: 'Goku', element: 'Fuego', aura: '#ff9a3d', aura2: '#ffd166',
@@ -383,6 +389,48 @@
       eye: '#a78bff', outfit: '#26283c', outfitDark: '#121424', outfit2: '#5a4d8f',
       trim: '#8ce8ff', hairStyle: 'whiteSpiky', outfitStyle: 'ninja', accessory: 'horns', weapon: 'claws',
       scars: ['cheek'], quote: 'La noche caza contigo.'
+    },
+    nubesita: {
+      name: 'Nubesita', element: 'Viento', aura: '#fff4b8', aura2: '#bdeaff',
+      skin: '#f4c9b0', skinShade: '#ca8f73', hair: '#d8edf5', hairHi: '#ffffff',
+      eye: '#62b7df', outfit: '#d8a72f', outfitDark: '#89611e', outfit2: '#f8e7a0',
+      trim: '#fff1b5', hairStyle: 'ponytail', outfitStyle: 'battleDress', accessory: 'halo', weapon: 'staff',
+      scars: [], quote: 'Cuando el cielo llora, yo sostengo las estrellas.'
+    },
+    aurelin: {
+      name: 'Aurelin', element: 'Luz', aura: '#ffd66b', aura2: '#fff6d1',
+      skin: '#efc7a8', skinShade: '#bd8e72', hair: '#d8b36a', hairHi: '#fff0ad',
+      eye: '#82b9df', outfit: '#f1e5b6', outfitDark: '#9f7b3d', outfit2: '#75b7d8',
+      trim: '#ffe79a', hairStyle: 'silverSlick', outfitStyle: 'divineArmor', accessory: 'halo', weapon: 'divineSpear',
+      scars: [], quote: 'La primera luz siempre encuentra un camino.'
+    },
+    serenea: {
+      name: 'Serenea', element: 'Viento', aura: '#9edcff', aura2: '#edfaff',
+      skin: '#efc8b2', skinShade: '#c9957a', hair: '#829bc3', hairHi: '#d6edff',
+      eye: '#66aee0', outfit: '#b6dff1', outfitDark: '#657fa5', outfit2: '#effcff',
+      trim: '#d8fbff', hairStyle: 'longStraight', outfitStyle: 'robe', accessory: 'halo', weapon: 'orb',
+      scars: [], quote: 'La tormenta no manda: yo decido hacia dónde sopla.'
+    },
+    lumina: {
+      name: 'Lumina', element: 'Luz', aura: '#d7efff', aura2: '#fffbe7',
+      skin: '#f2cbb6', skinShade: '#cda18b', hair: '#aebfd1', hairHi: '#edfaff',
+      eye: '#86c6c2', outfit: '#eef7f7', outfitDark: '#9ab9c3', outfit2: '#cde9dd',
+      trim: '#fff5bd', hairStyle: 'buns', outfitStyle: 'dress', accessory: 'halo', weapon: 'orb',
+      scars: [], quote: 'Cada nube conserva una estrella.'
+    },
+    cielor: {
+      name: 'Cielor', element: 'Hielo', aura: '#98dffc', aura2: '#ecfbff',
+      skin: '#ecc8ad', skinShade: '#c4987d', hair: '#b6d7e8', hairHi: '#f2fbff',
+      eye: '#568dad', outfit: '#537b9c', outfitDark: '#2e4d68', outfit2: '#d4f1ff',
+      trim: '#baf4ff', hairStyle: 'silverSlick', outfitStyle: 'iceCoat', accessory: 'snowflake', weapon: 'shield',
+      scars: [], quote: 'Ninguna caída alcanza a quien mira hacia arriba.'
+    },
+    zephira: {
+      name: 'Zephira', element: 'Viento', aura: '#b8e8ff', aura2: '#fff2b8',
+      skin: '#efc4a8', skinShade: '#c78f72', hair: '#91bad1', hairHi: '#d9f5ff',
+      eye: '#5aa4c8', outfit: '#79b5d2', outfitDark: '#466f91', outfit2: '#f4dba2',
+      trim: '#ffe6a0', hairStyle: 'ponytail', outfitStyle: 'battleDress', accessory: 'none', weapon: 'bow',
+      scars: [], quote: 'Una carta, una promesa, una corriente.'
     }
   };
 
