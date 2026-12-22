@@ -1696,42 +1696,42 @@
     const aura2 = awakened ? DEMON.aura2 : cfg.aura2;
     const trim = awakened ? DEMON.trim : cfg.trim;
     ctx.imageSmoothingEnabled = false;
-    const bg = getPortraitBg(id, awakened);
-    if (bg) ctx.drawImage(bg, 0, 0, BG_W, BG_H, 0, 0, w, h);
-    else {
-      ctx.fillStyle = awakened ? '#1c0810' : '#0d1426';
-      ctx.fillRect(0, 0, w, h);
-    }
+    // Las cartas comparten un campo violeta para que las siluetas tengan lectura uniforme.
+    ctx.fillStyle = awakened ? '#392044' : '#343b83';
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
 
     const psize = Math.max(1, Math.floor(Math.min((w * 0.9) / PIX_W, (h * 0.86) / PIX_H)));
     const sw = PIX_W * psize, sh = PIX_H * psize;
     const hx = Math.round((w - sw) / 2);
     const hy = Math.round(h * 0.905 - sh);
 
-    // halo suave detrás del héroe (resplandor divino o carmesí)
+    // Cuadrícula discreta y bloques de luz: textura de carta sin competir con el personaje.
     ctx.save();
-    const haloG = ctx.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.42);
-    haloG.addColorStop(0, hexToRgba(aura, awakened ? 0.34 : 0.22));
-    haloG.addColorStop(0.55, hexToRgba(aura, 0.1));
-    haloG.addColorStop(1, hexToRgba(aura, 0));
-    ctx.fillStyle = haloG;
-    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = '#171d57';
+    const cell = Math.max(12, Math.round(Math.min(w, h) / 18));
+    for (let gy = 0; gy < h; gy += cell) {
+      for (let gx = (Math.floor(gy / cell) % 2) * cell; gx < w; gx += cell * 2) {
+        ctx.fillRect(gx, gy, cell, 2);
+      }
+    }
+    ctx.globalAlpha = 0.58;
+    ctx.fillStyle = awakened ? '#b54a70' : '#727be0';
+    const bgRnd = seeded('card-bg-' + id + (awakened ? '-aw' : ''));
+    for (let i = 0; i < 10; i++) {
+      const gx = Math.floor(bgRnd() * Math.max(1, Math.floor(w / cell))) * cell;
+      const gy = Math.floor(bgRnd() * Math.max(1, Math.floor(h / cell))) * cell;
+      ctx.fillRect(gx, gy, Math.max(2, cell >> 2), Math.max(2, cell >> 2));
+    }
     ctx.restore();
 
-    // sombra pixelada bajo las botas
+    // Silueta más alta y compacta, como en las tarjetas pixeladas de referencia.
     ctx.save();
-    ctx.fillStyle = 'rgba(4,7,14,0.5)';
-    ctx.fillRect(hx + 14 * psize, hy + 51 * psize, 20 * psize, psize);
-    ctx.fillRect(hx + 10 * psize, hy + 52 * psize, 28 * psize, psize);
-    ctx.fillRect(hx + 15 * psize, hy + 53 * psize, 18 * psize, psize);
-    ctx.restore();
-
-    // borde suavizado: pequeño resplandor que difumina la silueta sin perder el pixel-art
-    ctx.save();
-    ctx.shadowColor = hexToRgba(aura, awakened ? 0.68 : 0.5);
-    ctx.shadowBlur = Math.max(8, Math.round(psize * 2.2));
-    if (entry.canvas) ctx.drawImage(entry.canvas, hx, hy, sw, sh);
-    else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, hx, hy, psize);
+    ctx.shadowColor = hexToRgba(aura, awakened ? 0.5 : 0.32);
+    ctx.shadowBlur = Math.max(3, Math.round(psize * 1.15));
+    if (entry.canvas) ctx.drawImage(entry.canvas, hx, hy - Math.round(h * 0.018), sw, sh);
+    else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, hx, hy - Math.round(h * 0.018), psize);
     ctx.restore();
 
     // destellos delante del héroe
