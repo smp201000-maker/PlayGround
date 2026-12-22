@@ -792,8 +792,12 @@
 
     // Siluetas exclusivas y cortes propios: una firma visible sin añadir bocas.
     if (sig === 'solar-shield') {
-      p.rect(11, 27, 3, 9, cfg.outfitDark); p.rect(12, 29, 2, 5, accent);
-      p.rect(30, 27, 2, 8, cfg.outfit2); p.rect(30, 29, 1, 4, accent);
+      // Micael: escudo de hombro, cruz luminosa y filo de armadura celeste.
+      p.poly([[14, 24], [19, 21], [23, 24], [21, 30], [16, 31], [12, 28]], cfg.outfitDark);
+      p.poly([[16, 25], [19, 23], [21, 25], [20, 28], [16, 29], [14, 27]], cfg.outfit2);
+      p.rect(18, 24, 2, 5, accent); p.rect(16, 26, 6, 2, accent);
+      p.rect(29, 27, 3, 8, cfg.outfitDark); p.rect(30, 29, 1, 4, glow);
+      p.rect(20, 31, 8, 2, cfg.trim);
     } else if (sig === 'sun-blade') {
       p.poly([[16, 7], [18, 1], [20, 8]], accent); p.rect(13, 24, 2, 3, glow);
     } else if (sig === 'wind-ribbon') {
@@ -815,10 +819,16 @@
     } else if (sig === 'night-blade') {
       p.poly([[31, 7], [35, 2], [34, 12]], dark); p.rect(32, 10, 1, 8, accent); p.rect(10, 23, 4, 2, cfg.outfitDark);
     } else if (sig === 'gentle-wings') {
-      p.poly([[13, 10], [7, 12], [11, 18]], accent); p.poly([[31, 10], [36, 12], [33, 18]], accent);
+      // Ter: pares de alas-curvas pequeñas, suaves y centradas en su capa de sanador.
+      p.poly([[14, 9], [8, 7], [4, 13], [10, 16], [14, 14]], cfg.aura2);
+      p.poly([[30, 9], [36, 7], [40, 13], [34, 16], [30, 14]], cfg.aura2);
+      p.poly([[11, 13], [6, 15], [10, 20]], accent); p.poly([[33, 13], [38, 15], [34, 20]], accent);
+      p.rect(17, 26, 12, 2, mixHex(cfg.outfit, accent, 0.18));
     } else if (sig === 'halo-crown') {
-      p.rect(17, 4, 14, 2, accent); p.rect(19, 2, 10, 1, cfg.aura2);
-      p.rect(18, 5, 2, 2, glow); p.rect(28, 5, 2, 2, glow);
+      // Samil: halo de corona con puntas angulares y gemas en los extremos.
+      p.rect(16, 4, 16, 2, accent); p.poly([[17, 4], [18, 1], [20, 4]], cfg.aura2);
+      p.poly([[22, 4], [24, 0], [26, 4]], cfg.aura2); p.poly([[28, 4], [30, 1], [31, 4]], cfg.aura2);
+      p.rect(18, 5, 2, 2, glow); p.rect(28, 5, 2, 2, glow); p.rect(23, 5, 2, 1, accent);
     } else {
       // Marcado angular genérico que cambia silueta y volumen por personaje.
       const seed = [...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0);
