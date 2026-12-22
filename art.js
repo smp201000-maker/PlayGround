@@ -3068,6 +3068,25 @@
     // equipo
     const scale = opts.teamScale || (tall ? 1 : 1.12);
     const aw = opts.awakenedMap || {};
+
+    // PNJ móviles del evento. Son personajes visuales del mapa: no entran al
+    // combate, no modifican el equipo y siguen usando el mismo motor chibi.
+    const eventNpcIds = ['micael', 'uriel', 'gabriela', 'rafaela', 'cael', 'belzeth', 'lilith', 'asmodeo', 'mammon', 'onyx'];
+    if (opts.eventNpcs !== false) {
+      const npcCount = tall ? 5 : 8;
+      for (let i = 0; i < npcCount; i++) {
+        const id = eventNpcIds[i % eventNpcIds.length];
+        const lane = tall ? 0.68 + i * 0.055 : 0.57 + i * 0.048;
+        const bob = Math.sin(t * 0.9 + i * 1.17) * (tall ? 5 : 7);
+        const patrol = Math.sin(t * 0.38 + i * 0.72) * (tall ? 13 : 19);
+        const x = w * lane + patrol;
+        const npcScale = scale * (tall ? 0.42 : 0.48);
+        drawChibi(ctx, id, x, groundY - 18 + bob, npcScale, t, i % 2 ? -1 : 1, {
+          phase: i * 1.1, aura: false, npc: true
+        });
+      }
+    }
+
     const safeTeam = (team || []).slice(0, 4);
     safeTeam.forEach((id, i) => {
       const x = w * (tall ? 0.135 + i * 0.175 : 0.105 + i * 0.135);
