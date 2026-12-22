@@ -1327,7 +1327,7 @@
   }
 
   function openSamilEvent() {
-    if (battle && battle.active) return;
+    // El evento puede abrirse mientras la batalla principal continúa en segundo plano.
     const ev = state.samilEvent || { bossDefeated: false, clears: 0, pulls: 0 };
     const owned = state.owned.samil;
     const awakened = !!(owned && owned.awakened);
@@ -1361,7 +1361,7 @@
         <div class="event-grid">
           <section class="event-panel event-boss-panel">
             <span class="eyebrow">♛ JEFE DEL EVENTO</span>
-            <h3>Dios Samil · El Dios Demoníaco</h3>
+            <h3>Coloso del Abismo · Guardián Infernal</h3>
             <p>Combate automático contra el jefe en su santuario. La victoria concede la <b>Ficha del Dios Samil ❖</b>, llave imprescindible para el despertar demoníaco.</p>
             <div class="event-reward">
               <span class="event-reward-icon">❖</span>
