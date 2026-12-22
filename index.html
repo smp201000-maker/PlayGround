@@ -62,8 +62,8 @@
           <div class="sidebar-event">
             <div class="event-glow">☠</div>
             <small>EVENTO ESPECIAL</small>
-            <strong>El Dios<br>Samil</strong>
-            <span>Jefe + gacha exclusiva 0.0001%</span>
+            <strong>Demonios<br>vs Ángeles</strong>
+            <span>Jefe épico + gacha exclusiva</span>
             <button type="button" id="open-samil-event">VER EVENTO <b>↗</b></button>
           </div>
         </div>
@@ -90,16 +90,16 @@
       <button data-hidden-menu="1"><span>☰</span><small>Más</small></button>
     </nav>
 
-    <button class="corner-event" id="samil-event-corner" type="button" aria-label="Abrir evento El Dios Samil" title="Evento: El Dios Samil">
-      <span class="corner-event-glow" aria-hidden="true"></span>
-      <canvas class="corner-event-art" data-portrait="samil" data-awakened="1" aria-hidden="true"></canvas>
-      <span class="corner-event-copy">
-        <small>EVENTO · JEFE + GACHA</small>
-        <b>EL DIOS SAMIL</b>
-        <em id="event-corner-status">Derrota al jefe</em>
-      </span>
-      <span class="corner-event-dot" aria-hidden="true"></span>
-    </button>
+    <div class="side-dock" id="side-dock" aria-label="Accesos rápidos">
+      <button class="dock-btn" id="dock-heroes" type="button" aria-label="Héroes y mejoras" title="Héroes y mejoras"><span class="dock-icon">♟</span><small>Héroes</small></button>
+      <button class="dock-btn" id="dock-inventory" type="button" aria-label="Mochila" title="Mochila"><span class="dock-icon">▧</span><small>Mochila</small></button>
+      <button class="dock-btn" id="dock-summon" type="button" aria-label="Invocación" title="Invocación"><span class="dock-icon">✧</span><small>Invocar</small></button>
+      <button class="dock-btn dock-event" id="samil-event-corner" type="button" aria-label="Abrir evento Demonios vs Ángeles" title="Evento: Demonios vs Ángeles">
+        <span class="dock-icon">⚔</span><small>Evento</small>
+        <span class="corner-event-dot" id="event-corner-status-dot" aria-hidden="true"></span>
+      </button>
+      <button class="dock-btn" id="dock-settings" type="button" aria-label="Ajustes" title="Ajustes"><span class="dock-icon">⚙</span><small>Ajustes</small></button>
+    </div>
 
     <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
