@@ -277,7 +277,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .view { display: none; }
 .view.active { display: block; animation: viewIn .32s ease both; }
-#view-adventure.active { display: none !important; } /* La batalla es la pantalla principal */
+#view-adventure.active {
+  background: linear-gradient(180deg, rgba(8,11,22,.96), rgba(8,11,22,.99));
+  min-height: calc(100dvh - var(--topbar) - 20px);
+  border-radius: 20px;
+  border: 1px solid rgba(140,175,240,.1);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  padding: 20px 22px 34px;
+  pointer-events: auto;
+  position: relative;
+  z-index: 36;
+}
 .view.active:not(#view-adventure) {
   background: linear-gradient(180deg, rgba(8,11,22,.9), rgba(8,11,22,.97));
   min-height: calc(100dvh - var(--topbar) - 20px);
@@ -311,6 +321,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .dock-btn.dock-event { border-color: rgba(255,120,110,.35); background: linear-gradient(180deg, rgba(62, 20, 28, .92), rgba(18, 10, 18, .95)); }
 .dock-btn.dock-event .dock-icon { color: #ff8f7a; filter: drop-shadow(0 0 12px rgba(255,90,77,.45)); }
 .dock-btn.dock-event.ready { box-shadow: 0 0 0 1px rgba(255,209,102,.28), 0 12px 30px rgba(255,90,77,.2); }
+.dock-btn.dock-map { border-color: rgba(107,231,242,.4); background: linear-gradient(180deg, rgba(18, 48, 66, .94), rgba(9, 18, 32, .96)); }
+.dock-btn.dock-map .dock-icon { color: var(--cyan); }
+.dock-btn.dock-battle { border-color: rgba(125,255,176,.42); background: linear-gradient(180deg, rgba(20, 56, 46, .94), rgba(9, 20, 26, .96)); }
+.dock-btn.dock-battle .dock-icon { color: #8df0b8; }
 .corner-event-dot, #event-corner-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6a6a; box-shadow: 0 0 10px rgba(255,90,90,.9); position: absolute; top: 8px; right: 8px; }
 .corner-event-dot.ready, #event-corner-status-dot.ready { background: #7dffb0; box-shadow: 0 0 10px rgba(125,255,176,.9); }
 .dock-btn { position: relative; }
@@ -328,6 +342,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   .dock-btn { width: 56px; min-height: 56px; border-radius: 999px; gap: 3px; }
   .dock-btn small { display: none; }
   .dock-icon { font-size: 18px; }
+}
+@media (max-height: 700px) {
+  .side-dock { gap: 5px; }
+  .dock-btn { min-height: 48px; }
 }
 
 /* ---------------- COMPONENTES COMPARTIDOS ---------------- */
@@ -1582,6 +1600,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .b-ctrl:hover { border-color: rgba(107, 231, 242, .65); color: var(--cyan); transform: translateY(-1px); }
 .b-ctrl.retreat { color: #ffb3be; border-color: rgba(255, 111, 130, .34); padding-inline: 12px; }
 .b-ctrl.retreat:hover { color: #fff; border-color: var(--red); background: rgba(255, 95, 122, .18); }
+.b-ctrl.map-btn { color: #b8f4ff; border-color: rgba(107, 231, 242, .45); background: rgba(12, 38, 54, .86); padding-inline: 13px; }
+.b-ctrl.map-btn:hover { color: #fff; border-color: var(--cyan); background: rgba(24, 74, 96, .9); }
 
 .b-boss { display: none; width: min(560px, 72vw); margin: 4px auto 0; padding: 9px 13px 11px; border-radius: 13px; background: rgba(9, 10, 22, .76); border: 1px solid rgba(255, 130, 130, .32); backdrop-filter: blur(9px); box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
 .b-boss.show { display: block; animation: bossBarIn .4s cubic-bezier(.2, .8, .2, 1) both; }

@@ -305,6 +305,84 @@
       eye: '#3c6f8a', outfit: '#232a3e', outfitDark: '#111622', outfit2: '#5bc7d9',
       trim: '#b8ecf5', hairStyle: 'ponytail', outfitStyle: 'ninja', accessory: 'none', weapon: 'kunai',
       scars: [], quote: 'Un buen ninja escucha al río antes de moverse.'
+    },
+    /* ---------- Aventura + evento: Demonios vs Ángeles ---------- */
+    ter: {
+      name: 'Ter', element: 'Luz', aura: '#ffe9a8', aura2: '#fff8dc',
+      skin: '#f5cdb2', skinShade: '#cfa085', hair: '#f5e4b8', hairHi: '#fff8de',
+      eye: '#66a89a', outfit: '#f8f4e8', outfitDark: '#cdb98c', outfit2: '#7ecbb5',
+      trim: '#ffd76b', hairStyle: 'longStraight', outfitStyle: 'robe', accessory: 'halo', weapon: 'staff',
+      scars: [], quote: 'La luz también sabe cuidar.'
+    },
+    micael: {
+      name: 'Micael', element: 'Luz', aura: '#8fd8ff', aura2: '#ffe9a8',
+      skin: '#f2c8ad', skinShade: '#c99477', hair: '#e8ecf8', hairHi: '#ffffff',
+      eye: '#4a9fd6', outfit: '#eef4ff', outfitDark: '#9db2d9', outfit2: '#3c68b8',
+      trim: '#ffd76b', hairStyle: 'silverSlick', outfitStyle: 'divineArmor', accessory: 'halo', weapon: 'divineSpear',
+      scars: [], quote: 'Ninguna sombra cruza mi guardia.'
+    },
+    uriel: {
+      name: 'Uriel', element: 'Fuego', aura: '#ff9d47', aura2: '#ffe27a',
+      skin: '#eec0a0', skinShade: '#c58c6a', hair: '#e85d3c', hairHi: '#ffb06b',
+      eye: '#ffcf5c', outfit: '#c93a33', outfitDark: '#741c22', outfit2: '#f6dfae',
+      trim: '#ffd166', hairStyle: 'spiky', outfitStyle: 'armor', accessory: 'halo', weapon: 'sword',
+      scars: ['cheek'], quote: 'Arde la mentira, queda la verdad.'
+    },
+    gabriela: {
+      name: 'Gabriela', element: 'Viento', aura: '#9be8ff', aura2: '#fff6cf',
+      skin: '#f3cab2', skinShade: '#cd9d82', hair: '#cfe9f7', hairHi: '#ffffff',
+      eye: '#5fa9c9', outfit: '#eaf6ff', outfitDark: '#7ba7cc', outfit2: '#66d3c4',
+      trim: '#ffe29a', hairStyle: 'ponytail', outfitStyle: 'battleDress', accessory: 'halo', weapon: 'bow',
+      scars: [], quote: 'Mi canto abre caminos.'
+    },
+    rafaela: {
+      name: 'Rafaela', element: 'Luz', aura: '#ffc4dc', aura2: '#fff4e2',
+      skin: '#f5ccb6', skinShade: '#d0a08b', hair: '#f2b5c7', hairHi: '#ffe1ea',
+      eye: '#7fb4a3', outfit: '#fff3f2', outfitDark: '#cda6b4', outfit2: '#8cd9bd',
+      trim: '#ffd976', hairStyle: 'buns', outfitStyle: 'dress', accessory: 'halo', weapon: 'orb',
+      scars: [], quote: 'Mientras respires, hay esperanza.'
+    },
+    cael: {
+      name: 'Cael', element: 'Hielo', aura: '#8fd6ff', aura2: '#e8f9ff',
+      skin: '#edc4ad', skinShade: '#c5977f', hair: '#b8d9ec', hairHi: '#f0fbff',
+      eye: '#4f86a8', outfit: '#3e6288', outfitDark: '#20374f', outfit2: '#d6f0ff',
+      trim: '#b8f2ff', hairStyle: 'silverSlick', outfitStyle: 'iceCoat', accessory: 'snowflake', weapon: 'shield',
+      scars: [], quote: 'El frío también protege.'
+    },
+    belzeth: {
+      name: 'Belzeth', element: 'Oscuridad', aura: '#ff5a4d', aura2: '#ffb066',
+      skin: '#dda98d', skinShade: '#ae7861', hair: '#341a26', hairHi: '#8a3b4b',
+      eye: '#ff6b52', outfit: '#3b1624', outfitDark: '#1e0a13', outfit2: '#8f2335',
+      trim: '#ff9a4a', hairStyle: 'undercut', outfitStyle: 'armor', accessory: 'horns', weapon: 'greatBlade',
+      scars: ['forehead'], quote: 'El abismo no pide permiso.'
+    },
+    lilith: {
+      name: 'Lilith', element: 'Oscuridad', aura: '#c45cff', aura2: '#ff7da8',
+      skin: '#eec0b6', skinShade: '#c38d8f', hair: '#5b2352', hairHi: '#c46bd1',
+      eye: '#ff85bd', outfit: '#4a1b3d', outfitDark: '#260d21', outfit2: '#b33c76',
+      trim: '#ff9ecb', hairStyle: 'longStraight', outfitStyle: 'mage', accessory: 'horns', weapon: 'orb',
+      scars: [], quote: 'La oscuridad también es hermosa.'
+    },
+    asmodeo: {
+      name: 'Asmodeo', element: 'Fuego', aura: '#ff6b3d', aura2: '#ffd166',
+      skin: '#d9a183', skinShade: '#a86e56', hair: '#7a1e26', hairHi: '#e0523c',
+      eye: '#ffb84d', outfit: '#5c1c24', outfitDark: '#2e0d15', outfit2: '#d95b37',
+      trim: '#ffcf5c', hairStyle: 'spiky', outfitStyle: 'coat', accessory: 'horns', weapon: 'gauntlets',
+      scars: ['cheek'], quote: 'Mis cadenas también queman.'
+    },
+    mammon: {
+      name: 'Mammon', element: 'Oscuridad', aura: '#ffcf5c', aura2: '#c97bff',
+      skin: '#d9ad90', skinShade: '#ad7d61', hair: '#4b3350', hairHi: '#9670a8',
+      eye: '#ffd166', outfit: '#3b2947', outfitDark: '#201629', outfit2: '#d9a83c',
+      trim: '#ffe080', hairStyle: 'curly', outfitStyle: 'suit', accessory: 'crown', weapon: 'orb',
+      scars: [], quote: 'Todo brillo me pertenece.'
+    },
+    onyx: {
+      name: 'Onyx', element: 'Oscuridad', aura: '#9b7dff', aura2: '#62d9f0',
+      skin: '#c69f8d', skinShade: '#9a7264', hair: '#222437', hairHi: '#6b6b9e',
+      eye: '#a78bff', outfit: '#26283c', outfitDark: '#121424', outfit2: '#5a4d8f',
+      trim: '#8ce8ff', hairStyle: 'whiteSpiky', outfitStyle: 'ninja', accessory: 'horns', weapon: 'claws',
+      scars: ['cheek'], quote: 'La noche caza contigo.'
     }
   };
 
