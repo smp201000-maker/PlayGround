@@ -625,12 +625,9 @@
         px(34, ey + 4, 4, 1, shade); px(42, ey + 4, 4, 1, shade);
       }
     }
-    // cejas
+    // cejas suaves y rasgos mínimos, sin boca visible
     px(33, 31, 5, 1, cfg.hair); px(42, 31, 5, 1, cfg.hair);
-    // nariz y boca
-    px(40, 38, 1, 2, shade);
-    px(38, 41, 4, 1, '#8f4f4f');
-    px(37, 41, 1, 1, '#8f4f4f'); px(42, 41, 1, 1, '#8f4f4f');
+    px(40, 38, 1, 1, shade);
     // marcas
     if (cfg.scars.includes('forehead')) {
       px(35, 24, 5, 1, '#a95043'); px(37, 25, 1, 4, '#a95043'); px(36, 27, 3, 1, '#a95043');
@@ -1534,9 +1531,7 @@
       px(16, 13, 1, 1, '#11131d'); px(22, 13, 1, 1, '#11131d');
     }
     px(15, 10, 4, 1, cfg.hair); px(21, 10, 4, 1, cfg.hair);
-    px(19, 16, 1, 2, shade);
-    px(17, 18, 5, 1, '#8f4f4f');
-    px(16, 18, 1, 1, '#8f4f4f'); px(22, 18, 1, 1, '#8f4f4f');
+    px(19, 16, 1, 1, shade);
     if (cfg.divine) { px(18, 5, 3, 1, cfg.trim); }
   }
 

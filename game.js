@@ -323,6 +323,14 @@
       quote: 'Un buen ninja escucha al río antes de moverse.'
     },
     {
+      id: 'ter', name: 'Ter', title: 'Sanador del Alba', series: 'Neon Legends', rarity: 'SR', element: 'Luz',
+      stars: 6, base: { hp: 820, atk: 58, def: 72 }, support: true,
+      skill: { name: 'Cura de Amanecer', desc: 'Invoca luz tibia para restaurar al aliado con menos vida.' },
+      ult: { name: 'Renovación del Equipo', desc: 'Cubre al equipo con un aura que cura a todos los héroes vivos.' },
+      lore: 'Sanador sereno que acompaña a Samil sin depender de fichas ni despertar divino.',
+      quote: 'La luz también sabe cuidar.'
+    },
+    {
       id: 'samil', name: 'Samil', title: 'Primer Héroe Divino', series: 'Neon Legends', rarity: 'DIVINO', element: 'Luz',
       stars: 7, base: { hp: 1280, atk: 138, def: 112 }, divine: true,
       skill: { name: 'Llama Seráfica', desc: 'Fuego sagrado que bordea sus alas y quema toda sombra.' },
@@ -338,7 +346,7 @@
   const POOLS = {
     UR: ['luffy', 'zero', 'astraea', 'ichigo', 'erza', 'kitsune'],
     SSR: ['goku', 'naruto', 'gojo', 'levi', 'yuki', 'mikasa', 'killua', 'zoro', 'sanji', 'hinata', 'inosuke', 'zenitsu', 'yuji', 'megumi', 'nobara', 'bakugo', 'deku', 'shoto', 'lucy'],
-    SR: ['tanjiro', 'sakura', 'nezuko', 'kanao', 'momo', 'ochaco', 'kirito', 'nami', 'usopp', 'clara', 'rowan', 'kenshin'],
+    SR: ['tanjiro', 'sakura', 'nezuko', 'kanao', 'momo', 'ochaco', 'kirito', 'nami', 'usopp', 'clara', 'rowan', 'kenshin', 'ter'],
     R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
@@ -839,7 +847,7 @@
 
   function navigate(view) {
     if (!VIEW_RENDERERS[view]) return;
-    if (battle?.active) return;
+    // La batalla continua en segundo plano mientras se navega por el juego.
     if (currentView === 'adventure' && view !== 'adventure') stopAdventureLoop();
     currentView = view;
     $$('.view').forEach(v => v.classList.remove('active'));
@@ -932,7 +940,7 @@
     $('#view-adventure').innerHTML = `
       <div class="page-head adventure-head">
         <div>
-          <span class="eyebrow">AVENTURA · MUNDO ${state.world + 1} DE ${WORLDS.length}</span>
+          <span class="eyebrow">AVENTURA · MUNDO ${state.world + 1} DE ${WORLDS.length} · NIVEL INFINITO ${(state.infinityLevel || 0) + 1}</span>
           <h1>${w.name}</h1>
           <p>${w.desc}</p>
         </div>
@@ -958,7 +966,7 @@
       </section>
 
       <div class="adventure-meta">
-        <span class="meta-pill auto"><i class="pulse-dot"></i> BATALLA 100% AUTOMÁTICA</span>
+        <span class="meta-pill auto"><i class="pulse-dot"></i> BATALLA 100% AUTOMÁTICA · CICLO ${(state.infinityLevel || 0) + 1}</span>
         <span class="meta-pill"><span class="muted">Próximo rival:</span> <b>${enemyPreview}</b></span>
         <span class="meta-pill"><span class="muted">Escenario:</span> <b>${themeLabel}</b></span>
         <span class="meta-pill rewards"><span class="muted">Recompensa:</span> <b>+${fmt(rw.gold)} ◈</b> · <b>+${rw.gems} ◆</b>${rw.crystals ? ` · <b>+${rw.crystals} ✦</b>` : ''}</span>
@@ -2559,8 +2567,39 @@
     if (h.energy >= 100 && h.act >= 2) { type = 'ult'; mult = 2.55; h.energy = 0; }
     else if (h.act % 3 === 0) { type = 'skill'; mult = 1.58; }
     h.lastAct = type;
+
+    // Sinergia Samil–Ter: Samil gana 10% de ataque y Ter 35% de curación.
+    const hasSamilTer = b.heroes.some(x => x.id === 'samil' && !x.dead) && b.heroes.some(x => x.id === 'ter' && !x.dead);
+    if (h.id === 'ter') {
+      h.energy = Math.min(100, h.energy + 27);
+      const allies = b.heroes.filter(x => !x.dead);
+      if (allies.length) {
+        let targets = allies.sort((a, c) => (a.hp / a.maxHp) - (c.hp / c.maxHp));
+        if (type === 'ult') targets = allies;
+        else targets = targets.slice(0, 1);
+        let healed = 0;
+        targets.forEach(t => {
+          const amount = Math.round(h.atk * (type === 'ult' ? 2.05 : 1.25) * (hasSamilTer ? 1.35 : 1));
+          const before = t.hp;
+          t.hp = Math.min(t.maxHp, t.hp + amount);
+          healed += t.hp - before;
+          if (healed) {
+            const pos = heroScreenPos(t);
+            spawnFloat(pos.x, pos.y - 30, `+${fmt(t.hp - before)}`, '#73ffc3', type === 'ult' ? 20 : 16);
+          }
+        });
+        b.banner = type === 'ult'
+          ? { text: h.ult.name, sub: `CURACIÓN EQUIPO · ${h.name}`, life: 1.15, maxLife: 1.15, color: '#73ffc3' }
+          : { text: h.skill.name, sub: `CURA · ${h.name}`, life: 0.9, maxLife: 0.9, color: '#73ffc3' };
+        addLog(`✚ ${h.name} cura ${fmt(healed)}${hasSamilTer ? ' · Sinergia' : ''}`, 'good');
+        h.anim = 0.38;
+        addFx(type === 'ult' ? 'ult' : 'skill', h, h);
+      }
+      return;
+    }
+
     const crit = Math.random() < 0.18;
-    let raw = h.atk * mult * (0.92 + Math.random() * 0.16);
+    let raw = h.atk * (hasSamilTer ? 1.10 : 1) * mult * (0.92 + Math.random() * 0.16);
     if (crit) raw *= 1.65;
     raw *= 1 + Math.min(10, b.combo) * 0.045;
     const dmg = Math.max(1, Math.round(raw * 100 / (100 + target.def * 2.6)));
@@ -3010,11 +3049,13 @@
     const worldIdx = b.worldIdx, stage = b.stage;
     const wasCleared = !!(state.worldCleared && state.worldCleared[worldIdx]);
     const rw = stageRewards(worldIdx, stage);
+    const infiniteCycle = Math.floor((stage + state.clears) / 10);
     if (stage === 10) {
       rw.gold += 180 + worldIdx * 90;
       rw.gems += 22 + worldIdx * 6;
       rw.crystals = (rw.crystals || 0) + 2;
     }
+    rw.gold = Math.round(rw.gold * (1 + infiniteCycle * 0.035));
     giveReward(rw, true);
     b.heroes.forEach(h => {
       const o = state.owned[h.id];
@@ -3045,8 +3086,12 @@
         state.stage = 1;
         unlockedNext = WORLDS[worldIdx + 1].name;
       } else {
-        state.world = worldIdx;
-        state.stage = 10;
+        // Batalla infinita: al terminar el mapa vuelve al Mundo 1, aumentando la etapa global.
+        state.infinityLevel = (state.infinityLevel || 0) + 1;
+        state.world = (worldIdx + 1) % WORLDS.length;
+        state.stage = 1;
+        state.progress[state.world] = Math.max(state.progress[state.world] || 1, 1);
+        unlockedNext = `Ciclo infinito ${state.infinityLevel}`;
       }
     }
     save();
@@ -3283,15 +3328,14 @@
     $('#modal-backdrop').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
+    // El evento puede abrirse durante la batalla infinita sin bloquear su combate.
     const cornerEvent = $('#samil-event-corner');
     if (cornerEvent) cornerEvent.addEventListener('click', () => {
-      if (battle && battle.active) return;
       AudioEngine.sfx('click');
       openSamilEvent();
     });
     const sideEvent = $('#open-samil-event');
     if (sideEvent) sideEvent.addEventListener('click', () => {
-      if (battle && battle.active) return;
       AudioEngine.sfx('click');
       openSamilEvent();
     });
@@ -3300,6 +3344,8 @@
 
     renderAdventure();
     updateChrome();
+    // Prioridad: entrar inmediatamente en batalla infinita automática.
+    setTimeout(() => { if (!battle?.active) startBattle(); }, 350);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
