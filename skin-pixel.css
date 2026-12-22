@@ -407,22 +407,22 @@ body {
 /* ---------- tarjetas de héroe ---------- */
 .card-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
 .hero-card {
-  border-radius: 12px; border: 2px solid #33496f;
-  background: #141f3a;
-  box-shadow: 0 4px 0 #070c18, 0 12px 26px rgba(0, 0, 0, .22);
+  border-radius: 8px; border: 2px solid #7465c9;
+  background: #211b4c;
+  box-shadow: 0 4px 0 #100d2b, 0 12px 26px rgba(0, 0, 0, .28);
   transition: transform .16s, border-color .16s, box-shadow .16s;
 }
 .hero-card::before { display: none; }
 .hero-card:hover, .hero-card:focus-visible {
   transform: translateY(-4px);
-  border-color: var(--rarity, var(--cyan));
-  box-shadow: 0 7px 0 #070c18, 0 16px 30px rgba(0, 0, 0, .3);
+  border-color: var(--rarity, #d6cbff);
+  box-shadow: 0 7px 0 #100d2b, 0 16px 30px rgba(15, 8, 48, .42);
 }
 .hero-card.rarity-divino::after { display: none; }
-.hero-card.rarity-divino { border-color: #b98f45; }
-.hero-card.in-team { border-color: #4fbf9a; }
-.hero-card.rarity-divino.in-team { border-color: #e5c173; }
-.hero-art { aspect-ratio: 4 / 5; background: #0e1730; border-bottom: 2px solid #293b63; }
+.hero-card.rarity-divino { border-color: #e9c56d; }
+.hero-card.in-team { border-color: #67d5b0; }
+.hero-card.rarity-divino.in-team { border-color: #ffe28c; }
+.hero-art { aspect-ratio: 4 / 5; background: #343b83; border-bottom: 2px solid #786bd1; }
 .hero-art::after { display: none; }
 .hero-card:hover .hero-art .portrait-canvas { transform: translateY(-2px); }
 .hero-art > .rarity-tag { top: 8px; left: 8px; background: #0e1730; border: 2px solid var(--rarity, #8fa4c8); backdrop-filter: none; text-shadow: none; }
@@ -448,12 +448,16 @@ body {
 .lock-overlay small { color: #e2ebfb; text-shadow: 0 1px 0 #050912; }
 .hero-card.unowned .portrait-canvas { filter: saturate(.55) brightness(.78); }
 .hero-card.unowned:hover .portrait-canvas { filter: saturate(.85) brightness(.95); }
-.hero-info { padding: 10px 12px 12px; gap: 3px; background: #172443; }
+.hero-info { padding: 10px 12px 12px; gap: 3px; background: #211b4c; }
 .hero-name-row strong { font-family: var(--display); font-weight: 800; font-size: 16.5px; color: #fff8e8; }
-.hero-series { font-size: 11.5px; color: #9fb1d4; }
-.hero-meta { margin-top: 5px; font-size: 11px; color: #c0cfe9; }
-.hero-meta span:first-child { color: var(--gold); font-weight: 700; }
-.hero-meta span:last-child { color: #c1d2ef; background: #22345c; border: 1px solid #38507f; }
+.hero-specialty {
+  display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #f5d77f; font-size: 10px; font-weight: 800; letter-spacing: .035em;
+}
+.hero-series { font-size: 10px; color: #aaa4d2; }
+.hero-meta { margin-top: 5px; font-size: 11px; color: #d3ccef; }
+.hero-meta span:first-child { color: #ffd879; font-weight: 700; }
+.hero-meta span:last-child { color: #ded8ff; background: #302864; border: 1px solid #51458f; }
 
 /* colección */
 .collection-filters .search-wrap input,

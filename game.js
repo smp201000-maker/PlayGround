@@ -916,6 +916,7 @@
       </div>
       <div class="hero-info">
         <div class="hero-name-row"><strong>${hero.name}</strong>${owned?.shards ? `<span class="shard-count">+${owned.shards}</span>` : ''}</div>
+        <small class="hero-specialty">${hero.title}</small>
         <small class="hero-series">${hero.series}</small>
         <div class="hero-meta"><span>${sub}</span>${owned ? `<span>${owned.ascension ? 'ASC. ' + owned.ascension : hero.element}</span>` : `<span>${hero.element}</span>`}</div>
       </div>
