@@ -766,6 +766,73 @@
     p.rect(32, 36, 1, 2, gloveShade);
   }
 
+  /* ---------- identidad visible por personaje ---------- */
+  function redesignSignature(id) {
+    const signatures = {
+      goku: 'crest', naruto: 'headband-knot', gojo: 'nimbus-slit', tanjiro: 'scar-stripe', levi: 'precision-cut',
+      luffy: 'straw-crown', anya: 'rose-buns', zero: 'void-slit', yuki: 'ice-fringe', samil: 'halo-crown',
+      mikasa: 'scarf-guard', killua: 'lightning-cut', sakura: 'petal-clip', nezuko: 'bamboo-guard', astraea: 'sun-crown',
+      ichigo: 'split-lock', erza: 'red-plate', kitsune: 'fox-mask', zoro: 'bandana-v', sanji: 'smoke-wave',
+      hinata: 'lavender-fan', inosuke: 'boar-fang', zenitsu: 'gold-fang', yuji: 'pink-seam', megumi: 'shadow-part',
+      nobara: 'nail-arc', broly: 'power-spike', toji: 'hunter-scar', kakashi: 'leaf-mask', allmight: 'symbol-crest',
+      tanjiro2: 'checkered-soul', shoto: 'split-twin', bakugo: 'grenade-spike', denji: 'chain-heart', makima: 'control-braid',
+      power: 'blood-bangs', kyojuro: 'sun-braid', rengoku: 'sun-braid', deku: 'green-freckles',
+      ter: 'gentle-wings', micael: 'solar-shield', uriel: 'sun-blade', gabriela: 'wind-ribbon', rafaela: 'hope-veil',
+      cael: 'ice-comet', belzeth: 'abyss-crown', lilith: 'violet-curl', asmodeo: 'ember-horns', mammon: 'gold-crown', onyx: 'night-blade'
+    };
+    return signatures[id] || 'legacy';
+  }
+
+  function drawIdentityMarks(p, cfg, id, awakened) {
+    const sig = redesignSignature(id);
+    const demon = !!awakened && !!cfg.divine;
+    const accent = demon ? DEMON.trim : cfg.trim;
+    const glow = demon ? DEMON.aura : cfg.aura;
+    const dark = mixHex(cfg.outfitDark, '#000000', 0.18);
+
+    // Siluetas exclusivas y cortes propios: una firma visible sin añadir bocas.
+    if (sig === 'solar-shield') {
+      p.rect(11, 27, 3, 9, cfg.outfitDark); p.rect(12, 29, 2, 5, accent);
+      p.rect(30, 27, 2, 8, cfg.outfit2); p.rect(30, 29, 1, 4, accent);
+    } else if (sig === 'sun-blade') {
+      p.poly([[16, 7], [18, 1], [20, 8]], accent); p.rect(13, 24, 2, 3, glow);
+    } else if (sig === 'wind-ribbon') {
+      p.poly([[9, 16], [4, 18], [8, 21], [13, 20]], cfg.aura2); p.rect(7, 19, 7, 1, accent);
+    } else if (sig === 'hope-veil') {
+      p.poly([[14, 8], [8, 20], [12, 26], [14, 16]], cfg.hairHi); p.poly([[31, 8], [35, 20], [32, 26], [30, 16]], cfg.hairHi);
+    } else if (sig === 'ice-comet') {
+      p.rect(30, 6, 1, 8, cfg.aura2); p.rect(28, 8, 5, 1, cfg.aura2); p.rect(31, 5, 2, 2, accent);
+    } else if (sig === 'abyss-crown') {
+      p.poly([[20, 7], [18, 1], [23, 5]], dark); p.poly([[27, 7], [30, 1], [29, 8]], dark); p.rect(21, 3, 1, 3, accent);
+    } else if (sig === 'violet-curl') {
+      p.ellipse(13, 8, 4, 3, cfg.hairHi); p.ellipse(31, 8, 4, 3, cfg.hairHi); p.rect(12, 11, 2, 9, cfg.hair);
+    } else if (sig === 'ember-horns') {
+      p.poly([[19, 8], [15, 2], [21, 6]], accent); p.poly([[27, 8], [31, 2], [29, 6]], accent);
+      p.rect(17, 4, 2, 2, glow); p.rect(29, 4, 2, 2, glow);
+    } else if (sig === 'gold-crown') {
+      p.poly([[18, 8], [19, 3], [22, 7], [24, 2], [27, 7], [30, 3], [29, 9]], accent);
+      p.rect(20, 7, 8, 2, cfg.outfit2);
+    } else if (sig === 'night-blade') {
+      p.poly([[31, 7], [35, 2], [34, 12]], dark); p.rect(32, 10, 1, 8, accent); p.rect(10, 23, 4, 2, cfg.outfitDark);
+    } else if (sig === 'gentle-wings') {
+      p.poly([[13, 10], [7, 12], [11, 18]], accent); p.poly([[31, 10], [36, 12], [33, 18]], accent);
+    } else if (sig === 'halo-crown') {
+      p.rect(17, 4, 14, 2, accent); p.rect(19, 2, 10, 1, cfg.aura2);
+      p.rect(18, 5, 2, 2, glow); p.rect(28, 5, 2, 2, glow);
+    } else {
+      // Marcado angular genérico que cambia silueta y volumen por personaje.
+      const seed = [...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0);
+      const side = seed % 2 ? 11 : 30;
+      p.rect(side, 8 + (seed % 5), 3, 2, mixHex(accent, cfg.hair, 0.35));
+    }
+
+    // Pechera y hombros con geometría propia, sin alterar los límites de animación.
+    p.rect(16, 27, 2, 7, dark);
+    p.rect(30, 27, 2, 7, mixHex(cfg.outfit, '#ffffff', 0.14));
+    p.poly([[20, 27], [24, 29], [28, 27], [27, 31], [21, 31]], mixHex(cfg.outfit, accent, 0.28));
+    p.rect(22, 32, 4, 1, accent);
+  }
+
   /* ---------- cabeza y rostro ---------- */
   function drawHead(p, cfg, id, awakened) {
     const demon = !!awakened && !!cfg.divine;
@@ -1475,6 +1542,7 @@
     drawAccessory(p, cfg, awakened, id);
     drawArm(p, cfg, awakened);
     drawWeapon(p, cfg, awakened, id);
+    drawIdentityMarks(p, cfg, id, awakened);
     return { pixels: outlineBuffer(p, cfg, awakened), cfg, awakened };
   }
 
