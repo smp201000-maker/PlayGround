@@ -427,22 +427,22 @@
   const POOLS = {
     UR: ['luffy', 'zero', 'astraea', 'ichigo', 'erza', 'kitsune'],
     SSR: ['goku', 'naruto', 'gojo', 'levi', 'yuki', 'mikasa', 'killua', 'zoro', 'sanji', 'hinata', 'inosuke', 'zenitsu', 'yuji', 'megumi', 'nobara', 'bakugo', 'deku', 'shoto', 'lucy'],
-    SR: ['tanjiro', 'sakura', 'nezuko', 'kanao', 'momo', 'ochaco', 'kirito', 'nami', 'usopp', 'clara', 'rowan', 'kenshin', 'ter'],
+    SR: ['tanjiro', 'sakura', 'nezuko', 'kanao', 'momo', 'ochaco', 'kirito', 'nami', 'usopp', 'clara', 'rowan', 'kenshin'],
     R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
   const EVENT_POOLS = {
     UR: ['micael', 'belzeth'],
     SSR: ['uriel', 'gabriela', 'lilith', 'asmodeo'],
-    SR: ['rafaela', 'cael', 'mammon', 'onyx', 'ter'],
+    SR: ['rafaela', 'cael', 'mammon', 'onyx'],
     R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
   const DIVINE_SAMI_RATE = 1;
   const DIVINE_RATES = { DIVINO: 1, UR: 3, SSR: 15, SR: 35, R: 46 };
-  // Gacha exclusiva Demonios vs Ángeles: Samil 1% y Ter 3%.
+  // Gacha exclusiva Demonios vs Ángeles: Samil 1% y Ter 3% (fuera de los bloques de rareza).
   const EVENT_SAMI_RATE = 1;
   const EVENT_TER_RATE = 3;
-  const EVENT_RATES = { DIVINO: 1, UR: 4, SSR: 16, SR: 35, APOYO: 3, R: 41 };
+  const EVENT_RATES = { UR: 4, SSR: 16, SR: 35, R: 41 };
   const SAMIL_EVENT = {
     name: 'Demonios vs Ángeles',
     subtitle: 'Cielo vs Infierno',
@@ -578,7 +578,6 @@
   let adventureFrame = 0;
   let adventureStart = 0;
   let battle = null;
-  let battleFrame = 0;
   let cinematicTimers = [];
   let revealCounter = 0;
 
@@ -692,10 +691,12 @@
   }
 
 
-  function closeModal() {
+  function closeModal(fromNavigate = false) {
     $('#modal-backdrop').classList.remove('open');
     $('#modal-backdrop').setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
+    // Nunca dejar una pantalla vacía tras cerrar un modal (p. ej. el evento tras una batalla).
+    if (!fromNavigate && !battle?.active && !$('.view.active')) navigate('adventure');
   }
 
   function rarityClass(r) { return 'rarity-' + String(r).toLowerCase(); }
@@ -940,9 +941,15 @@
 
   function navigate(view) {
     if (!VIEW_RENDERERS[view]) return;
-    closeModal();
-    // La batalla continua en segundo plano mientras se navega por el juego.
-    if (currentView === 'adventure' && view !== 'adventure') stopAdventureLoop();
+    closeModal(true);
+    if (view === 'adventure') {
+      // El mapa de fases pausa la batalla en vivo sin destruirla ni forzar un reinicio.
+      pauseBattleForMap();
+    } else {
+      // El resto de pantallas se abren sobre la batalla, que continúa en segundo plano.
+      stopAdventureLoop();
+      document.body.classList.remove('battle-open');
+    }
     currentView = view;
     $$('.view').forEach(v => v.classList.remove('active'));
     const section = $('#view-' + view);
@@ -953,6 +960,57 @@
     VIEW_RENDERERS[view]();
     updateChrome();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- batalla en vivo ↔ mapa de aventura ---------- */
+  function showBattleScreen(eventMode = false) {
+    closeModal(true);
+    stopAdventureLoop();
+    $$('.view').forEach(v => v.classList.remove('active'));
+    currentView = 'adventure';
+    document.body.classList.add('battle-open');
+    const screen = $('#battle-screen');
+    if (screen) {
+      screen.classList.add('open');
+      screen.classList.toggle('event-battle', !!eventMode);
+      screen.setAttribute('aria-hidden', 'false');
+    }
+    updateChrome();
+  }
+
+  function pauseBattleForMap() {
+    const b = battle;
+    if (!b || !b.active) return;
+    if (!b.mapPaused) b.pausedBeforeMap = !!b.paused;
+    b.mapPaused = true;
+    b.paused = true;
+    if (b.raf) cancelAnimationFrame(b.raf);
+    b.raf = 0;
+    const screen = $('#battle-screen');
+    if (screen) {
+      screen.classList.remove('open');
+      screen.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.remove('battle-open');
+  }
+
+  function resumeBattle() {
+    const b = battle;
+    const destinationChanged = b && !b.event && (b.worldIdx !== state.world || b.stage !== state.stage);
+    if (!b || !b.active || b.over || destinationChanged) { startBattle(); return; }
+    b.mapPaused = false;
+    b.paused = !!b.pausedBeforeMap;
+    b.pausedBeforeMap = false;
+    showBattleScreen(!!b.event);
+    b.last = performance.now();
+    if (!b.raf) b.raf = requestAnimationFrame(battleLoop);
+    updateBattleDOM();
+    const pauseBtn = $('#b-pause');
+    if (pauseBtn) pauseBtn.textContent = b.paused ? '▶' : '❚❚';
+  }
+
+  function discardPausedBattle() {
+    if (battle && battle.active && battle.mapPaused) closeBrowserBattle();
   }
 
   function bindViewButtons() {
@@ -1016,9 +1074,11 @@
     const rw = stageRewards();
     const enemyPreview = isBoss ? w.boss.name : (ART.ENEMY_ART[w.minions[stage % 2]]?.name || ART.ENEMY_ART[w.minions[0]].name);
     const maxStage = clamp(state.progress[state.world] || 1, 1, 10);
+    const pausedBattle = battle && battle.active && !battle.over && !battle.event
+      && battle.worldIdx === state.world && battle.stage === stage && battle.paused;
     const nodes = Array.from({ length: 10 }, (_, i) => {
       const unlocked = i + 1 <= maxStage;
-      const cleared = i + 1 < stage || (i + 1 === 10 && !!state.worldCleared[state.world] && i + 1 === stage);
+      const cleared = i + 1 < maxStage || (i + 1 === 10 && !!state.worldCleared?.[state.world]);
       const done = cleared;
       const current = i === stage - 1;
       const boss = i === 9;
@@ -1038,7 +1098,10 @@
           <h1>${w.name}</h1>
           <p>${w.desc}</p>
         </div>
-        <button class="ghost-btn" id="world-select">MAPA DE MUNDOS <b>↗</b></button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="primary-btn" id="resume-battle">▶ ${pausedBattle ? 'REANUDAR BATALLA' : 'VOLVER A LA BATALLA'}</button>
+          <button class="ghost-btn" id="world-select">MAPA DE MUNDOS <b>↗</b></button>
+        </div>
       </div>
 
       <section class="adventure-stage">
@@ -1055,12 +1118,12 @@
             <div class="stage-progress-label"><span>PROGRESO DEL MUNDO</span><b>${maxStage * 10}%</b></div>
             <div class="progress-track"><i style="width:${maxStage * 10}%"></i></div>
           </div>
-          <button class="primary-btn battle-cta" id="start-battle"><span class="btn-icon">⚔</span> ENTRAR A LA BATALLA <small>AUTO</small></button>
+          <button class="primary-btn battle-cta" id="start-battle"><span class="btn-icon">${pausedBattle ? '▶' : '⚔'}</span> ${pausedBattle ? 'REANUDAR BATALLA EN PAUSA' : 'ENTRAR A LA BATALLA'} <small>AUTO</small></button>
         </div>
       </section>
 
       <div class="adventure-meta">
-        <span class="meta-pill auto"><i class="pulse-dot"></i> BATALLA 100% AUTOMÁTICA · CICLO ${(state.infinityLevel || 0) + 1}</span>
+        <span class="meta-pill auto"><i class="pulse-dot"></i> ${pausedBattle ? 'BATALLA EN PAUSA · ELIGE FASE Y REANUDA' : 'BATALLA 100% AUTOMÁTICA · CICLO ' + ((state.infinityLevel || 0) + 1)}</span>
         <span class="meta-pill"><span class="muted">Próximo rival:</span> <b>${enemyPreview}</b></span>
         <span class="meta-pill"><span class="muted">Escenario:</span> <b>${themeLabel}</b></span>
         <span class="meta-pill rewards"><span class="muted">Recompensa:</span> <b>+${fmt(rw.gold)} ◈</b> · <b>+${rw.gems} ◆</b>${rw.crystals ? ` · <b>+${rw.crystals} ✦</b>` : ''}</span>
@@ -1092,12 +1155,14 @@
     `;
     paintPortraits($('#view-adventure'));
     $('#world-select').onclick = () => navigate('worlds');
-    $('#start-battle').onclick = () => startBattle();
+    $('#resume-battle').onclick = () => resumeBattle();
+    $('#start-battle').onclick = () => resumeBattle();
     $$('.stage-node', $('#view-adventure')).forEach(n => {
       n.onclick = () => {
         if (n.disabled) return;
         const target = Number(n.dataset.stage);
         if (target === state.stage) return;
+        discardPausedBattle();
         state.stage = target;
         save();
         renderAdventure();
@@ -2020,7 +2085,9 @@
   }
   function selectWorld(i) {
     if (!worldUnlocked(i)) { toast('Completa el mundo anterior para desbloquearlo', 'warn'); return; }
-    state.world = clamp(i, 0, WORLDS.length - 1);
+    const next = clamp(i, 0, WORLDS.length - 1);
+    if (next !== state.world) discardPausedBattle();
+    state.world = next;
     state.stage = clamp(state.progress[state.world] || 1, 1, 10);
     save(); updateChrome(); AudioEngine.sfx('click');
     navigate('adventure');
@@ -2288,9 +2355,10 @@
 
   function buildBattleWaves(worldIdx, stage) {
     const w = WORLDS[worldIdx];
-    const hpScale = 5.2 + worldIdx * 0.75 + stage * 0.2;
-    const atkScale = 9.2 + worldIdx * 1.45 + stage * 0.42;
-    const defScale = 1.3 + worldIdx * 0.24 + stage * 0.04;
+    // Escalado ajustado para que el escuadrón inicial pueda avanzar desde la fase 1.
+    const hpScale = 3.4 + worldIdx * 0.55 + stage * 0.14;
+    const atkScale = 5.8 + worldIdx * 0.95 + stage * 0.28;
+    const defScale = 1.1 + worldIdx * 0.22 + stage * 0.04;
     const m0 = w.minions[0], m1 = w.minions[1] || w.minions[0];
     const e0 = w.elite[0] || m0;
     return [
@@ -2362,17 +2430,13 @@
       floats: [], fx: [], particles: [], logs: [], logVersion: 0,
       combo: 0, comboTimer: 0, shake: 0, flash: 0, flashColor: '#ffffff',
       banner: null, wavePause: 0, wavePauseReason: '', dmgDealt: 0, dmgTaken: 0,
-      bossMax: 0, bossHp: 0, uiVersion: 0, maxCombo: 0,
+      bossMax: 0, bossHp: 0, uiVersion: 0, maxCombo: 0, mapPaused: false, pausedBeforeMap: false,
       hasSamil: heroes.some(h => h.id === 'samil'),
       awakenedSamil: heroes.some(h => h.id === 'samil' && h.awakened),
       retry: { worldIdx, stage }
     };
     spawnWave(0, true);
-    const screen = $('#battle-screen');
-    screen.classList.add('open');
-    screen.classList.remove('event-battle');
-    screen.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('battle-open');
+    showBattleScreen(false);
     renderBattleUI();
     resizeBattle();
     window.addEventListener('resize', resizeBattle);
@@ -2385,7 +2449,7 @@
       label: 'Jefe del evento', boss: true,
       spawn: [{
         type: 'abyss', boss: true,
-        hpScale: 9.5, atkScale: 11.5, defScale: 2.2, firstCd: 1.4
+        hpScale: 6.2, atkScale: 7.2, defScale: 1.6, firstCd: 1.4
       }]
     }];
   }
@@ -2404,16 +2468,13 @@
       floats: [], fx: [], particles: [], logs: [], logVersion: 0,
       combo: 0, comboTimer: 0, shake: 0, flash: 0, flashColor: '#ffffff',
       banner: null, wavePause: 0, wavePauseReason: '', dmgDealt: 0, dmgTaken: 0,
-      bossMax: 0, bossHp: 0, uiVersion: 0, maxCombo: 0,
+      bossMax: 0, bossHp: 0, uiVersion: 0, maxCombo: 0, mapPaused: false, pausedBeforeMap: false,
       hasSamil: heroes.some(h => h.id === 'samil'),
       awakenedSamil: heroes.some(h => h.id === 'samil' && h.awakened),
       retry: { event: true }
     };
     spawnWave(0, true);
-    const screen = $('#battle-screen');
-    screen.classList.add('open', 'event-battle');
-    screen.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('battle-open');
+    showBattleScreen(true);
     renderBattleUI();
     resizeBattle();
     window.addEventListener('resize', resizeBattle);
@@ -3039,7 +3100,8 @@
         <div class="b-controls">
           <button class="b-ctrl" id="b-speed" aria-label="Cambiar velocidad">×1</button>
           <button class="b-ctrl" id="b-pause" aria-label="Pausar">❚❚</button>
-          <button class="b-ctrl retreat" id="b-retreat">RETIRARSE</button>
+          <button class="b-ctrl map-btn" id="b-map" aria-label="Abrir mapa de aventura">▣ MAPA</button>
+          ${b.event ? '<button class="b-ctrl map-btn" id="b-event-menu" aria-label="Abrir menú del evento">☠ EVENTO</button>' : ''}
         </div>
       </div>
       <div class="b-boss" id="b-boss">
@@ -3083,14 +3145,14 @@
       $('#b-pause-veil').classList.toggle('show', battle.paused);
       AudioEngine.sfx('click');
     };
-    $('#b-retreat').onclick = () => {
-      if (!battle) return;
-      const wasEvent = !!battle.event;
+    $('#b-map').onclick = () => {
       AudioEngine.sfx('click');
-      closeBrowserBattle();
-      toast('Batalla reiniciada', 'warn');
-      if (wasEvent) openSamilEvent();
-      if (!battle?.active) startBattle();
+      navigate('adventure');
+    };
+    const eventMenu = $('#b-event-menu');
+    if (eventMenu) eventMenu.onclick = () => {
+      AudioEngine.sfx('click');
+      openSamilEvent();
     };
   }
 
@@ -3253,11 +3315,11 @@
       const ownedSamil = state.owned.samil;
       box.innerHTML = `<div class="res-card victory event-victory">
         <span class="res-ribbon">☠ JEFE DEL EVENTO DERROTADO ☠</span>
-        <h2>Dios Samil ha caído</h2>
-        <p class="res-sub">El Dios Demoníaco · Santuario carmesí</p>
+        <h2>Coloso del Abismo ha caído</h2>
+        <p class="res-sub">Guardián de la Guerra Infernal · Cielo vs Infierno</p>
         <div class="res-ficha-showcase">
           <span class="res-ficha-icon">❖</span>
-          <div><small>RECOMPENSA DEL EVENTO</small><strong>Ficha del Dios Samil ×${reward.ficha}</strong><p>Ya puedes despertar a Samil en su forma demoníaca roja.</p></div>
+          <div><small>RECOMPENSA DEL EVENTO</small><strong>Ficha del Dios Samil ×${reward.ficha}</strong><p>La llave para despertar a Samil en su forma demoníaca roja.</p></div>
         </div>
         <div class="res-rewards">
           <span><i>◈</i><b>+${fmt(reward.gold)}</b><small>ORO</small></span>
@@ -3278,13 +3340,12 @@
         </div>
       </div>`;
       box.className = 'b-result show victory event';
-      $('#res-event').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); openSamilEvent(); if (!battle?.active) startBattle(); };
+      $('#res-event').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); openSamilEvent(); };
       $('#res-event-awaken').onclick = () => {
         AudioEngine.sfx('click');
         closeBrowserBattle();
         if (state.owned.samil) { navigate('collection'); setTimeout(() => openHeroModal('samil', {}), 80); }
         else openSamilEvent();
-        if (!battle?.active) startBattle();
       };
       AudioEngine.sfx('win');
     } else if (victory) {
@@ -3309,13 +3370,18 @@
         <div class="res-heroes">${heroLines}</div>
         <p class="res-next">${nextInfo}</p>
         <div class="res-actions">
-          <button class="primary-btn" id="res-continue">CONTINUAR AVENTURA</button>
-          <button class="secondary-btn" id="res-worlds">VER MUNDOS</button>
+          <button class="primary-btn" id="res-map">▣ ELEGIR FASE · MAPA</button>
+          <button class="secondary-btn" id="res-continue">⚔ SIGUIENTE BATALLA AUTO</button>
         </div>
       </div>`;
       box.className = 'b-result show victory';
-      $('#res-continue').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('adventure'); if (!battle?.active) startBattle(); };
-      $('#res-worlds').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); navigate('worlds'); if (!battle?.active) startBattle(); };
+      $('#res-map').onclick = () => {
+        AudioEngine.sfx('click');
+        closeBrowserBattle();
+        navigate('adventure');
+        toast('Elige una fase del mapa o pulsa VOLVER A LA BATALLA', 'reward');
+      };
+      $('#res-continue').onclick = () => { AudioEngine.sfx('click'); closeBrowserBattle(); startBattle(); };
       AudioEngine.sfx('win');
     } else {
       const eventDefeat = !!b.event;
@@ -3381,7 +3447,7 @@
             <div><b style="display:block;color:#fff;">Mundos</b><small style="color:#9fb1d4;">Consulta progreso y regiones.</small></div>
             <button class="ghost-btn" id="settings-worlds" type="button">Ver mundos</button>
           </div>
-          <div style="padding:12px 4px;color:#8ea3c9;font-size:11px;line-height:1.6;">La batalla es automática e infinita. Usa los iconos laterales para mejorar héroes, abrir mochila, invocar o entrar al evento.</div>
+          <div style="padding:12px 4px;color:#8ea3c9;font-size:11px;line-height:1.6;">La batalla es automática e infinita. Pulsa <b>▣ MAPA</b> para elegir fase o mundo y pausar el combate sin reiniciarlo; usa los iconos laterales para mejorar héroes, abrir mochila, invocar o entrar al evento.</div>
         </div>
       </div>
     `);
@@ -3489,16 +3555,18 @@
     if (cornerArt) ART.paintPortrait(cornerArt, 'samil', { awakened: true });
 
     const bindDock = (id, view) => { const el = $(id); if (el) el.addEventListener('click', () => { AudioEngine.sfx('click'); navigate(view); }); };
+    bindDock('#dock-map', 'adventure');
     bindDock('#dock-heroes', 'collection');
     bindDock('#dock-inventory', 'inventory');
     bindDock('#dock-summon', 'summon');
+    const dockBattle = $('#dock-battle');
+    if (dockBattle) dockBattle.addEventListener('click', () => { AudioEngine.sfx('click'); resumeBattle(); });
     const dockSettings = $('#dock-settings');
     if (dockSettings) dockSettings.addEventListener('click', () => { AudioEngine.sfx('click'); openSettings(); });
 
-    renderAdventure();
     updateChrome();
-    // Prioridad: entrar inmediatamente en batalla infinita automática.
-    setTimeout(() => { if (!battle?.active) startBattle(); }, 350);
+    // La batalla es la pantalla principal; el mapa se abre desde ▣ MAPA o el dock.
+    startBattle();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
@@ -3506,7 +3574,8 @@
 
   window.NeonGame = {
     get state() { return state; },
-    navigate, startBattle, startEventBattle, closeBrowserBattle,
+    get battle() { return battle; },
+    navigate, startBattle, startEventBattle, closeBrowserBattle, resumeBattle,
     pullStandard, pullDivine, pullEvent, rollEvent, openSamilEvent, awakenSamil,
     openHeroModal, openSettings, initApp, openPrestigeModal, doPrestige, canPrestige, prestigeBonusPct
   };
