@@ -143,9 +143,15 @@
   };
 
   function fitCanvas(canvas, w, h) {
-    canvas.width = w;
-    canvas.height = h;
-    return canvas.getContext('2d');
+    if (!canvas) return null;
+    const safeW = Math.max(1, Math.floor(Number(w) || 1));
+    const safeH = Math.max(1, Math.floor(Number(h) || 1));
+    canvas.width = safeW;
+    canvas.height = safeH;
+    const ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = false;
+    return ctx;
   }
 
   function poly(ctx, ox, oy, S, points, color) {
@@ -903,6 +909,7 @@
     const w = (opts && opts.width) || 320;
     const h = (opts && opts.height) || 400;
     const ctx = fitCanvas(canvas, w, h);
+    if (!ctx) return;
     drawPortrait(ctx, w, h, id, opts || {});
   }
 
@@ -1363,9 +1370,10 @@
 
   function paintEnemy(canvas, type, opts) {
     if (!canvas) return;
-    const w = (opts && opts.width) || 180;
-    const h = (opts && opts.height) || 180;
+    const w = Math.max(1, (opts && opts.width) || 180);
+    const h = Math.max(1, (opts && opts.height) || 180);
     const ctx = fitCanvas(canvas, w, h);
+    if (!ctx) return;
     const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     g.addColorStop(0, '#1b2338');
     g.addColorStop(1, '#0a0e18');
@@ -2191,6 +2199,7 @@
     opts = opts || {};
     const w = 1200, h = 460;
     const ctx = fitCanvas(canvas, w, h);
+    if (!ctx) return;
     const t = opts.time || 0;
     drawScene(ctx, w, h, theme, t, opts);
     // suelo
@@ -2217,8 +2226,9 @@
   function paintScene(canvas, theme, opts) {
     if (!canvas) return;
     opts = opts || {};
-    const w = opts.width || 400, h = opts.height || 230;
+    const w = Math.max(1, opts.width || 400), h = Math.max(1, opts.height || 230);
     const ctx = fitCanvas(canvas, w, h);
+    if (!ctx) return;
     drawScene(ctx, w, h, theme, 0, opts);
   }
 
