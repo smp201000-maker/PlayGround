@@ -807,10 +807,7 @@
       p.rect(28, 18, 1, 1, demon ? '#ffb36b' : mixHex(cfg.eye, '#ffffff', 0.45));
       p.rect(25, 19, 4, 1, shade);
     }
-    // boca y hoyuelo
-    p.rect(29, 21, 2, 1, '#8a4a55');
-    p.rect(31, 20, 1, 1, '#a35a62');
-    p.rect(28, 22, 1, 1, mixHex(skin, shade, 0.5));
+    // rostro limpio: ojos y cejas expresivos, sin boca ni hoyuelo
 
     // marcas
     if ((cfg.scars || []).includes('cheek')) {
