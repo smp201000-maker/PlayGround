@@ -350,11 +350,12 @@
     R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
-  const DIVINE_SAMI_RATE = 0.0001;
-  const DIVINE_RATES = { DIVINO: 0.0001, UR: 3, SSR: 15, SR: 35, R: 46.9999 };
-  // Evento del Dios Samil: gacha propia con la misma probabilidad exclusiva (0.0001%).
-  const EVENT_SAMI_RATE = 0.0001;
-  const EVENT_RATES = { DIVINO: 0.0001, UR: 4, SSR: 16, SR: 35, R: 44.9999 };
+  const DIVINE_SAMI_RATE = 1;
+  const DIVINE_RATES = { DIVINO: 1, UR: 3, SSR: 15, SR: 35, R: 46 };
+  // Gacha exclusiva Cielo vs Infierno: Samil 1% y Ter 3%.
+  const EVENT_SAMI_RATE = 1;
+  const EVENT_TER_RATE = 3;
+  const EVENT_RATES = { DIVINO: 1, UR: 4, SSR: 16, SR: 35, APOYO: 3, R: 41 };
   const SAMIL_EVENT = {
     name: 'El Dios Samil',
     subtitle: 'El Dios Demoníaco',
@@ -1032,8 +1033,8 @@
   }
 
   function rollDivine() {
-    // 0.0001% = 0.000001 de probabilidad real por tirada.
-    if (Math.random() < DIVINE_SAMI_RATE / 100) return HERO_BY_ID.samil;
+    // Samil tiene una aparición exclusiva del 1% en la gacha divina.
+    if (Math.random() * 100 < DIVINE_SAMI_RATE) return HERO_BY_ID.samil;
     const r = Math.random() * 100;
     let rarity = 'R';
     if (r < 3) rarity = 'UR';
@@ -1110,10 +1111,10 @@
             <p>El primer héroe divino: un ángel de alas blancas y halo dorado. Con la Ficha del Dios Samil despierta su forma demoníaca carmesí.</p>
             <div class="divine-rate">
               <small>PROBABILIDAD POR TIRADA</small>
-              <strong>0.0001<em>%</em></strong>
-              <span>Solo aquí · Sin garantía · 1 entre 1.000.000</span>
+              <strong>1<em>%</em></strong>
+              <span>Samil exclusivo · Sin garantía · 1 entre 100 tiradas</span>
             </div>
-            <div class="divine-mini-rates">UR 3% · SSR 15% · SR 35% · R 46.9999%</div>
+            <div class="divine-mini-rates">Samil 1% · UR 3% · SSR 15% · SR 35% · R 46%</div>
             <div class="pull-btns">
               <button class="gold-btn pull-btn${cheap(300)}" id="divine1">INVOCAR ×1 <small>300 ◆</small></button>
               <button class="secondary-gold pull-btn${cheap(3000)}" id="divine10">INVOCAR ×10 <small>3,000 ◆</small></button>
@@ -1207,8 +1208,9 @@
 
   /* ---------- gacha exclusiva del evento El Dios Samil ---------- */
   function rollEvent() {
-    // 0.0001% = 0.000001 de probabilidad real por tirada.
-    if (Math.random() < EVENT_SAMI_RATE / 100) return HERO_BY_ID.samil;
+    const roll = Math.random() * 100;
+    if (roll < EVENT_SAMI_RATE) return HERO_BY_ID.samil;
+    if (roll < EVENT_SAMI_RATE + EVENT_TER_RATE) return HERO_BY_ID.ter;
     const r = Math.random() * 100;
     let rarity = 'R';
     if (r < EVENT_RATES.UR) rarity = 'UR';
@@ -1248,7 +1250,7 @@
             <span class="event-ribbon">☠ EVENTO ESPECIAL · JEFE + GACHA EXCLUSIVA</span>
             <h2>EL DIOS SAMIL</h2>
             <p class="event-sub">El Dios Demoníaco</p>
-            <p class="event-desc">El primer héroe divino ha caído en una forma demoníaca carmesí. Desafía a su jefe para obtener la <b>Ficha del Dios Samil ❖</b> e invócalo en la gacha exclusiva del evento con una probabilidad de <b>0.0001%</b>.</p>
+            <p class="event-desc">El primer héroe divino ha caído en una forma demoníaca carmesí. Desafía a su jefe para obtener la <b>Ficha del Dios Samil ❖</b> e invoca a los elegidos en la colección <b>Cielo vs Infierno</b>, con Samil al <b>1%</b> y Ter al <b>3%</b>.</p>
             <div class="event-stats">
               <span><small>JEFE</small><b>${ev.bossDefeated ? 'DERROTADO' : 'PENDIENTE'}</b></span>
               <span><small>VICTORIAS</small><b>${fmt(ev.clears || 0)}</b></span>
@@ -1276,13 +1278,13 @@
           </section>
 
           <section class="event-panel event-gacha-panel">
-            <span class="eyebrow">☠ GACHA EXCLUSIVA DEL EVENTO</span>
-            <h3>Portal del Dios Demoníaco</h3>
+            <span class="eyebrow">☠ COLECCIÓN ESPECIAL DEL EVENTO</span>
+            <h3>Cielo vs Infierno</h3>
             <div class="event-rate-box">
-              <strong>0.0001<em>%</em></strong>
-              <small>SAMIL POR TIRADA · 1 ENTRE 1.000.000</small>
+              <strong>1<em>% Samil</em></strong>
+              <small>TER 3% · GACHA EXCLUSIVA DEL EVENTO</small>
             </div>
-            <div class="event-rate-chips"><span>DIVINO 0.0001%</span><span>UR 4%</span><span>SSR 16%</span><span>SR 35%</span><span>R 44.9999%</span></div>
+            <div class="event-rate-chips"><span>SAMIL 1%</span><span>TER 3%</span><span>UR 4%</span><span>SSR 16%</span><span>SR 35%</span><span>R 41%</span></div>
             <div class="event-pull-row">
               <button class="gold-btn${cheap(cost)}" id="event-pull1">INVOCAR ×1 <small>${fmt(cost)} ◆</small></button>
               <button class="secondary-gold${cheap(cost * 10)}" id="event-pull10">INVOCAR ×10 <small>${fmt(cost * 10)} ◆</small></button>
@@ -1342,7 +1344,7 @@
         </div>
         ${hasSamil ? `<div class="pull-samil-showcase">
           <span class="pull-samil-icon">☀</span>
-          <div><small>APARICIÓN ESPECIAL · 0.0001%</small><strong>SAMIL, EL PRIMER HÉROE DIVINO</strong><p>Los angelitos descienden desde el cielo para anunciar su llegada.</p></div>
+          <div><small>APARICIÓN ESPECIAL · 1%</small><strong>SAMIL, EL PRIMER HÉROE DIVINO</strong><p>Los angelitos descienden desde el cielo para anunciar su llegada.</p></div>
         </div>` : ''}
         <div class="pull-grid ${results.length > 5 ? 'many' : ''}${results.length === 1 ? ' single' : ''}">${cards}</div>
         <div class="pull-result-actions">
@@ -1665,7 +1667,7 @@
       if (hero.id === 'samil') {
         actions = `<div class="unowned-box divine">
           <span class="eyebrow">☠ HÉROE DIVINO</span>
-          <p>Samil puede obtenerse en la <b>Gacha Divina</b> o en la <b>Gacha exclusiva del evento El Dios Samil</b>, siempre con una probabilidad de <b>0.0001%</b> por tirada. Derrota al jefe del evento para conseguir la ficha de su despertar demoníaco.</p>
+          <p>Samil puede obtenerse en la <b>Gacha Divina</b> o en la colección especial <b>Cielo vs Infierno</b>, ambas con una probabilidad de <b>1%</b>. Derrota al jefe del evento para conseguir la ficha de su despertar demoníaco.</p>
           <div class="unowned-actions">
             <button class="gold-btn" id="go-event">EVENTO EL DIOS SAMIL <b>↗</b></button>
             <button class="secondary-btn" id="go-divine">GACHA DIVINA <b>↗</b></button>
@@ -2146,7 +2148,7 @@
       <div class="cine-core">☀</div>
       <canvas class="cine-samil" data-portrait="samil" data-awakened="0" aria-hidden="true"></canvas>
       <div class="cine-copy">
-        <small>PORTAL DIVINO · 0.0001% · APARICIÓN ESPECIAL</small>
+        <small>PORTAL DIVINO · 1% · APARICIÓN ESPECIAL</small>
         <h2>SAMIL HA RESPONDIDO</h2>
         <p>Los angelitos descienden del cielo y el Primer Héroe Divino aparece entre la llama sagrada.</p>
         <span>Haz clic para continuar</span>
