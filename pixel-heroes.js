@@ -770,6 +770,7 @@
   function redesignSignature(id) {
     const signatures = {
       goku: 'crest', naruto: 'headband-knot', gojo: 'nimbus-slit', tanjiro: 'scar-stripe', levi: 'precision-cut',
+      nubesita: 'cloud-crown', aurelin: 'dawn-sword', serenea: 'storm-voice', lumina: 'mist-veil', cielor: 'altitude-crest', zephira: 'west-ribbon',
       luffy: 'straw-crown', anya: 'rose-buns', zero: 'void-slit', yuki: 'ice-fringe', samil: 'halo-crown',
       mikasa: 'scarf-guard', killua: 'lightning-cut', sakura: 'petal-clip', nezuko: 'bamboo-guard', astraea: 'sun-crown',
       ichigo: 'split-lock', erza: 'red-plate', kitsune: 'fox-mask', zoro: 'bandana-v', sanji: 'smoke-wave',
