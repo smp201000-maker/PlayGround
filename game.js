@@ -1714,6 +1714,14 @@
     renderPrestigeModal();
   }
 
+  function setPersonalGems() {
+    state.gems = 9999999;
+    save();
+    updateChrome();
+    rerenderCurrentView();
+    toast('✓ Gemas personales establecidas: 9.999.999', 'reward');
+  }
+
   function unlockTripleXPersonal() {
     const ids = ['nocthys', 'aurelia', 'scarlet', 'nyx'];
     let added = 0;
@@ -1756,6 +1764,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="ghost-btn" id="unlock-triple-x">DESBLOQUEAR TRIPLE X</button>
+          <button class="ghost-btn" id="set-personal-gems">DAR 9.999.999 GEMAS</button>
           <button class="ghost-btn" data-view="summon">IR A INVOCAR <b>✧</b></button>
         </div>
       </div>
@@ -1812,6 +1821,12 @@
     if (unlockTripleX) unlockTripleX.onclick = () => {
       AudioEngine.sfx('click');
       unlockTripleXPersonal();
+    };
+
+    const personalGems = $('#set-personal-gems');
+    if (personalGems) personalGems.onclick = () => {
+      AudioEngine.sfx('click');
+      setPersonalGems();
     };
   }
 
