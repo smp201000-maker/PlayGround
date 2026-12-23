@@ -459,6 +459,35 @@
       stars: 4, base: { hp: 960, atk: 104, def: 82 },
       skill: { name: 'Carta del Viento', desc: 'Envía una ráfaga veloz que golpea al objetivo más cercano.' }, ult: { name: 'Vuelos Cruzados', desc: 'Pasa entre los enemigos dejando estelas de viento.' },
       lore: 'Mensajera veloz que entrega cartas a pueblos que solo existen una vez al año.', quote: 'Una carta, una promesa, una corriente.'
+    },
+    /* ---------- Triple X ---------- */
+    {
+      id: 'nocthys', name: 'Nocthys', title: 'Soberano del Eclipse', series: 'Triple X', rarity: 'UR', element: 'Oscuridad',
+      stars: 6, base: { hp: 1210, atk: 134, def: 100 },
+      skill: { name: 'Filo del Eclipse', desc: 'Un tajo sombrío golpea a un enemigo con 170% de ataque.', mult: 1.7 },
+      ult: { name: 'Noche Sin Fin', desc: 'Concentra la oscuridad en un golpe contra un enemigo con 280% de ataque.', mult: 2.8 },
+      lore: 'Un guardián del crepúsculo que camina entre la luz y la sombra.', quote: 'Hasta la noche tiene un amanecer.'
+    },
+    {
+      id: 'aurelia', name: 'Aurelia', title: 'Lanza del Alba', series: 'Triple X', rarity: 'UR', element: 'Luz',
+      stars: 6, base: { hp: 1280, atk: 124, def: 110 },
+      skill: { name: 'Estocada Solar', desc: 'Una lanza de luz golpea a un enemigo con 160% de ataque.', mult: 1.6 },
+      ult: { name: 'Aurora Radiante', desc: 'Desata un golpe luminoso contra un enemigo con 270% de ataque.', mult: 2.7 },
+      lore: 'Una protectora que lleva el primer resplandor a los lugares olvidados.', quote: 'Ninguna sombra dura para siempre.'
+    },
+    {
+      id: 'scarlet', name: 'Scarlet', title: 'Furia Carmesí', series: 'Triple X', rarity: 'SSR', element: 'Fuego',
+      stars: 5, base: { hp: 1060, atk: 128, def: 85 },
+      skill: { name: 'Corte Incandescente', desc: 'Una hoja ardiente golpea a un enemigo con 175% de ataque.', mult: 1.75 },
+      ult: { name: 'Marea Carmesí', desc: 'Concentra sus llamas en un golpe contra un enemigo con 275% de ataque.', mult: 2.75 },
+      lore: 'Una guerrera impulsiva que convierte el fuego en una promesa de protección.', quote: 'Mi llama abre el camino.'
+    },
+    {
+      id: 'nyx', name: 'Nyx', title: 'Velo de Medianoche', series: 'Triple X', rarity: 'SSR', element: 'Vacío',
+      stars: 5, base: { hp: 1030, atk: 122, def: 90 },
+      skill: { name: 'Paso Umbrío', desc: 'Ataca desde las sombras a un enemigo con 165% de ataque.', mult: 1.65 },
+      ult: { name: 'Silencio del Vacío', desc: 'Libera la energía del vacío contra un enemigo con 290% de ataque.', mult: 2.9 },
+      lore: 'Una exploradora de los confines que encuentra caminos donde nadie mira.', quote: 'El silencio también deja huellas.'
     }
   ];
 
@@ -475,6 +504,9 @@
     SR: ['rafaela', 'cael', 'mammon', 'onyx'],
     R: ['anya', 'nina', 'piko', 'luna', 'chiyo']
   };
+  // Triple X es independiente: cada uno de sus cuatro héroes tiene la misma probabilidad.
+  const TRIPLE_X_POOL = ['nocthys', 'aurelia', 'scarlet', 'nyx'];
+  const TRIPLE_X_COST = 120;
   const STANDARD_RATES = { UR: 1.5, SSR: 8.5, SR: 25, R: 65 };
   const DIVINE_SAMI_RATE = 1;
   const DIVINE_NUBESITA_RATE = 2;
@@ -1271,7 +1303,7 @@
         <div>
           <span class="eyebrow">CENTRO DE INVOCACIÓN</span>
           <h1>Invoca a los elegidos</h1>
-          <p>Dos portales, dos destinos. El festival estelar garantiza un SSR+ en cada décimo intento; Samil solo puede aparecer en la Gacha Divina y en la gacha exclusiva del evento Demonios vs Ángeles.</p>
+          <p>Elige tu portal: el Festival Estelar garantiza un SSR+ en cada décimo intento, la Gacha Divina ofrece a Samil y Nubesita, y Triple X reúne a cuatro campeones exclusivos.</p>
         </div>
         <div class="gem-wallet"><span class="gem-icon">◆</span><span><small>TUS GEMAS</small><b>${fmt(state.gems)}</b></span></div>
       </div>
@@ -1329,6 +1361,23 @@
         </section>
       </div>
 
+      <section class="triple-x-banner" aria-label="Gacha Triple X">
+        <div class="triple-x-copy">
+          <span class="eyebrow">✕ COLECCIÓN EXCLUSIVA</span>
+          <h2>TRIPLE X</h2>
+          <p>Cuatro campeones, un nuevo destino. Cada invocación entrega a uno de ellos.</p>
+          <div class="rate-chips"><span>Nocthys 25%</span><span>Aurelia 25%</span><span>Scarlet 25%</span><span>Nyx 25%</span></div>
+          <div class="pull-btns">
+            <button class="primary-btn pull-btn${cheap(TRIPLE_X_COST)}" id="triple-x1">INVOCAR ×1 <small>120 ◆</small></button>
+            <button class="secondary-btn pull-btn${cheap(TRIPLE_X_COST * 10)}" id="triple-x10">INVOCAR ×10 <small>1,200 ◆</small></button>
+          </div>
+          <span class="summon-footnote">Solo personajes Triple X · Sin garantía adicional · Duplicados: +1 fragmento y nivel</span>
+        </div>
+        <div class="triple-x-roster">
+          ${TRIPLE_X_POOL.map(id => `<button type="button" class="triple-x-hero" data-triple-preview="${id}" aria-label="Ver a ${HERO_BY_ID[id].name}"><canvas data-portrait="${id}"></canvas><span>${HERO_BY_ID[id].name}</span></button>`).join('')}
+        </div>
+      </section>
+
       <div class="summon-bottom">
         <section class="panel pull-history-panel">
           <div class="panel-head">
@@ -1343,7 +1392,7 @@
             <div><h4>Estelar</h4>${rateRows(STANDARD_RATES)}</div>
             <div><h4>Divina</h4>${rateRows(DIVINE_RATES, true)}</div>
           </div>
-          <p class="fine-print">La garantía estelar entrega un SSR o UR como máximo en la décima tirada sin alta rareza. Samil no aparece en el banner estelar: solo en la Gacha Divina y en la gacha exclusiva del evento Demonios vs Ángeles.</p>
+          <p class="fine-print">La garantía estelar entrega un SSR o UR como máximo en la décima tirada sin alta rareza. Triple X tiene un 25% por personaje y no afecta a la garantía estelar. Samil aparece en la Gacha Divina compartida con el evento Nubes.</p>
         </aside>
       </div>
     `;
@@ -1352,6 +1401,11 @@
     $('#pull10').onclick = () => pullStandard(10);
     $('#divine1').onclick = () => pullDivine(1);
     $('#divine10').onclick = () => pullDivine(10);
+    $('#triple-x1').onclick = () => pullTripleX(1);
+    $('#triple-x10').onclick = () => pullTripleX(10);
+    $$('[data-triple-preview]', $('#view-summon')).forEach(button => {
+      button.onclick = () => { AudioEngine.sfx('click'); openHeroModal(button.dataset.triplePreview, { preview: true }); };
+    });
     $('#samil-preview').onclick = () => { AudioEngine.sfx('click'); openHeroModal('samil', { preview: true }); };
   }
 
@@ -1402,6 +1456,15 @@
       results.push(applied);
     }
     finishPulls(results, 'divine');
+  }
+
+  function pullTripleX(count) {
+    const cost = count * TRIPLE_X_COST;
+    if (state.gems < cost) { toast('Gemas insuficientes. Necesitas ' + fmt(cost) + ' ◆', 'warn'); AudioEngine.sfx('click'); return; }
+    state.gems -= cost;
+    const results = [];
+    for (let i = 0; i < count; i++) results.push(applyHeroResult(HERO_BY_ID[randomFrom(TRIPLE_X_POOL)]));
+    finishPulls(results, 'triple-x');
   }
 
   /* ---------- gacha exclusiva cerrada (compatibilidad) ---------- */
@@ -1512,13 +1575,13 @@
   function showPullResults(results, banner) {
     const newCount = results.filter(r => r.isNew).length;
     const shardCount = results.filter(r => !r.isNew).length;
-    const title = banner === 'divine' ? 'Invocación Divina' : banner === 'event' ? 'Gacha del Dios Samil' : 'Invocación Estelar';
+    const title = banner === 'divine' ? 'Invocación Divina' : banner === 'event' ? 'Gacha del Dios Samil' : banner === 'triple-x' ? 'Invocación Triple X' : 'Invocación Estelar';
     const subtitle = banner === 'divine'
       ? 'El cielo ha escuchado tu llamada.'
       : banner === 'event'
         ? 'El santuario carmesí responde a tu ofrenda.'
-        : 'Las estrellas han elegido a tus nuevos aliados.';
-    const portalLabel = banner === 'divine' ? '☀ PORTAL DIVINO' : banner === 'event' ? '☠ EVENTO · DEMONIOS VS ÁNGELES' : '✦ PORTAL ESTELAR';
+        : banner === 'triple-x' ? 'Los campeones de Triple X responden a tu llamada.' : 'Las estrellas han elegido a tus nuevos aliados.';
+    const portalLabel = banner === 'divine' ? '☀ PORTAL DIVINO' : banner === 'event' ? '☠ EVENTO · DEMONIOS VS ÁNGELES' : banner === 'triple-x' ? '✕ PORTAL TRIPLE X' : '✦ PORTAL ESTELAR';
     const hasSamil = results.some(r => r.hero.id === 'samil');
     const cards = results.map((r, i) => {
       const cls = r.hero.id === 'samil' ? ' samil-result' : '';
@@ -2765,6 +2828,8 @@
     let type = 'basic', mult = 1;
     if (h.energy >= 100 && h.act >= 2) { type = 'ult'; mult = 2.55; h.energy = 0; }
     else if (h.act % 3 === 0) { type = 'skill'; mult = 1.58; }
+    if (type === 'skill' && h.skill.mult) mult = h.skill.mult;
+    if (type === 'ult' && h.ult.mult) mult = h.ult.mult;
     h.lastAct = type;
 
     // Sinergia Samil–Ter: Samil gana 10% de ataque y Ter 35% de curación.

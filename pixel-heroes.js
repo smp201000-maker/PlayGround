@@ -779,7 +779,8 @@
       tanjiro2: 'checkered-soul', shoto: 'split-twin', bakugo: 'grenade-spike', denji: 'chain-heart', makima: 'control-braid',
       power: 'blood-bangs', kyojuro: 'sun-braid', rengoku: 'sun-braid', deku: 'green-freckles',
       ter: 'gentle-wings', micael: 'solar-shield', uriel: 'sun-blade', gabriela: 'wind-ribbon', rafaela: 'hope-veil',
-      cael: 'ice-comet', belzeth: 'abyss-crown', lilith: 'violet-curl', asmodeo: 'ember-horns', mammon: 'gold-crown', onyx: 'night-blade'
+      cael: 'ice-comet', belzeth: 'abyss-crown', lilith: 'violet-curl', asmodeo: 'ember-horns', mammon: 'gold-crown', onyx: 'night-blade',
+      nocthys: 'eclipse-veil', aurelia: 'golden-diadem', scarlet: 'scarlet-tassel', nyx: 'void-buns'
     };
     return signatures[id] || 'legacy';
   }
@@ -819,6 +820,19 @@
       p.rect(20, 7, 8, 2, cfg.outfit2);
     } else if (sig === 'night-blade') {
       p.poly([[31, 7], [35, 2], [34, 12]], dark); p.rect(32, 10, 1, 8, accent); p.rect(10, 23, 4, 2, cfg.outfitDark);
+    } else if (sig === 'eclipse-veil') {
+      p.poly([[12, 7], [8, 14], [13, 24], [16, 15]], cfg.hair); p.rect(14, 8, 2, 12, cfg.hairHi);
+      p.ellipse(31, 20, 5, 2, cfg.aura2); p.rect(30, 19, 3, 1, accent);
+    } else if (sig === 'golden-diadem') {
+      p.poly([[18, 8], [20, 3], [23, 7], [24, 1], [27, 7], [30, 3], [29, 9]], accent);
+      p.rect(20, 7, 8, 1, cfg.aura2); p.poly([[15, 26], [19, 23], [21, 27], [17, 30]], cfg.outfit2);
+    } else if (sig === 'scarlet-tassel') {
+      p.poly([[31, 9], [35, 8], [39, 13], [34, 15]], cfg.hairHi); p.rect(34, 14, 2, 8, accent);
+      p.rect(32, 21, 4, 2, cfg.hair); p.rect(16, 24, 1, 7, glow);
+    } else if (sig === 'void-buns') {
+      p.ellipse(14, 7, 5, 4, cfg.hair); p.ellipse(34, 7, 5, 4, cfg.hair);
+      p.ellipse(13, 7, 2, 2, cfg.hairHi); p.ellipse(35, 7, 2, 2, cfg.hairHi);
+      p.rect(22, 11, 4, 1, cfg.aura2); p.rect(29, 24, 3, 7, cfg.outfitDark);
     } else if (sig === 'gentle-wings') {
       // Ter: pares de alas-curvas pequeñas, suaves y centradas en su capa de sanador.
       p.poly([[14, 9], [8, 7], [4, 13], [10, 16], [14, 14]], cfg.aura2);

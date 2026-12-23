@@ -390,6 +390,34 @@
       trim: '#8ce8ff', hairStyle: 'whiteSpiky', outfitStyle: 'ninja', accessory: 'horns', weapon: 'claws',
       scars: ['cheek'], quote: 'La noche caza contigo.'
     },
+    nocthys: {
+      name: 'Nocthys', element: 'Oscuridad', aura: '#7b5cff', aura2: '#d8cfff',
+      skin: '#c9a18f', skinShade: '#93705f', hair: '#17152a', hairHi: '#4f477e',
+      eye: '#b8a4ff', outfit: '#20213b', outfitDark: '#0d0d1d', outfit2: '#37345f',
+      trim: '#bdaeff', hairStyle: 'longStraight', outfitStyle: 'coat', accessory: 'horns', weapon: 'voidBlade',
+      scars: ['cheek'], quote: 'No tengo miedo a la oscuridad; le he puesto un nombre.'
+    },
+    aurelia: {
+      name: 'Aurelia', element: 'Luz', aura: '#ffd36b', aura2: '#fff7c7',
+      skin: '#f1c4a5', skinShade: '#c28d70', hair: '#b87835', hairHi: '#ffe39a',
+      eye: '#d79a3e', outfit: '#f2dda2', outfitDark: '#9a7040', outfit2: '#d9b85e',
+      trim: '#fff1aa', hairStyle: 'longStraight', outfitStyle: 'divineArmor', accessory: 'crown', weapon: 'divineSpear',
+      scars: [], quote: 'El amanecer no espera permiso: ocupa el horizonte.'
+    },
+    scarlet: {
+      name: 'Scarlet', element: 'Fuego', aura: '#ff4f68', aura2: '#ffb85c',
+      skin: '#edb291', skinShade: '#bd795e', hair: '#8e1f38', hairHi: '#e85a70',
+      eye: '#7d2638', outfit: '#a62f45', outfitDark: '#581724', outfit2: '#2a1d28',
+      trim: '#ffb45c', hairStyle: 'ponytail', outfitStyle: 'battleDress', accessory: 'ribbon', weapon: 'katana',
+      scars: ['cheek'], quote: 'Una herida abierta solo recuerda dónde cortar.'
+    },
+    nyx: {
+      name: 'Nyx', element: 'Vacío', aura: '#66cfff', aura2: '#e3d5ff',
+      skin: '#c6a58f', skinShade: '#94735f', hair: '#25243a', hairHi: '#7773a6',
+      eye: '#79d4ed', outfit: '#292c4a', outfitDark: '#151728', outfit2: '#8a72b8',
+      trim: '#9fe8ff', hairStyle: 'buns', outfitStyle: 'mage', accessory: 'visor', weapon: 'staff',
+      scars: [], quote: 'Calla. Incluso las estrellas tienen secretos.'
+    },
     nubesita: {
       name: 'Nubesita', element: 'Viento', aura: '#fff4b8', aura2: '#bdeaff',
       skin: '#f4c9b0', skinShade: '#ca8f73', hair: '#d8edf5', hairHi: '#ffffff',
