@@ -1697,71 +1697,131 @@
     return canvas;
   }
 
-  /* ---------- retrato completo ---------- */
-  function drawPortrait(ctx, w, h, id, opts) {
-    opts = opts || {};
-    const cfg = getCfg(id);
-    const awakened = !!opts.awakened && !!cfg.divine;
-    const entry = getSprite(id, awakened);
-    const aura = awakened ? DEMON.aura : cfg.aura;
-    const aura2 = awakened ? DEMON.aura2 : cfg.aura2;
-    const trim = awakened ? DEMON.trim : cfg.trim;
-    ctx.imageSmoothingEnabled = false;
-    // Las cartas comparten un campo violeta para que las siluetas tengan lectura uniforme.
-    ctx.fillStyle = awakened ? '#392044' : '#343b83';
-    ctx.fillRect(0, 0, w, h);
-    ctx.imageSmoothingEnabled = false;
-
-    const psize = Math.max(1, Math.floor(Math.min((w * 0.9) / PIX_W, (h * 0.86) / PIX_H)));
-    const sw = PIX_W * psize, sh = PIX_H * psize;
-    const hx = Math.round((w - sw) / 2);
-    const hy = Math.round(h * 0.905 - sh);
-
-    // Cuadrícula discreta y bloques de luz: textura de carta sin competir con el personaje.
+  /* ---------- retrato humano realista, pintado y anatómico ---------- */
+  function realisticHair(ctx, cfg, cx, cy, s, aw, id) {
+    const rnd = seeded('hair-' + id);
     ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = '#171d57';
-    const cell = Math.max(12, Math.round(Math.min(w, h) / 18));
-    for (let gy = 0; gy < h; gy += cell) {
-      for (let gx = (Math.floor(gy / cell) % 2) * cell; gx < w; gx += cell * 2) {
-        ctx.fillRect(gx, gy, cell, 2);
-      }
-    }
-    ctx.globalAlpha = 0.58;
-    ctx.fillStyle = awakened ? '#b54a70' : '#727be0';
-    const bgRnd = seeded('card-bg-' + id + (awakened ? '-aw' : ''));
-    for (let i = 0; i < 10; i++) {
-      const gx = Math.floor(bgRnd() * Math.max(1, Math.floor(w / cell))) * cell;
-      const gy = Math.floor(bgRnd() * Math.max(1, Math.floor(h / cell))) * cell;
-      ctx.fillRect(gx, gy, Math.max(2, cell >> 2), Math.max(2, cell >> 2));
+    ctx.fillStyle = aw ? DEMON.hairTip : cfg.hair;
+    ctx.beginPath();
+    ctx.moveTo(cx - 53*s, cy - 30*s);
+    ctx.bezierCurveTo(cx - 62*s, cy - 92*s, cx - 34*s, cy - 125*s, cx, cy - 132*s);
+    ctx.bezierCurveTo(cx + 46*s, cy - 124*s, cx + 66*s, cy - 82*s, cx + 55*s, cy - 24*s);
+    ctx.bezierCurveTo(cx + 42*s, cy - 48*s, cx + 31*s, cy - 82*s, cx - 8*s, cy - 98*s);
+    ctx.bezierCurveTo(cx - 38*s, cy - 82*s, cx - 45*s, cy - 48*s, cx - 53*s, cy - 30*s);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = cfg.hairHi || cfg.hair;
+    ctx.globalAlpha = 0.62;
+    for (let i = 0; i < 7; i++) {
+      const lx = cx - 38*s + i*12*s;
+      ctx.beginPath();
+      ctx.moveTo(lx, cy - 112*s);
+      ctx.quadraticCurveTo(lx + (rnd()-0.5)*24*s, cy - 70*s, lx + 8*s, cy - 28*s);
+      ctx.quadraticCurveTo(lx - 6*s, cy - 58*s, lx - 12*s, cy - 104*s);
+      ctx.fill();
     }
     ctx.restore();
-
-    // Silueta más alta y compacta, como en las tarjetas pixeladas de referencia.
-    ctx.save();
-    ctx.shadowColor = hexToRgba(aura, awakened ? 0.5 : 0.32);
-    ctx.shadowBlur = Math.max(3, Math.round(psize * 1.15));
-    if (entry.canvas) ctx.drawImage(entry.canvas, hx, hy - Math.round(h * 0.018), sw, sh);
-    else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, hx, hy - Math.round(h * 0.018), psize);
-    ctx.restore();
-
-    // destellos delante del héroe
-    const rnd = seeded('fg-' + id + (awakened ? '-aw' : ''));
-    ctx.save();
-    const sparkCount = awakened ? 12 : 8;
-    for (let i = 0; i < sparkCount; i++) {
-      const fx = hx + Math.floor(rnd() * PIX_W) * psize;
-      const fy = hy + Math.floor(8 + rnd() * 38) * psize;
-      if (fx < 0 || fx > w - psize || fy < 0 || fy > h - psize) continue;
-      ctx.globalAlpha = 0.45 + rnd() * 0.4;
-      ctx.fillStyle = i % 2 ? aura2 : trim;
-      ctx.fillRect(fx, fy, psize, psize);
-    }
-    ctx.restore();
-    ctx.imageSmoothingEnabled = false;
   }
 
-  /* ---------- sprite de combate / aventura ---------- */
+  function drawPortrait(ctx, w, h, id, opts) {
+    opts = opts || {};
+    const cfg = getCfg(id), aw = !!opts.awakened && !!cfg.divine;
+    const aura = aw ? DEMON.aura : cfg.aura, aura2 = aw ? DEMON.aura2 : cfg.aura2;
+    const s = Math.min(w / 320, h / 400);
+    const cx = w * 0.5, cy = h * 0.69;
+    ctx.imageSmoothingEnabled = true;
+
+    const bg = ctx.createRadialGradient(cx, h*.38, 10*s, cx, h*.42, w*.58);
+    bg.addColorStop(0, aw ? '#7a385c' : '#7588bd');
+    bg.addColorStop(.52, aw ? '#3a1832' : '#303f78');
+    bg.addColorStop(1, '#090d1c');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+
+    ctx.save(); ctx.globalAlpha = .28; ctx.strokeStyle = aura2; ctx.lineWidth = Math.max(1,2*s);
+    for (let i=0;i<9;i++) { ctx.beginPath(); ctx.arc(cx,cy, (58+i*19)*s, -2.2, .5); ctx.stroke(); }
+    ctx.restore();
+
+    ctx.save(); ctx.globalAlpha=.5;
+    const halo = ctx.createRadialGradient(cx, cy-95*s, 5*s, cx, cy-95*s, 115*s);
+    halo.addColorStop(0,hexToRgba(aura,.42)); halo.addColorStop(1,hexToRgba(aura,0));
+    ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy-95*s,115*s,0,TAU); ctx.fill(); ctx.restore();
+
+    ctx.save(); ctx.translate(cx,cy); ctx.scale(s,s);
+    ctx.fillStyle = cfg.outfitDark || '#1a2038';
+    ctx.beginPath(); ctx.moveTo(-92,-5); ctx.bezierCurveTo(-78,48,-48,62,-38,98); ctx.lineTo(38,98); ctx.bezierCurveTo(48,62,78,48,92,-5); ctx.bezierCurveTo(48,-20,34,-32,0,-34); ctx.bezierCurveTo(-34,-32,-48,-20,-92,-5); ctx.fill();
+
+    ctx.fillStyle = cfg.outfit || '#65749a';
+    ctx.beginPath(); ctx.moveTo(-68,4); ctx.quadraticCurveTo(-42,28,-34,86); ctx.lineTo(34,86); ctx.quadraticCurveTo(42,28,68,4); ctx.bezierCurveTo(35,-10,20,-16,0,-18); ctx.bezierCurveTo(-20,-16,-35,-10,-68,4); ctx.fill();
+
+    ctx.fillStyle = cfg.trim || '#d9c8a1';
+    ctx.beginPath(); ctx.moveTo(-18,-15); ctx.lineTo(18,-15); ctx.lineTo(30,45); ctx.lineTo(0,72); ctx.lineTo(-30,45); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=cfg.outfit2||'#e4edf4'; ctx.beginPath(); ctx.moveTo(-10,-12); ctx.lineTo(10,-12); ctx.lineTo(16,18); ctx.lineTo(0,30); ctx.lineTo(-16,18); ctx.closePath(); ctx.fill();
+
+    realisticHair(ctx,cfg,0,-92,1,aw,id);
+
+    ctx.fillStyle=cfg.skinShade||'#b77f65';
+    ctx.beginPath(); ctx.ellipse(-8,-58,51,66,-.03,0,TAU); ctx.fill();
+    const skin=ctx.createRadialGradient(-17,-82,4,0,-55,74);
+    skin.addColorStop(0,'#fff0de'); skin.addColorStop(.38,cfg.skin||'#d8a487'); skin.addColorStop(1,cfg.skinShade||'#a96f58');
+    ctx.fillStyle=skin;
+    ctx.beginPath(); ctx.moveTo(-49,-82); ctx.bezierCurveTo(-49,-18,-36,5,0,12); ctx.bezierCurveTo(36,5,49,-18,49,-82); ctx.bezierCurveTo(45,-120,27,-136,0,-140); ctx.bezierCurveTo(-28,-136,-45,-120,-49,-82); ctx.fill();
+
+    ctx.fillStyle=cfg.hair||'#202436';
+    ctx.beginPath(); ctx.moveTo(-50,-91); ctx.bezierCurveTo(-44,-132,-20,-148,16,-143); ctx.bezierCurveTo(43,-138,54,-113,49,-80); ctx.quadraticCurveTo(29,-102,0,-105); ctx.quadraticCurveTo(-28,-102,-50,-91); ctx.fill();
+
+    ctx.strokeStyle='#6f3f37'; ctx.lineWidth=1.4; ctx.globalAlpha=.75;
+    ctx.beginPath(); ctx.moveTo(-34,-62); ctx.quadraticCurveTo(-20,-68,-8,-62); ctx.moveTo(8,-62); ctx.quadraticCurveTo(22,-68,34,-62); ctx.stroke(); ctx.globalAlpha=1;
+    ctx.fillStyle=cfg.eye||'#314d63';
+    ctx.beginPath(); ctx.ellipse(-21,-57,8,4.2,0,0,TAU);ctx.ellipse(21,-57,8,4.2,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#10131d'; ctx.beginPath();ctx.arc(-20,-57,2.2,0,TAU);ctx.arc(20,-57,2.2,0,TAU);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath();ctx.arc(-22,-59,1,0,TAU);ctx.arc(18,-59,1,0,TAU);ctx.fill();
+
+    ctx.strokeStyle='#9a6257'; ctx.lineWidth=1.7;
+    ctx.beginPath();ctx.moveTo(-13,-48);ctx.quadraticCurveTo(-7,-42,-1,-49);ctx.quadraticCurveTo(1,-43,7,-49);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-18,-28);ctx.quadraticCurveTo(0,-18,18,-28);ctx.stroke();
+
+    if (cfg.scars && cfg.scars.length) { ctx.strokeStyle='rgba(103,45,48,.72)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-38,-39);ctx.lineTo(-22,-24);ctx.stroke(); }
+    if (cfg.accessory==='bandana'||cfg.accessory==='leaf') {ctx.fillStyle=aura2;ctx.fillRect(-50,-104,100,7);}
+    ctx.restore();
+
+    const vig=ctx.createRadialGradient(cx,cy,Math.min(w,h)*.12,cx,cy,Math.max(w,h)*.62);
+    vig.addColorStop(.55,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(4,7,18,.62)');ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
+  }
+
+  /* ---------- sprite de combate / aventura, proporciones humanas ---------- */
+  function drawRealisticChibi(ctx, cfg, id, sc, aw, t, phase, attack, action) {
+    const aura=aw?DEMON.aura:cfg.aura, aura2=aw?DEMON.aura2:cfg.aura2;
+    ctx.save();
+    ctx.translate(0, attack>0 ? Math.sin(attack*Math.PI)*-5*sc : 0);
+
+    // piernas y botas: silueta adulta, no chibi
+    ctx.fillStyle=cfg.outfitDark||'#19223a';
+    ctx.beginPath();ctx.moveTo(-13*sc,-34*sc);ctx.lineTo(-2*sc,-34*sc);ctx.lineTo(-5*sc,-8*sc);ctx.lineTo(-18*sc,-8*sc);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(2*sc,-34*sc);ctx.lineTo(13*sc,-34*sc);ctx.lineTo(18*sc,-8*sc);ctx.lineTo(5*sc,-8*sc);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#111521';ctx.beginPath();ctx.ellipse(-12*sc,-5*sc,9*sc,3*sc,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(12*sc,-5*sc,9*sc,3*sc,0,0,TAU);ctx.fill();
+
+    // torso y vestimenta
+    ctx.fillStyle=cfg.outfit||'#53627a';
+    ctx.beginPath();ctx.moveTo(-20*sc,-66*sc);ctx.quadraticCurveTo(-24*sc,-42*sc,-16*sc,-30*sc);ctx.lineTo(16*sc,-30*sc);ctx.quadraticCurveTo(24*sc,-42*sc,20*sc,-66*sc);ctx.quadraticCurveTo(0,-74*sc,-20*sc,-66*sc);ctx.fill();
+    ctx.fillStyle=cfg.outfit2||'#dde6ef';ctx.beginPath();ctx.moveTo(-7*sc,-68*sc);ctx.lineTo(7*sc,-68*sc);ctx.lineTo(11*sc,-34*sc);ctx.lineTo(0,-29*sc);ctx.lineTo(-11*sc,-34*sc);ctx.closePath();ctx.fill();
+
+    // brazos con pose dinámica
+    ctx.strokeStyle=cfg.skin||'#d5a181';ctx.lineCap='round';ctx.lineWidth=8*sc;
+    ctx.beginPath();ctx.moveTo(-18*sc,-60*sc);ctx.quadraticCurveTo(-31*sc,-48*sc,-29*sc,-30*sc);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(18*sc,-60*sc);ctx.quadraticCurveTo((27+attack*18)*sc,-48*sc,(31+attack*26)*sc,-58*sc);ctx.stroke();
+
+    // cuello y cabeza
+    ctx.fillStyle=cfg.skinShade||'#aa745d';ctx.fillRect(-6*sc,-76*sc,12*sc,12*sc);
+    ctx.fillStyle=cfg.skin||'#dda989';
+    ctx.beginPath();ctx.ellipse(0,-88*sc,15*sc,19*sc,0,0,TAU);ctx.fill();
+    ctx.fillStyle=cfg.hair||'#202436';
+    ctx.beginPath();ctx.moveTo(-15*sc,-96*sc);ctx.bezierCurveTo(-13*sc,-112*sc,12*sc,-114*sc,15*sc,-96*sc);ctx.quadraticCurveTo(5*sc,-102*sc,-15*sc,-96*sc);ctx.fill();
+    ctx.fillStyle=cfg.eye||'#314d63';ctx.beginPath();ctx.ellipse(-5*sc,-88*sc,2*sc,1*sc,0,0,TAU);ctx.ellipse(5*sc,-88*sc,2*sc,1*sc,0,0,TAU);ctx.fill();
+
+    if(cfg.scars&&cfg.scars.length){ctx.strokeStyle='rgba(116,51,55,.8)';ctx.lineWidth=1*sc;ctx.beginPath();ctx.moveTo(-11*sc,-82*sc);ctx.lineTo(-5*sc,-78*sc);ctx.stroke();}
+    ctx.restore();
+  }
+
   function drawChibi(ctx, id, x, y, scale, t, facing, opts) {
     opts = opts || {};
     const cfg = getCfg(id);
@@ -1836,12 +1896,12 @@
       ctx.restore();
     }
 
-    // borde suavizado del sprite en combate
+    // Figura humana suavizada en combate (sin cuadrícula ni escalado de píxel).
     ctx.save();
+    ctx.imageSmoothingEnabled = true;
     ctx.shadowColor = hexToRgba(aura, awakened ? 0.75 : 0.55);
-    ctx.shadowBlur = Math.max(3, psize * (awakened ? 2.1 : 1.5));
-    if (entry.canvas) ctx.drawImage(entry.canvas, -24 * psize, -52 * psize, 48 * psize, 54 * psize);
-    else drawPixels(ctx, entry.pixels, PIX_W, PIX_H, -24 * psize, -52 * psize, psize);
+    ctx.shadowBlur = Math.max(3, psize * (awakened ? 2.1 : 1.2));
+    drawRealisticChibi(ctx, cfg, id, sc, awakened, t, phase, attack, action);
     ctx.restore();
 
     if (awakened) {

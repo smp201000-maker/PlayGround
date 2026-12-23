@@ -607,7 +607,7 @@
     daily: { date: '', login: 1, wins: 0, summons: 0, stages: 0, bosses: 0, claimed: {} },
     shop: { dailyClaimed: false, bought: {} },
     sound: true,
-    artStyle: '25d'
+    artStyle: 'realistic'
   };
 
   let state = loadState();
@@ -682,7 +682,7 @@
     s.prestige = clamp(Math.floor(Number(s.prestige) || 0), 0, PRESTIGE_MAX);
     s.daily = Object.assign({ date: '', login: 1, wins: 0, summons: 0, stages: 0, bosses: 0, claimed: {} }, raw.daily || {});
     s.shop = Object.assign({ dailyClaimed: false, bought: {} }, raw.shop || {});
-    s.artStyle = ['25d', 'side-gacha', 'big-head', 'small-head'].includes(raw.artStyle) ? raw.artStyle : '25d';
+    s.artStyle = 'realistic';
     return s;
   }
 
@@ -3473,14 +3473,9 @@
             <div><b style="display:block;color:#fff;">Sonido</b><small style="color:#9fb1d4;">Activa o desactiva efectos y música.</small></div>
             <button class="secondary-gold" id="settings-sound" type="button">${s.sound ? '♪ Activado' : '× Silenciado'}</button>
           </div>
-          <div class="settings-row" style="display:grid;gap:10px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
-            <div><b style="display:block;color:#fff;">Personificación de diseños</b><small style="color:#9fb1d4;">Estilo artístico global para retratos, gacha y lienzos.</small></div>
-            <select id="settings-art-style" aria-label="Personificación de diseños" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(140,175,240,.22);background:#11172a;color:#fff;font-weight:700;">
-              <option value="25d" ${s.artStyle === '25d' ? 'selected' : ''}>2.5D</option>
-              <option value="side-gacha" ${s.artStyle === 'side-gacha' ? 'selected' : ''}>Gacha lateral</option>
-              <option value="big-head" ${s.artStyle === 'big-head' ? 'selected' : ''}>Cabezas grandes</option>
-              <option value="small-head" ${s.artStyle === 'small-head' ? 'selected' : ''}>Cabezas pequeñas</option>
-            </select>
+          <div class="settings-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
+            <div><b style="display:block;color:#fff;">Diseño artístico</b><small style="color:#9fb1d4;">Retratos y batalla con personajes humanos realistas y proporciones naturales.</small></div>
+            <div id="settings-art-style" style="flex:none;padding:8px 10px;border-radius:999px;border:1px solid rgba(125,240,250,.25);background:rgba(125,240,250,.08);color:#bdf8ff;font-size:11px;font-weight:800;">REALISTA</div>
           </div>
           <div class="settings-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(140,175,240,.16);border-radius:14px;background:rgba(18,24,44,.72);">
             <div><b style="display:block;color:#fff;">Tienda</b><small style="color:#9fb1d4;">Compras y recursos ocasionales.</small></div>
@@ -3499,7 +3494,8 @@
       </div>
     `);
     $('#settings-sound').onclick = () => { state.sound = !state.sound; save(); updateChrome(); openSettings(); if (state.sound) AudioEngine.sfx('click'); }; 
-    $('#settings-art-style').onchange = (e) => { state.artStyle = e.target.value; save(); paintPortraits(); if (window.NeonArt?.setArtStyle) window.NeonArt.setArtStyle(state.artStyle); AudioEngine.sfx('click'); };
+    state.artStyle = 'realistic';
+    if (window.NeonArt?.setArtStyle) window.NeonArt.setArtStyle('realistic');
     $('#settings-shop').onclick = () => { closeModal(); navigate('shop'); AudioEngine.sfx('click'); };
     $('#settings-prestige').onclick = () => { closeModal(); openPrestigeModal(); AudioEngine.sfx('click'); };
     $('#settings-worlds').onclick = () => { closeModal(); navigate('worlds'); AudioEngine.sfx('click'); };
