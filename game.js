@@ -1714,6 +1714,35 @@
     renderPrestigeModal();
   }
 
+  function unlockTripleXPersonal() {
+    const ids = ['nocthys', 'aurelia', 'scarlet', 'nyx'];
+    let added = 0;
+
+    ids.forEach(id => {
+      const hero = HERO_BY_ID[id];
+      if (!hero) return;
+      if (!state.owned[id]) {
+        state.owned[id] = {
+          level: 1,
+          xp: 0,
+          stars: hero.stars,
+          ascension: 0,
+          shards: 0,
+          awakened: false
+        };
+        added++;
+      }
+    });
+
+    save();
+    updateChrome();
+    rerenderCurrentView();
+
+    toast(added
+      ? `✓ Triple X desbloqueado: ${ids.map(id => HERO_BY_ID[id].name).join(', ')}`
+      : '✓ Nocthys, Aurelia, Scarlet y Nyx ya están en tu colección', 'reward');
+  }
+
   function renderCollection() {
     const ownedCount = Object.keys(state.owned).filter(id => HERO_BY_ID[id]).length;
     const divineOwned = state.owned.samil ? 1 : 0;
@@ -1725,7 +1754,10 @@
           <h1>Colección</h1>
           <p>Reúne héroes de todos los universos, súbelos al nivel 100, asciéndelos hasta 10 estrellas y descubre sus awakened.</p>
         </div>
-        <button class="ghost-btn" data-view="summon">IR A INVOCAR <b>✧</b></button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ghost-btn" id="unlock-triple-x">DESBLOQUEAR TRIPLE X</button>
+          <button class="ghost-btn" data-view="summon">IR A INVOCAR <b>✧</b></button>
+        </div>
       </div>
       <div class="collection-stats">
         <div class="mini-stat"><small>HÉROES OBTENIDOS</small><strong>${ownedCount}<span>/${HEROES.length}</span></strong></div>
@@ -1775,6 +1807,12 @@
     $('#collection-sort').onchange = (e) => { collectionSort = e.target.value; renderGrid(); };
     const prestigeBtn = $('#open-prestige');
     if (prestigeBtn) prestigeBtn.onclick = () => { AudioEngine.sfx('click'); openPrestigeModal(); };
+
+    const unlockTripleX = $('#unlock-triple-x');
+    if (unlockTripleX) unlockTripleX.onclick = () => {
+      AudioEngine.sfx('click');
+      unlockTripleXPersonal();
+    };
   }
 
   function rerenderCurrentView() {
