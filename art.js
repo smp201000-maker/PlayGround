@@ -1563,13 +1563,17 @@
   }
 
   function drawPortrait(ctx, w, h, id, opts) {
-    if (window.NeonPixel && window.NeonPixel.drawPortrait) return window.NeonPixel.drawPortrait(ctx, w, h, id, opts || {});
-    return drawLegacyPortrait(ctx, w, h, id, opts || {});
+    if (window.NeonPixel && window.NeonPixel.drawPortrait) {
+      window.NeonPixel.drawPortrait(ctx, w, h, id, opts || {});
+    }
   }
 
   function drawChibi(ctx, id, x, y, scale, t, facing, opts) {
-    if (window.NeonPixel && window.NeonPixel.drawChibi) return window.NeonPixel.drawChibi(ctx, id, x, y, scale, t, facing, opts || {});
-    return drawLegacyChibi(ctx, id, x, y, scale, t, facing, opts || {});
+    if (window.NeonPixel && window.NeonPixel.drawRealisticChibi) {
+      window.NeonPixel.drawRealisticChibi(ctx, id, x, y, scale, t, facing, opts || {});
+    } else if (window.NeonPixel && window.NeonPixel.drawChibi) {
+      window.NeonPixel.drawChibi(ctx, id, x, y, scale, t, facing, opts || {});
+    }
   }
 
   function paintPortrait(canvas, id, opts) {
@@ -2013,258 +2017,66 @@
   function drawEnemy(ctx, type, x, y, scale, t, facing, opts) {
     opts = opts || {};
     const cfg = ENEMY_ART[type] || ENEMY_ART.crab;
-    const bob = Math.sin(t * 2.4 + (opts.phase || 0)) * 1.1;
-    const S = 4;
+    const bob = Math.sin(t * 2.4 + (opts.phase || 0)) * 1.25;
     ctx.save();
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = 0.32;
     ctx.fillStyle = '#04070e';
-    ctx.beginPath();
-    ctx.ellipse(x, y + 2, 26 * scale, 6 * scale, 0, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.translate(x, y + bob * scale);
+    ctx.beginPath(); ctx.ellipse(x, y + 3 * scale, 30 * scale, 7 * scale, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(x, y - 46 * scale + bob * scale);
     ctx.scale(facing * scale, scale);
-    const px = (xx, yy, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect((xx - 24) * S, (yy - 54) * S, ww * S, hh * S); };
-    const P = (pts, c) => {
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      pts.forEach(([xx, yy], i) => {
-        const ax = (xx - 24) * S, ay = (yy - 54) * S;
-        if (i === 0) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
-      });
-      ctx.closePath(); ctx.fill();
-    };
-    const E = (xx, yy, r) => {
-      glow(ctx, (xx - 24) * S, (yy - 54) * S, r * 2.2 * S, cfg.eye, 0.7);
-      circle(ctx, (xx - 24) * S, (yy - 54) * S, r * S, cfg.eye);
-      circle(ctx, (xx - 24) * S, (yy - 54) * S, r * 0.45 * S, '#ffffff');
-    };
-    const c1 = cfg.color, c2 = cfg.color2;
 
-    switch (cfg.type) {
-      case 'crab':
-        px(13, 30, 22, 13, c1); px(15, 28, 18, 4, c2); px(11, 33, 4, 8, c1); px(33, 33, 4, 8, c1);
-        P([[11, 35], [2, 29], [4, 38], [11, 41]], c1); P([[37, 35], [46, 29], [44, 38], [37, 41]], c1);
-        P([[2, 29], [0, 35], [4, 34]], c2); P([[46, 29], [48, 35], [44, 34]], c2);
-        px(15, 42, 3, 10, c1); px(21, 42, 3, 10, c1); px(28, 42, 3, 10, c1); px(33, 42, 3, 10, c1);
-        px(18, 24, 2, 6, c1); px(29, 24, 2, 6, c1); E(19, 23, 2.2); E(30, 23, 2.2);
-        P([[17, 28], [15, 21], [19, 25]], c2); P([[31, 28], [33, 21], [29, 25]], c2);
-        px(18, 33, 12, 3, '#ff9b6b'); px(21, 36, 6, 2, '#ffd1a8');
-        break;
-      case 'wolf':
-        px(11, 29, 22, 13, c1); px(12, 27, 19, 4, c2);
-        px(14, 40, 3, 12, c1); px(20, 40, 3, 12, c1); px(28, 40, 3, 12, c1); px(33, 40, 3, 12, c1);
-        px(30, 20, 13, 12, c1); px(32, 18, 9, 4, c2); P([[31, 20], [30, 10], [35, 19]], c1); P([[41, 20], [43, 11], [38, 19]], c1);
-        px(41, 26, 5, 4, c2); px(40, 30, 6, 2, c1); px(41, 31, 2, 2, '#ffffff');
-        E(35, 24, 1.8); E(42, 24, 1.8);
-        P([[11, 31], [2, 24], [5, 32], [1, 36], [10, 38]], c1); px(6, 34, 4, 2, c2);
-        px(15, 33, 3, 4, c2); px(22, 33, 3, 4, c2); px(29, 33, 3, 4, c2);
-        break;
-      case 'tiki':
-        px(15, 22, 18, 28, c1); px(12, 27, 3, 14, c1); px(33, 27, 3, 14, c1);
-        px(13, 20, 22, 15, c1); px(15, 22, 18, 11, c2); px(17, 24, 14, 6, '#3d3528');
-        px(19, 25, 3, 3, cfg.eye); px(27, 25, 3, 3, cfg.eye); px(21, 30, 6, 2, '#3d3528');
-        P([[17, 20], [15, 12], [21, 18]], c2); P([[31, 20], [33, 12], [27, 18]], c2);
-        px(12, 42, 5, 11, c1); px(31, 42, 5, 11, c1);
-        px(18, 34, 12, 3, c2); px(20, 38, 8, 2, '#3d3528');
-        glow(ctx, 0, (18 - 54) * S, 12 * S, cfg.eye, 0.5);
-        break;
-      case 'armor':
-        px(16, 24, 16, 18, c1); px(13, 27, 4, 10, c2); px(31, 27, 4, 10, c2);
-        px(18, 15, 12, 10, c2); px(20, 18, 8, 3, '#202634'); px(21, 19, 2, 1, cfg.eye); px(26, 19, 2, 1, cfg.eye);
-        P([[18, 16], [15, 9], [21, 14]], c2); P([[30, 16], [33, 9], [27, 14]], c2);
-        px(17, 42, 4, 10, c1); px(27, 42, 4, 10, c1);
-        px(33, 22, 2, 24, '#d9e2ec'); px(32, 44, 4, 3, '#c9a45e');
-        P([[15, 23], [8, 18], [11, 33], [17, 35]], c1); P([[33, 23], [40, 18], [37, 33], [31, 35]], c1);
-        E(21, 19, 1.5); E(26, 19, 1.5);
-        break;
-      case 'ghost':
-        P([[14, 20], [12, 34], [14, 46], [18, 42], [22, 48], [26, 42], [31, 48], [34, 40], [34, 24], [30, 16], [18, 16]], c1);
-        px(15, 19, 18, 5, c2); px(17, 24, 14, 4, '#3b5b73');
-        E(20, 27, 2); E(28, 27, 2);
-        px(22, 34, 4, 2, '#3b5b73');
-        P([[14, 28], [6, 24], [8, 34], [15, 36]], c1); P([[34, 28], [42, 24], [40, 34], [33, 36]], c1);
-        px(36, 12, 4, 9, '#f4e3b2'); glow(ctx, (38 - 24) * S, (10 - 54) * S, 10 * S, '#ffcf69', 0.5);
-        dot(ctx, (38 - 24) * S, (10 - 54) * S, 2.6 * S, '#ffcf69');
-        break;
-      case 'butler':
-        px(17, 22, 14, 28, c1); px(15, 24, 3, 12, c2); px(30, 24, 3, 12, c2);
-        px(16, 12, 16, 11, c1); px(18, 14, 12, 5, '#17131f');
-        px(18, 17, 3, 1, cfg.eye); px(27, 17, 3, 1, cfg.eye);
-        px(17, 8, 14, 4, '#17131f'); px(21, 2, 6, 7, '#17131f'); px(18, 8, 12, 2, '#3b2b47');
-        px(18, 50, 4, 3, '#0b0c12'); px(26, 50, 4, 3, '#0b0c12');
-        P([[14, 24], [6, 30], [8, 40], [15, 38]], c1); P([[34, 24], [42, 30], [40, 40], [33, 38]], c1);
-        px(40, 35, 7, 2, '#d9c9a5'); px(41, 32, 5, 3, '#7d4d7f');
-        E(19, 18, 1.4); E(28, 18, 1.4);
-        break;
-      case 'sentinel':
-        px(16, 22, 16, 22, c1); px(18, 14, 12, 11, c2); px(19, 17, 10, 3, '#3b3322');
-        E(21, 18, 1.5); E(26, 18, 1.5);
-        P([[16, 24], [5, 12], [9, 28], [2, 34], [14, 36]], c2); P([[32, 24], [43, 12], [39, 28], [46, 34], [34, 36]], c2);
-        px(17, 44, 5, 9, c1); px(26, 44, 5, 9, c1);
-        px(36, 12, 2, 38, '#ffe29a'); P([[37, 4], [33, 13], [37, 17], [41, 13]], '#fff3b0');
-        px(17, 32, 14, 3, '#ffe29a'); px(20, 38, 8, 2, '#b88b32');
-        break;
-      case 'chimera':
-        px(10, 30, 24, 13, c1); px(12, 42, 3, 10, c1); px(19, 42, 3, 10, c1); px(28, 42, 3, 10, c1); px(34, 42, 3, 10, c1);
-        px(30, 20, 13, 12, c1); px(32, 17, 9, 4, c2); P([[31, 20], [30, 10], [35, 19]], c1); P([[41, 20], [43, 11], [38, 19]], c1);
-        E(35, 24, 1.8); E(42, 24, 1.8); px(41, 30, 5, 2, '#ffffff');
-        P([[10, 32], [1, 24], [4, 34], [0, 38], [9, 40]], c1);
-        P([[14, 28], [9, 17], [19, 25]], c2); E(13, 24, 1.3);
-        P([[24, 27], [26, 17], [30, 25]], c2); E(27, 22, 1.3);
-        px(15, 34, 3, 4, c2); px(23, 34, 3, 4, c2); px(31, 34, 3, 4, c2);
-        break;
-      case 'seraph':
-        px(17, 22, 14, 24, c1); px(18, 14, 12, 11, c2); px(20, 17, 8, 3, '#241b31');
-        E(22, 18, 1.5); E(27, 18, 1.5);
-        P([[17, 24], [3, 10], [8, 26], [0, 31], [13, 35]], c1); P([[31, 24], [45, 10], [40, 26], [48, 31], [35, 35]], c1);
-        P([[17, 24], [7, 16], [12, 28], [5, 33], [16, 34]], c2); P([[31, 24], [41, 16], [36, 28], [43, 33], [32, 34]], c2);
-        px(17, 44, 5, 9, c1); px(26, 44, 5, 9, c1);
-        px(35, 14, 2, 34, '#e0c7ff'); P([[36, 6], [32, 15], [36, 19], [40, 15]], '#fff3c4');
-        break;
-      case 'drone':
-        px(17, 20, 14, 14, c1); px(19, 18, 10, 4, c2); px(15, 24, 18, 3, '#2a3346');
-        E(24, 26, 3); px(21, 30, 6, 2, '#1a2231');
-        px(8, 18, 6, 2, c2); px(34, 18, 6, 2, c2); px(10, 15, 2, 4, c1); px(36, 15, 2, 4, c1);
-        ctx.save(); ctx.strokeStyle = c2 + '99'; ctx.lineWidth = 1.5 * S; ctx.beginPath(); ctx.ellipse(0, (16 - 54) * S, 16 * S, 4 * S, 0, 0, TAU); ctx.stroke(); ctx.restore();
-        px(23, 34, 2, 8, c2); P([[24, 42], [21, 48], [27, 48]], c1);
-        break;
-      case 'hound':
-        px(10, 30, 24, 12, c1); px(12, 27, 20, 4, c2);
-        px(14, 40, 3, 11, c1); px(21, 40, 3, 11, c1); px(28, 40, 3, 11, c1); px(34, 40, 3, 11, c1);
-        px(30, 22, 13, 11, c1); px(33, 20, 8, 4, c2); P([[31, 22], [29, 13], [36, 21]], c1); P([[42, 22], [44, 14], [39, 21]], c1);
-        E(35, 26, 1.7); E(42, 26, 1.7); px(41, 31, 5, 2, '#ffffff');
-        px(16, 32, 6, 2, c2); px(25, 32, 6, 2, c2); px(13, 34, 3, 2, '#ff6bc7');
-        P([[10, 32], [2, 26], [5, 34], [1, 38], [10, 40]], c1);
-        break;
-      case 'mech':
-        px(13, 20, 22, 25, c1); px(10, 24, 4, 16, c2); px(34, 24, 4, 16, c2);
-        px(16, 12, 16, 11, c2); px(18, 15, 12, 3, '#1b2130'); E(21, 16, 1.5); E(28, 16, 1.5);
-        px(16, 45, 6, 8, c1); px(26, 45, 6, 8, c1);
-        px(18, 28, 12, 9, '#1a2130'); glow(ctx, 0, (32 - 54) * S, 14 * S, cfg.eye, 0.7); circle(ctx, 0, (32 - 54) * S, 4 * S, cfg.eye);
-        px(36, 22, 7, 5, c2); px(38, 22, 4, 12, c2); px(39, 33, 2, 2, cfg.eye);
-        px(11, 36, 5, 3, '#8a9bb5'); px(32, 36, 5, 3, '#8a9bb5');
-        break;
-      case 'demon':
-        px(16, 22, 16, 25, c1); px(18, 14, 12, 10, c2); px(19, 17, 10, 3, '#2d1118');
-        E(22, 18, 1.6); E(27, 18, 1.6);
-        P([[17, 16], [12, 5], [22, 13]], '#2d1118'); P([[31, 16], [36, 5], [26, 13]], '#2d1118');
-        px(15, 24, 4, 14, c1); px(29, 24, 4, 14, c1); P([[15, 38], [11, 44], [18, 42]], c2); P([[33, 38], [37, 44], [30, 42]], c2);
-        px(17, 45, 5, 8, c1); px(26, 45, 5, 8, c1);
-        P([[20, 27], [24, 30], [28, 27]], '#2d1118'); px(22, 30, 4, 2, '#ffcf69');
-        px(18, 34, 12, 2, '#ff6b4a');
-        break;
-      case 'gargoyle':
-        px(15, 26, 18, 18, c1); px(17, 18, 14, 10, c2); px(19, 21, 10, 3, '#2c1a1c');
-        E(21, 22, 1.5); E(27, 22, 1.5);
-        P([[16, 20], [12, 10], [22, 17]], c1); P([[32, 20], [36, 10], [26, 17]], c1);
-        P([[15, 27], [2, 18], [6, 33], [0, 38], [13, 40]], c1); P([[33, 27], [46, 18], [42, 33], [48, 38], [35, 40]], c2);
-        px(14, 44, 5, 9, c1); px(29, 44, 5, 9, c1);
-        px(19, 34, 10, 2, '#8a5a5a'); px(21, 37, 6, 2, '#3a2022');
-        break;
-      case 'abyss':
-        ctx.save();
-        ctx.globalAlpha = 0.5;
-        for (let i = 0; i < 6; i++) {
-          const a = i * 1.05 + t * 0.2;
-          ctx.strokeStyle = c2;
-          ctx.lineWidth = 3 * S;
-          ctx.beginPath();
-          ctx.moveTo(0, (34 - 54) * S);
-          ctx.quadraticCurveTo(Math.cos(a) * 20 * S, (34 + Math.sin(a) * 12 - 54) * S, Math.cos(a) * 28 * S, (50 + Math.sin(a) * 8 - 54) * S);
-          ctx.stroke();
-        }
-        ctx.restore();
-        circle(ctx, 0, (32 - 54) * S, 16 * S, c1);
-        circle(ctx, 0, (32 - 54) * S, 12 * S, '#1a1026');
-        glow(ctx, 0, (32 - 54) * S, 20 * S, cfg.eye, 0.7);
-        circle(ctx, 0, (32 - 54) * S, 7 * S, cfg.eye);
-        circle(ctx, 0, (32 - 54) * S, 3 * S, '#1a1026');
-        circle(ctx, -4 * S, (27 - 54) * S, 1.5 * S, '#ffffff');
-        break;
-      case 'wisp':
-        glow(ctx, 0, (28 - 54) * S, 18 * S, c2, 0.6);
-        P([[24, 12], [16, 28], [20, 40], [24, 46], [28, 40], [32, 28]], c1);
-        P([[24, 20], [20, 32], [24, 38], [28, 32]], c2);
-        E(24, 30, 2);
-        break;
-      case 'mushroom':
-        px(18, 30, 12, 18, c1); px(14, 18, 20, 13, c2); px(12, 22, 24, 5, c1);
-        px(17, 20, 4, 4, '#e8d8ff'); px(25, 19, 5, 5, '#e8d8ff'); px(22, 24, 3, 3, '#e8d8ff');
-        E(21, 35, 1.4); E(27, 35, 1.4); px(22, 39, 4, 1, '#3d2a4d');
-        px(15, 46, 5, 7, c1); px(28, 46, 5, 7, c1);
-        break;
-      case 'treant':
-        px(18, 20, 12, 30, c1); px(12, 24, 6, 18, c1); px(30, 24, 6, 18, c1);
-        px(16, 12, 16, 12, c1); px(18, 15, 12, 5, '#2f241d');
-        E(21, 17, 1.4); E(27, 17, 1.4); px(22, 22, 4, 1, '#2f241d');
-        P([[16, 14], [8, 4], [20, 10]], c2); P([[32, 14], [40, 4], [28, 10]], c2);
-        P([[20, 12], [24, 2], [28, 12]], c2); px(14, 36, 3, 3, c2); px(31, 32, 3, 3, c2);
-        px(17, 50, 5, 4, c1); px(26, 50, 5, 4, c1);
-        break;
-      case 'shark':
-        P([[8, 30], [30, 22], [44, 32], [34, 40], [14, 42]], c1);
-        P([[30, 24], [22, 14], [20, 30]], c2); P([[40, 34], [46, 42], [34, 38]], c2);
-        px(12, 28, 3, 12, c1); px(18, 27, 3, 13, c1); px(26, 27, 3, 13, c1);
-        px(30, 32, 10, 5, '#e8f8ff'); px(33, 33, 2, 2, '#ffffff'); px(38, 33, 2, 2, '#ffffff');
-        E(36, 30, 1.5); px(14, 38, 10, 2, c2);
-        break;
-      case 'diosSamil': {
-        // Jefe del evento: Samil en su forma demoníaca roja, con alas animadas.
-        const flap = Math.sin(t * 3.4) * 3.2;
-        const ember = 0.65 + 0.35 * Math.sin(t * 4.2);
-        glow(ctx, 0, (30 - 54) * S, 30 * S, '#ff3b30', 0.55 * ember);
-        // alas superiores e inferiores
-        P([[18, 25], [7, 15 + flap * .4], [10, 9 + flap], [4, 8 + flap], [7, 17], [1, 19 + flap * .5], [6, 25], [0, 30], [10, 31], [15, 36]], '#ff4a3d');
-        P([[30, 25], [41, 15 + flap * .4], [38, 9 + flap], [44, 8 + flap], [41, 17], [47, 19 + flap * .5], [42, 25], [48, 30], [38, 31], [33, 36]], '#ff4a3d');
-        P([[18, 27], [11, 21 + flap * .4], [7, 25], [9, 31], [4, 35], [12, 36], [16, 41], [20, 35]], '#b3172b');
-        P([[30, 27], [37, 21 + flap * .4], [41, 25], [39, 31], [44, 35], [36, 36], [32, 41], [28, 35]], '#b3172b');
-        P([[15, 14], [9, 9 + flap], [14, 20]], '#ffb199');
-        P([[33, 14], [39, 9 + flap], [34, 20]], '#ffb199');
-        // cuerpo y armadura carmesí
-        px(17, 24, 14, 24, c1);
-        px(19, 15, 10, 12, '#f2c6a2');
-        px(19, 14, 10, 3, '#ffe9c4');
-        px(21, 11, 2, 5, '#fff1c9'); px(26, 11, 2, 5, '#fff1c9');
-        px(16, 8, 2, 6, '#ff4a3d'); px(30, 8, 2, 6, '#ff4a3d');
-        // cuernos
-        P([[19, 15], [15, 4], [22, 13]], '#2a0810');
-        P([[29, 15], [33, 4], [26, 13]], '#2a0810');
-        // ojos llameantes
-        E(22, 19, 1.6); E(27, 19, 1.6);
-        px(21, 17, 8, 2, '#2d1118');
-        // armadura y núcleo rojo
-        px(20, 26, 8, 9, '#c42030'); px(22, 27, 4, 5, '#ff3b30'); px(23, 28, 2, 2, '#ffe0b0');
-        px(16, 30, 3, 10, '#ff6a55'); px(29, 30, 3, 10, '#ff6a55');
-        px(17, 40, 14, 2, '#4d0a17'); px(18, 34, 12, 2, '#ffb347');
-        // piernas y botas
-        px(17, 46, 5, 9, '#4d0a17'); px(26, 46, 5, 9, '#4d0a17');
-        px(15, 52, 7, 3, '#7a1120'); px(26, 52, 7, 3, '#7a1120');
-        // lanza infernal
-        px(35, 14, 2, 38, '#ff5a3c');
-        P([[36, 2], [40, 11], [36, 17], [32, 11]], '#ff3b30');
-        P([[36, 5], [38, 11], [36, 15], [34, 11]], '#ffe0b0');
-        // ascuas
-        for (let i = 0; i < 6; i++) {
-          const a = t * 1.7 + i * 1.05;
-          const ex = 24 + Math.cos(a) * (15 + (i % 2) * 4);
-          const ey = 34 + Math.sin(a * 1.4) * 16;
-          circle(ctx, (ex - 24) * S, (ey - 54) * S, (1.2 + (i % 2) * 0.5) * S, i % 2 ? '#ffcf69' : '#ff3b30');
-        }
-        break;
+    const kind = cfg.type || type;
+    const c1 = cfg.color, c2 = cfg.color2;
+    ctx.globalAlpha = .18;
+    glow(ctx, 0, 2 * scale, 44 * scale, c2, .7);
+    ctx.globalAlpha = 1;
+
+    // Curved, asymmetric silhouettes replace the former block-pixel construction.
+    const body = ctx.createLinearGradient(0, -28, 0, 30);
+    body.addColorStop(0, c2); body.addColorStop(.55, c1); body.addColorStop(1, '#151722');
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(-20, 18);
+    ctx.bezierCurveTo(-25, -8, -17, -30, 0, -33);
+    ctx.bezierCurveTo(18, -30, 24, -8, 20, 18);
+    ctx.quadraticCurveTo(0, 28, -20, 18);
+    ctx.closePath(); ctx.fill();
+
+    // Species-specific smooth details.
+    if (kind === 'wisp' || kind === 'ghost' || kind === 'abyss') {
+      ctx.strokeStyle = c2; ctx.lineWidth = 4 * scale; ctx.globalAlpha = .72;
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.25 + t * .45;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 8, 8);
+        ctx.quadraticCurveTo(Math.cos(a + .8) * 31, 30 + Math.sin(a) * 8, Math.cos(a) * 34, 48);
+        ctx.stroke();
       }
-      default:
-        px(16, 24, 16, 24, c1); E(21, 30, 2); E(27, 30, 2);
-    }
-    if (opts.boss) {
-      ctx.globalAlpha = 0.8;
-      ctx.strokeStyle = cfg.eye;
-      ctx.lineWidth = 1.5 * S;
-      ctx.beginPath();
-      ctx.ellipse(0, (38 - 54) * S, 22 * S, 8 * S, 0, 0, TAU);
-      ctx.stroke();
       ctx.globalAlpha = 1;
+    } else if (kind === 'seraph' || kind === 'gargoyle' || kind === 'demon' || kind === 'diosSamil') {
+      ctx.fillStyle = c2;
+      ctx.beginPath(); ctx.moveTo(-16,-12); ctx.bezierCurveTo(-40,-30,-48,-8,-25,10); ctx.bezierCurveTo(-36,16,-28,20,-12,14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(16,-12); ctx.bezierCurveTo(40,-30,48,-8,25,10); ctx.bezierCurveTo(36,16,28,20,12,14); ctx.closePath(); ctx.fill();
+    } else if (kind === 'treant' || kind === 'mushroom') {
+      ctx.strokeStyle = c2; ctx.lineWidth = 6 * scale;
+      ctx.beginPath(); ctx.moveTo(-12,-12); ctx.quadraticCurveTo(-28,-22,-32,-36); ctx.moveTo(12,-12); ctx.quadraticCurveTo(28,-22,32,-36); ctx.stroke();
     }
+
+    // Head, face, and readable luminous eyes.
+    ctx.fillStyle = c2;
+    ctx.beginPath(); ctx.ellipse(0, -25, kind === 'shark' ? 18 : 14, kind === 'drone' || kind === 'mech' ? 11 : 13, 0, 0, TAU); ctx.fill();
+    glow(ctx, -7, -27, 7, cfg.eye, .9); glow(ctx, 7, -27, 7, cfg.eye, .9);
+    circle(ctx, -7, -27, 3.2, cfg.eye); circle(ctx, 7, -27, 3.2, cfg.eye);
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = .8;
+    circle(ctx, -8, -28, 1, '#fff'); circle(ctx, 6, -28, 1, '#fff'); ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = 'rgba(255,255,255,.24)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-10,-10); ctx.quadraticCurveTo(0,-5,10,-10); ctx.stroke();
+
+    // Limbs / appendages vary by creature family.
+    ctx.strokeStyle = c1; ctx.lineWidth = 7 * scale; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-16, 8); ctx.quadraticCurveTo(-24, 24,-20,38); ctx.moveTo(16,8); ctx.quadraticCurveTo(24,24,20,38); ctx.stroke();
     ctx.restore();
   }
 

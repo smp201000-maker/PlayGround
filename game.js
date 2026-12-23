@@ -2953,7 +2953,7 @@
       drawBattleBar(ctx, pos.x, topY, bw, e.hp / e.maxHp, e.boss ? '#ff5f7a' : '#ff7d6b', { color2: e.boss ? '#ffb36b' : '#ffd08a', height: e.boss ? 9 : 6 });
       if (e.boss) {
         ctx.save();
-        ctx.font = `700 ${Math.max(10, Math.round(12 * layout.escale * 0.82))}px "Press Start 2P", monospace`;
+        ctx.font = `700 ${Math.max(10, Math.round(12 * layout.escale * 0.82))}px "Space Grotesk", sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(5,8,16,.8)';
         ctx.fillText(`♛ ${e.name}`, pos.x + 1, topY - 13);
@@ -3065,7 +3065,7 @@
       const a = clamp(d.life / d.max, 0, 1);
       ctx.save();
       ctx.globalAlpha = Math.min(1, a * 2.4);
-      ctx.font = `700 ${Math.max(11, Math.round(d.size * (0.78 + layout.hscale * 0.34)))}px "Press Start 2P", monospace`;
+      ctx.font = `700 ${Math.max(11, Math.round(d.size * (0.78 + layout.hscale * 0.34)))}px "Space Grotesk", sans-serif`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 4;
       ctx.strokeStyle = 'rgba(6,9,18,.88)';
@@ -3086,7 +3086,7 @@
       ctx.translate(w / 2, h * (layout.compact ? 0.27 : 0.24));
       ctx.scale(scale, scale);
       const titleSize = Math.round(clamp(w * 0.023, 13, 30) * 0.84);
-      ctx.font = `700 ${titleSize}px "Press Start 2P", monospace`;
+      ctx.font = `700 ${titleSize}px "Space Grotesk", sans-serif`;
       ctx.textAlign = 'center';
       const tw = ctx.measureText(bn.text).width;
       const bw = tw + 80;

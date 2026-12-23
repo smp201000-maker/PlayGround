@@ -1,4 +1,4 @@
-/* NEON LEGENDS — héroes pixel-art chibi de perfil.
+/* NEON LEGENDS — retratos y héroes realistas con proporciones humanas.
    Sprites de cuerpo completo, grid lógico 48x54, contorno de 1 px y escalado nítido. */
 (function () {
   'use strict';
@@ -1602,7 +1602,7 @@
     return `rgba(${r},${g},${b},${a})`;
   }
 
-  /* ---------- fondos de retrato pixel-art ---------- */
+  /* ---------- fondos de retrato realista ---------- */
   const bgCache = new Map();
   function getPortraitBg(id, awakened) {
     const key = id + (awakened ? '|aw' : '');
