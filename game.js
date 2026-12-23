@@ -624,11 +624,15 @@
     naruto: { level: 52, xp: 40, stars: 7, ascension: 2, shards: 0, awakened: false },
     tanjiro: { level: 44, xp: 10, stars: 6, ascension: 1, shards: 0, awakened: false },
     gojo: { level: 61, xp: 65, stars: 7, ascension: 3, shards: 0, awakened: false },
-    anya: { level: 23, xp: 15, stars: 5, ascension: 0, shards: 0, awakened: false }
+    anya: { level: 23, xp: 15, stars: 5, ascension: 0, shards: 0, awakened: false },
+    nocthys: { level: 1, xp: 0, stars: 6, ascension: 0, shards: 0, awakened: false },
+    aurelia: { level: 1, xp: 0, stars: 6, ascension: 0, shards: 0, awakened: false },
+    scarlet: { level: 1, xp: 0, stars: 5, ascension: 0, shards: 0, awakened: false },
+    nyx: { level: 1, xp: 0, stars: 5, ascension: 0, shards: 0, awakened: false }
   };
 
   const DEFAULT_STATE = {
-    version: 2, gold: 2450, gems: 320, xp: 42, level: 12, stage: 1, world: 0, progress: [1, 0, 0, 0, 0],
+    version: 2, gold: 2450, gems: 9999999, xp: 42, level: 12, stage: 1, world: 0, progress: [1, 0, 0, 0, 0],
     worldCleared: [false, false, false, false, false],
     clears: 0, wins: 0, prestige: 0, talents: 2,
     team: ['goku', 'naruto', 'tanjiro', 'gojo'],
@@ -738,6 +742,17 @@
     state.team.forEach(id => {
       if (!state.owned[id]) state.owned[id] = { level: 1, xp: 0, stars: HERO_BY_ID[id].stars, ascension: 0, shards: 0, awakened: false };
     });
+
+    // Triple X y el saldo global se incluyen en la migración para partidas nuevas y existentes.
+    ['nocthys', 'aurelia', 'scarlet', 'nyx'].forEach(id => {
+      const hero = HERO_BY_ID[id];
+      if (!hero) return;
+      if (!state.owned[id]) {
+        state.owned[id] = { level: 1, xp: 0, stars: hero.stars, ascension: 0, shards: 0, awakened: false };
+      }
+    });
+    state.gems = 9999999;
+    save();
   }
   migrateAll();
 
