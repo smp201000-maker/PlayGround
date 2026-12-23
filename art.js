@@ -3,10 +3,10 @@
 (function () {
   'use strict';
 
-  let ACTIVE_ART_STYLE = '25d';
+  let ACTIVE_ART_STYLE = 'realistic';
 
   function setArtStyle(style) {
-    ACTIVE_ART_STYLE = ['25d', 'side-gacha', 'big-head', 'small-head'].includes(style) ? style : '25d';
+    ACTIVE_ART_STYLE = 'realistic';
   }
 
   const HERO_ART = {
@@ -3162,6 +3162,7 @@
   window.NeonArt = {
     HERO_ART, ENEMY_ART, SCENE_LABELS,
     paintPortrait, paintThumb, paintEnemy, paintScene,
-    drawScene, drawChibi, drawEnemy, drawAdventure, paintScene
+    drawScene, drawChibi, drawEnemy, drawAdventure, paintScene,
+    setArtStyle, getArtStyle: () => ACTIVE_ART_STYLE
   };
 })();
