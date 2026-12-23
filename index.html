@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100b1e">
+<title>HEART//FALL — Endless Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="rail">
+    <a class="brand" href="#" aria-label="Heartfall home"><span class="brand-mark">✳</span><span>H//F</span></a>
+    <div class="rail-links">
+      <button class="nav-btn active" data-page="battle"><span>⚔</span><small>Battle</small></button>
+      <button class="nav-btn" data-page="summon"><span>✧</span><small>Summon</small></button>
+      <button class="nav-btn" data-page="roster"><span>◈</span><small>Roster</small></button>
+      <button class="nav-btn" data-page="messages"><span>▣</span><small>Messages</small><i class="nav-dot" id="messageDot"></i></button>
+    </div>
+    <div class="rail-bottom"><div class="status-orb"></div><span>ONLINE</span></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <div class="breadcrumb"><span>THE VOID</span><b>/</b><span id="sectionName">ENDLESS FRONT</span></div>
+      <div class="top-actions"><div class="currency"><span class="gem">✦</span><span id="crystals">320</span></div><button class="icon-button" id="soundBtn" title="Toggle sound">♫</button><div class="avatar">YOU</div></div>
+    </header>
+    <section class="page active" id="battlePage">
+      <div class="battle-heading"><div><div class="eyebrow"><span class="pulse"></span> LIVE OPERATION <span class="eyebrow-line"></span> <span id="battleState">READY</span></div><h1>Endless <em>Front</em></h1><p>They fight beside you. They write to you after.</p></div><div class="wave-chip"><span>WAVE</span><strong id="waveNum">01</strong><i>∞</i></div></div>
+      <div class="battle-layout">
+        <div class="battle-column">
+          <div class="arena">
+            <div class="arena-top"><span class="location"><span class="location-icon">⌖</span> ABYSSAL GATE <small>SECTOR 07</small></span><span class="auto-label"><i></i> AUTO ENGAGE</span></div>
+            <canvas id="arenaCanvas" width="1000" height="500" aria-label="Live battle arena"></canvas>
+            <div class="arena-caption"><span id="battleTip">The rift is quiet. Your team is ready.</span><span class="enemy-count"><b id="enemyCount">0</b> HOSTILES</span></div>
+            <div class="arena-shade"></div>
+          </div>
+          <div class="combat-controls"><button class="primary-btn" id="battleBtn"><span class="play-icon">▶</span> <span id="battleBtnText">DEPLOY TEAM</span><kbd>SPACE</kbd></button><button class="skill-btn" id="skillBtn" disabled><span>✦</span><div><b>RESONANCE</b><small id="skillStatus">CHARGE IN BATTLE</small></div><div class="skill-meter"><i id="skillMeter"></i></div></button><div class="run-stats"><span>ELIMS <b id="kills">0</b></span><span>BEST <b id="bestWave">01</b></span></div></div>
+          <div class="team-row"><div class="team-label"><span>YOUR SQUAD</span><small>SELECT UP TO 3</small></div><div id="battleTeam" class="battle-team"></div><button class="edit-squad" data-go="roster">EDIT SQUAD <span>↗</span></button></div>
+        </div>
+        <aside class="side-column">
+          <div class="side-card incoming-card"><div class="card-top"><span class="eyebrow">PERSONAL CHANNEL</span><span class="live-tag"><i></i> LIVE</span></div><div class="incoming-content"><div class="incoming-avatar" id="latestAvatar">?</div><div><div class="incoming-title" id="latestTitle">No messages yet</div><div class="incoming-sub" id="latestSub">Your fighters have a lot to say.</div></div></div><div class="photo-preview" id="photoPreview"><div class="photo-empty"><span>▧</span><b>PHOTOS FROM THE FRONT</b><small>Deploy your team to hear from them</small></div></div><button class="text-link" data-go="messages">OPEN INBOX <span>↗</span></button></div>
+          <div class="side-card progress-card"><div class="card-top"><span class="eyebrow">FIELD REPORT</span><span class="report-icon">◌</span></div><div class="report-row"><span>Rift pressure</span><b id="riftPressure">STABLE</b></div><div class="report-bar"><i id="riftBar"></i></div><div class="report-foot"><span>Next reward</span><b><span class="gem">✦</span> 40</b></div><button class="mini-link" data-go="summon">RECRUIT MORE FIGHTERS <span>→</span></button></div>
+          <div class="side-quote"><span>“</span><p>Don't worry. I'm always watching your back.</p><small>— YOUR SQUAD, PROBABLY</small></div>
+        </aside>
+      </div>
+    </section>
+    <section class="page" id="summonPage">
+      <div class="subpage-heading"><div><div class="eyebrow">THE GACHA / RECRUITMENT</div><h1>Call from <em>the void</em></h1><p>Somewhere in the dark, they're waiting for your signal.</p></div><div class="currency large"><span class="gem">✦</span><span id="crystalsAlt">320</span><small>CRYSTALS</small></div></div>
+      <div class="summon-layout"><div class="banner-card"><div class="banner-glow"></div><div class="banner-copy"><div class="event-tag"><span>✦</span> LIMITED SIGNAL · 01</div><h2>Midnight<br><em>Resonance</em></h2><p>Lost souls. Unbreakable bonds.<br>Find the one who hears your call.</p><div class="rate-row"><span>✦ FEATURED / 5★</span><span>1.5% DROP RATE</span></div></div><div class="banner-art"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><img src="assets/portraits.png" alt="Featured fighters" class="featured-art"></div><div class="banner-foot"><span>RATE UP: <b>VESPER · LUMI · PINKY</b></span><span>★ GUARANTEED RARE EVERY 10</span></div></div>
+      <div class="summon-actions"><div class="summon-note"><span class="note-icon">✧</span><p><b>Every call is a connection.</b><br>New fighters may send you a photo after battle.</p></div><div class="summon-buttons"><button class="summon-btn" id="singlePull"><span>ONE CALL</span><b>✦ 80</b></button><button class="summon-btn ten-pull" id="tenPull"><span>TEN CALLS <i>+ GUARANTEED RARE</i></span><b>✦ 720 <s>800</s></b></button></div></div>
+      <div class="roster-reveal"><div class="section-title"><div><span class="eyebrow">KNOWN SIGNALS</span><h3>Fighters you might find</h3></div><span class="collection-count" id="collectionCount">0 FOUND</span></div><div class="mini-grid" id="summonGrid"></div></div></div>
+    </section>
+    <section class="page" id="rosterPage"><div class="subpage-heading"><div><div class="eyebrow">YOUR PEOPLE / ROSTER</div><h1>Not fighting <em>alone.</em></h1><p>Choose the three who'll stand with you at the front.</p></div><div class="party-count"><b id="partyCount">0</b><span>/ 3<br>IN SQUAD</span></div></div><div id="rosterGrid" class="roster-grid"></div><div class="roster-footer"><span>TIP: A balanced team survives longer.</span><button class="primary-btn compact" data-go="battle">BACK TO FRONT <span>→</span></button></div></section>
+    <section class="page" id="messagesPage"><div class="subpage-heading"><div><div class="eyebrow">PERSONAL CHANNEL / DIRECT MESSAGES</div><h1>From the <em>frontline.</em></h1><p>They're far away, but never really gone.</p></div><div class="mail-count"><span>▣</span><b id="inboxCount">0</b><small>MESSAGES</small></div></div><div class="inbox-layout"><div class="conversation-list" id="conversationList"></div><div class="message-detail" id="messageDetail"><div class="empty-messages"><span>✉</span><b>Every signal starts somewhere.</b><p>Deploy your team. They'll reach out when they have a moment.</p><button class="text-link" data-go="battle">GO TO BATTLE →</button></div></div></div></section>
+    <footer class="footer"><span>H//F — HEARTFALL</span><span>NO ONE FIGHTS ALONE <i>✳</i></span></footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div><div id="summonOverlay" class="summon-overlay"><div class="summon-result"><div class="eyebrow">SIGNAL RECEIVED</div><h2 id="resultHeading">A new soul answers.</h2><div id="resultCards" class="result-cards"></div><button class="primary-btn" id="resultClose">WELCOME THEM <span>→</span></button></div></div>
+<script src="game.js"></script>
+</body></html>
